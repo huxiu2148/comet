@@ -1114,7 +1114,7 @@
       <li>「分析」子分頁可以切換要看誰的統計；「單手最大胡牌」「單手最大放槍」是依實際贏／輸的金額排的（不是台數），底下會列出那手疊了哪些台型、各自幾台；「常胡台型」則列出這位玩家最常靠什麼台型贏，依次數由多到少排序；「常胡的牌」則是把每手記錄的胡牌牌型彙整起來，看這位玩家最常胡到哪些牌。</li>
       <li>「擂台」子分頁用「🏆 總計」「📅 單場紀錄」兩顆切換鈕點按切換，一次只看其中一邊，不會兩邊都疊在畫面上太長。「總計」看得到「總排行榜（依淨輸贏排序）」、「🏆 稱號牆」整理各種累計稱號——胡牌王、自摸王、放槍王、攔胡王、最衰被攔胡、贏最多錢、苦主、連莊最久、當莊最賺、陪打最多手、零放槍紀錄、豹子愛用王、八仙過海王、流局王（總計當莊流局次數最多）、天選之人（天胡／地胡次數最多）、一炮多響體質（放槍被同時多人胡次數最多）等等，以及「🏧 提款機排行（誰累計輸最多錢給誰）」、「📋 完整數據」（逐人列出總計的手數、胡牌/自摸/放槍次數跟當莊輸贏）；次數類跟比率類（例如胡牌王跟胡牌率最高）如果剛好是同一個人同時拿下，會合併成一行顯示，不是同一個人就分開各列一行；連莊最久紀錄本身就是單一一次的紀錄，會附上是哪一場。「單場紀錄」不顯示總排行榜跟完整數據（這兩項本來就是總計概念），稱號牆改列出幾乎每項稱號對應的「單場」版本，比的是同一場牌局裡加總次數（或金額）最多的那一次，不是總計，每一筆都會附上是哪一場、是誰（小字排在數字下面一整行），可能同時並列好幾筆；提款機排行也換成「🏧 單場提款機排行（同一場牌局裡輸最多錢給誰）」，比的是單一場牌局裡輸最多錢給誰，不是累計整季；還會多顯示「💎 單手紀錄（全員最高）」——史上最大胡牌、史上最大放槍各一筆，小字附上日期、地點，這兩筆放在「總計」裡沒有意義（本身就是單一一次的紀錄，不是累計次數），所以只在「單場紀錄」才看得到。如果目前篩選範圍剛好只剩一場牌局，單場版本的數字一定跟總計版本完全一樣，切換鈕會自動收起來、強制看總計那邊，不會重複，但單手紀錄這時候還是會顯示（本質上還是在看單場的東西）。切換鈕選的是哪一邊會記住，下次打開還是上次選的那邊。</li>
       <li>「月曆」上面可以選任何一位玩家，日期下面顯示那天他的輸贏（綠贏紅輸），點日期可以看當天紀錄，或直接補記一場。</li>
-      <li>🍹 請飲料：每場結束的牌局裡，那場輸最多錢的人請客；如果連續好幾場都是同一個人最輸（不管是不是同一天），只算他請一次，中間只要換成別人最輸就算重新開始算。開局時可以決定這場要不要算（預設要），本局畫面跟歷史牌局也都能再改。</li>
+      <li>🍹 請飲料：開了這個開關的牌局，照時間順序兩場兩場配一組（第1+2場一組、第3+4場一組…），同一組兩場各自最輸的人（可能平手多人）合起來就是這組要請的人——同一人在這組兩場都最輸，這組只算他請一次；兩場最輸的人不同，就是這幾位一起請這一組。單場結束後不會馬上知道要不要請，要等配對到下一場開著這個開關的牌局才會算出結果；如果目前是奇數場（最新這場還沒有配對對象），「戰績」的「請飲料次數」會顯示「這場還在等下一場配對」，不是沒生效。開局時可以決定這場要不要算（預設要），本局畫面跟歷史牌局也都能再改。</li>
     </ul>
 
     <h3>👥 名單・⚙️ 設定</h3>
@@ -6875,14 +6875,16 @@
     if(min === null || min >= 0) return [];
     return g.players.filter(function(n){ return (totals[n]||0) === min; });
   }
-  function computeDrinkUnits(endedGames){
-    var enabled = endedGames.filter(gameDrinkEnabled);
-    var sorted = enabled.slice().sort(function(a, b){
+  function sortedDrinkEnabledGames(endedGames){
+    return endedGames.filter(gameDrinkEnabled).slice().sort(function(a, b){
       if(a.date !== b.date) return a.date < b.date ? -1 : 1;
       var at = a.time || "", bt = b.time || "";
       if(at !== bt) return at < bt ? -1 : 1;
       return (a.createdAt||0) - (b.createdAt||0);
     });
+  }
+  function computeDrinkUnits(endedGames){
+    var sorted = sortedDrinkEnabledGames(endedGames);
     var units = [];
     for(var i=0; i+1<sorted.length; i+=2){
       var g1 = sorted[i], g2 = sorted[i+1];
@@ -6892,6 +6894,14 @@
       units.push({ id: g1.id + "|" + g2.id, gameIds: [g1.id, g2.id], dates: [g1.date, g2.date], members: members });
     }
     return units;
+  }
+  // 開了「最輸請飲料」的場次是奇數的話，排序最後那一場還沒有配對對象，
+  // 兩場一組的debts/units都不會算到它，單靠debts.length判斷會讓整個
+  // 「請飲料」區塊直接消失、什麼提示都沒有，看起來像沒生效而不是在等
+  // 配對——這裡另外算出「還在等配對」的那一場，讓畫面可以明確提示。
+  function pendingDrinkGame(endedGames){
+    var sorted = sortedDrinkEnabledGames(endedGames);
+    return (sorted.length % 2 === 1) ? sorted[sorted.length-1] : null;
   }
   // 回傳每一筆「欠飲料」的明細（一組欠一筆，一組裡不只一人的話，每個人
   // 各自都算一筆，並標記這筆是跟誰一起請的），不是只有總次數，這樣才能
@@ -6941,7 +6951,8 @@
   function renderDrinkTreatSection(container, endedGames, filterGameId){
     if(filterGameId){ renderDrinkTreatForSingleGame(container, endedGames, filterGameId); return; }
     var debts = computeDrinkDebts(endedGames);
-    if(!debts.length) return;
+    var pending = pendingDrinkGame(endedGames);
+    if(!debts.length && !pending) return;
     var byName = {};
     debts.forEach(function(d){
       if(!byName[d.name]) byName[d.name] = { total: 0, paid: 0 };
@@ -6955,6 +6966,21 @@
     summaryTitle.style.marginTop = "14px";
     summaryTitle.textContent = "🍹 請飲料次數（每兩場一組，那組最輸的人一起請）";
     container.appendChild(summaryTitle);
+
+    // 開了請飲料的場次是奇數時，最新這一場還沒有配對對象——沒有這段
+    // 提示的話，debts可能剛好是空的（例如目前只有這一場還沒配對），
+    // 整塊「請飲料」區塊就會悄悄不顯示，看起來像沒生效，而不是在等下
+    // 一場。
+    if(pending){
+      var pendingList = document.createElement("div");
+      pendingList.className = "stat-list";
+      var pendingRow = document.createElement("div");
+      pendingRow.className = "stat-row";
+      pendingRow.innerHTML = '<div class="stat-name">'+escapeHtml(pending.date+(pending.venue?('・'+pending.venue):''))+' 這場還在等下一場開「最輸請飲料」的牌局配對，配對後才會知道要不要請。</div>';
+      pendingList.appendChild(pendingRow);
+      container.appendChild(pendingList);
+    }
+    if(!debts.length) return;
 
     var summaryList = document.createElement("div");
     summaryList.className = "stat-list";
