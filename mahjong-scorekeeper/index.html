@@ -4428,6 +4428,11 @@
       var ns = ng.sets.filter(function(s){ return s.id === set.id; })[0];
       ns.dealerIndex = idx;
       ns.streak = 0;
+      // 這將還沒開始記錄（上面已經擋過hands.length>0），firstDealerName
+      // （這將一開始的莊家，判斷「有沒有繞完一圈」要不要跳圈風用的錨點）
+      // 要跟著手動改的莊家同步，不然圈風會拿舊的那個人（可能根本不在
+      // 莊家位了）去比對，永遠抓不準真正繞完一圈的時機。
+      ns.firstDealerName = name;
       resetDoorSeat(); // 莊家變了，之前骰的開門是照舊莊家算的，不再準，要重骰
       commitState(newState);
     });
@@ -5218,7 +5223,17 @@
       var newState = deepClone(state);
       var ng = newState.games.filter(function(g){ return g.id === game.id; })[0];
       var ns = ng.sets.filter(function(s){ return s.id === set.id; })[0];
-      if(hasChange) ns.seatOrder = newOrder;
+      if(hasChange){
+        ns.seatOrder = newOrder;
+        // 這將如果還沒開始記任何一手（剛開新的一將、還沒骰骰子/記牌），
+        // 換位換的其實是「開局前重新排座位」：dealerIndex固定從0開始
+        // 沒變，但換位之後0號位變成不同的人了，firstDealerName（判斷
+        // 「有沒有繞完一圈」要不要跳圈風的錨點）要跟著同步成換位後真正
+        // 坐在莊家位的那個人，不然後面永遠抓不準真正繞完一圈的時機。
+        // 已經開始記錄過的將，不要動firstDealerName——那是歷史錨點，
+        // 換位只是事後調整座位顯示，不該回頭改變圈風的判斷基準。
+        if(!ns.hands.length) ns.firstDealerName = newOrder[ns.dealerIndex];
+      }
       ns.swap = null;
       commitState(newState);
     }else{
