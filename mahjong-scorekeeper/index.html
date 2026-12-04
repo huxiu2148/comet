@@ -1080,7 +1080,7 @@
       <li>「自摸莊家台」開關：開著的話，自摸會自動算莊家台／拉莊台，這時候「莊家」「連莊」台型會反灰鎖住（避免手動又點一次重複算）。莊家自己自摸贏，這是贏家多贏的台數，三家一起多付；換成別人自摸打斷莊家連莊，這其實是莊家單獨要多付的錢，不會算進贏家的台數裡，畫面上會分開寫「含拉莊台」跟「莊家多付拉莊台」。放槍的話沒有這個開關，但如果胡牌的人、或是放槍的人剛好是莊家，「莊家」「連莊」台型會自動先幫忙勾好（連莊的話兩個都勾），不用自己再手動點；不想算的話可以自己點掉取消。</li>
       <li>中、發、白跟自風、圈風都拆成各自獨立的台型，同一手如果中了不只一種（例如中跟發都碰到、或自風跟圈風剛好都命中），把對應的每個都點下去就會自動加總，不用擔心只能算一種。自風、圈風這兩個按鈕會直接顯示實際是哪個風（例如「自風(南)」「圈風(東)」），不用自己換算；圈風預設東風圈，而且會自動輪：莊家真的輪完一圈（不算連莊）、繞回這將一開始的第一位莊家時，圈風會自動跳下一個（東→南→西→北→中→發→白，跳到白之後不會再自動跳，固定住）；想自己手動改，可以到「本局」畫面點「🀄 圈風」直接選，手動改只會改這個標籤，不會影響莊家或連莊，莊家還是照原本的輪替繼續，之後輪完一圈也還是會接著從手動改的那個風繼續自動跳下去；按「再開一將」（就算延續座位）則是重新開始一圈，莊家跟圈風都會重設回東家、東風，不會把上一將結束時已經跳到的圈風帶過來。花牌則因為同一手可能不只一張（最多2張），改用專門的「花牌」加減鈕記錄實際張數，張數要自己點+/-記，不會自動幫你帶入；加減鈕旁邊會順便顯示這手自風對應的號碼（自風東=1花、南=2花、西=3花、北=4花）純粹給你對照用。記上去之後，台型會顯示成「4花+2」這種「自風對應號碼花+對應台數」的寫法——前面的號碼是這手自風算出來的，不是張數；後面的台數才是照張數算出來的（2張就是+2）。</li>
       <li><b>自風怎麼算</b>：自風不是看座位固定的門風，是照「開門」算的——骰骰子（或自己輸入點數）骰出來的點數，從莊家開始、逆時針數到第幾個人就是開門，開門那位這手就變成「虛擬東」，自風照這個重新算（開門自己是自風東，往下接著南西北）。骰的結果只對「這一手」有效，畫面會順便顯示「開門：某某」；這手一記上去（或流局、換莊家、開新的一將）就會失效，下一手要重新骰過才有新的開門，不然自風會先退回用固定座位當預設。圈風不受開門影響，照本局設定的圈風算，兩者沒關係。</li>
-      <li>記錯了可以按「刪除上一筆」，只會刪掉最新那一手；如果是台型/贏家/放槍者/記錄的牌點錯，按「✏️ 編輯上一筆」（或單場紀錄裡每一手下面的「✏️ 編輯這一手」，任何一手都可以點，不限最新那手）更快——會把原本點好的內容（贏家、方法、台數、台型標籤、記錄的牌、骰過的點數跟開門）重新載回記錄表單，不用重新骰骰子，調整好直接按「確認記錄」就會改回去，不用整手重點（骰過的點數也會記在這手的紀錄上，單場紀錄裡每一手下面都會看到「🎲 共X點・開門：Y」）。中間其他手也能編輯，但限制是：改完之後「連莊／換莊」的結果要跟原來一樣（例如原本是莊家自摸連莊，改完還是要是連莊；原本是換莊，改完還是要換莊），不能因為這次編輯讓後面每一手的莊家輪替跟著變——這種情況按確認記錄會被擋下來並提示原因，真的要改成這樣的話，請改用「刪除上一筆」一路刪回那一手、調整好之後重新往後補記。補記的總輸贏、流局、詐胡、一炮多響那組目前還沒有結構化資料可以編輯，點了會提示改用「刪除上一筆」。</li>
+      <li>記錯了可以按「刪除上一筆」，只會刪掉最新那一手；如果是台型/贏家/放槍者/記錄的牌點錯，按「✏️ 編輯上一筆」（或單場紀錄裡每一手下面的「✏️ 編輯這一手」，任何一手都可以點，不限最新那手）更快——會把原本點好的內容（贏家、方法、台數、台型標籤、記錄的牌、骰過的點數跟開門）重新載回記錄表單，不用重新骰骰子，調整好直接按「確認記錄」就會改回去，不用整手重點（骰過的點數也會記在這手的紀錄上，單場紀錄裡每一手下面都會看到「🎲 共X點・開門：Y」）。中間其他手也能編輯：如果改完之後「連莊／換莊」的結果跟原來一樣（例如原本是莊家自摸連莊，改完還是連莊），後面每一手完全不受影響；如果真的改變了連莊／換莊的結果（例如發現贏家/放槍者原本記反了，正確答案本來就該換莊），按確認記錄的時候會自動把後面每一手的莊家／連莊／圈風都往後重新算一次，如果因此有哪幾手的金額真的跟著變動（不是只是莊家標籤換人），會先跳出來請你確認要不要套用，沒有變動的話直接套用不會多問。這套自動重算目前還不支援後面剛好有一炮多響那組的情況，遇到的話會提示改用「刪除上一筆」一路刪回那一手、調整好之後重新往後補記。補記的總輸贏、流局、詐胡、一炮多響那組目前還沒有結構化資料可以編輯，點了會提示改用「刪除上一筆」。</li>
       <li><b>🎲 骰骰子</b>：按「骰骰子」會用網站隨機骰三顆給你看，含豹子判斷（三顆一樣）。如果是拿真的骰子骰、只是想把點數記下來，下面預設就會顯示3~10、11~18兩排數字按鈕（也可以按旁邊的「✏️ 自己輸入」收起/展開），點一個就直接套用那個總點數，不用打字；因為只知道總點數沒辦法判斷是不是豹子，這個入口就只顯示總點數。兩種按法骰出來的總點數都會拿去算這手的開門（見下面自風說明）。</li>
       <li><b>🀄 記錄胡的牌</b>：展開之後的牌，照萬／筒／條／字牌分組分行列出來，不會被螢幕寬度打亂、同一門花色拆到兩行，找牌比較快。</li>
     </ul>
@@ -1548,6 +1548,37 @@
   // 圈風也會跟著正確退回去，不會卡在錯的風別）。搬資料/migrate 的地方
   // 不傳 game，維持原來只管 dealerIndex/streak 的行為，不會動到既有資料
   // 已經存好的圈風。
+  // 給定「某一手結束之後」的狀態（那一手自己存的dealerName/method/
+  // winnerName/falseWinnerName/streak/roundWind），算出下一手開始時的
+  // dealerIndex／streak／roundWind——跟原本syncDealerFromHands內部那套
+  // 算法完全一樣，抽出來是因為「編輯這一手會改變連莊/換莊結果，要往後
+  // 整個重算」（見commitEditedHand的cascade）不是只看「最後一手」，而是
+  // 要能從任何一手往後推一手，一路推到最後；syncDealerFromHands本身
+  // （只管「這將目前最新」那個即時狀態）改成呼叫這個共用函式，避免兩邊
+  // 邏輯分成兩份、以後改一邊忘了改另一邊。
+  function nextHandContextAfter(h, seatOrder, firstDealerName){
+    // 流局（no winner）: dealer always stays and 連莊 continues, same as a dealer win.
+    // 詐胡不是真的胡牌，連莊/換莊照詐胡的人是不是莊家本人判斷：詐胡的人
+    // 不是莊家，莊家繼續連莊（跟流局一樣）；莊家自己詐胡，直接下莊換人
+    // （跟莊家自己沒贏、閒家贏走一樣要換莊）。
+    var dealerContinues = h.method === "falsewin"
+      ? h.falseWinnerName !== h.dealerName
+      : (h.method === "draw" || h.winnerName === h.dealerName);
+    if(dealerContinues){
+      var di = seatOrder.indexOf(h.dealerName);
+      return { dealerIndex: di===-1?0:di, streak: h.streak+1, roundWind: h.roundWind };
+    }
+    var curIdx = seatOrder.indexOf(h.dealerName);
+    if(curIdx===-1) curIdx = 0;
+    var dealerIndex = (curIdx+1)%4;
+    // 這手讓莊家真的換了人（不是連莊），換到的下一位如果正好是這將
+    // 一開始的第一位莊家，代表繞回來了、輪完一圈，圈風要往下跳一個；
+    // 不是的話圈風不變，繼續沿用這手當時的圈風。
+    var anchor = firstDealerName || seatOrder[0];
+    var nextDealerName = seatOrder[dealerIndex];
+    var roundWind = (nextDealerName === anchor) ? advanceRoundWind(h.roundWind) : h.roundWind;
+    return { dealerIndex: dealerIndex, streak: 0, roundWind: roundWind };
+  }
   function syncDealerFromHands(set, game){
     if(!set.hands.length){
       set.dealerIndex = 0; set.streak = 0;
@@ -1555,32 +1586,10 @@
       return;
     }
     var last = set.hands[set.hands.length-1];
-    // 流局（no winner）: dealer always stays and 連莊 continues, same as a dealer win.
-    // 詐胡不是真的胡牌，連莊/換莊照詐胡的人是不是莊家本人判斷：詐胡的人
-    // 不是莊家，莊家繼續連莊（跟流局一樣）；莊家自己詐胡，直接下莊換人
-    // （跟莊家自己沒贏、閒家贏走一樣要換莊）。
-    var dealerContinues = last.method === "falsewin"
-      ? last.falseWinnerName !== last.dealerName
-      : (last.method === "draw" || last.winnerName === last.dealerName);
-    if(dealerContinues){
-      var di = set.seatOrder.indexOf(last.dealerName);
-      set.dealerIndex = di===-1?0:di;
-      set.streak = last.streak + 1;
-      if(game && typeof last.roundWind === "string") game.roundWind = last.roundWind;
-    }else{
-      var curIdx = set.seatOrder.indexOf(last.dealerName);
-      if(curIdx===-1) curIdx = 0;
-      set.dealerIndex = (curIdx+1)%4;
-      set.streak = 0;
-      // 這手讓莊家真的換了人（不是連莊），換到的下一位如果正好是這將
-      // 一開始的第一位莊家，代表繞回來了、輪完一圈，圈風要往下跳一個；
-      // 不是的話圈風不變，繼續沿用這手當時的圈風。
-      if(game && typeof last.roundWind === "string"){
-        var anchor = set.firstDealerName || set.seatOrder[0];
-        var nextDealerName = set.seatOrder[set.dealerIndex];
-        game.roundWind = (nextDealerName === anchor) ? advanceRoundWind(last.roundWind) : last.roundWind;
-      }
-    }
+    var ctx = nextHandContextAfter(last, set.seatOrder, set.firstDealerName);
+    set.dealerIndex = ctx.dealerIndex;
+    set.streak = ctx.streak;
+    if(game && typeof last.roundWind === "string") game.roundWind = ctx.roundWind;
   }
 
   function convertOldIndexHandsToNameHands(players, oldHands){
@@ -3828,14 +3837,87 @@
   function handContinuesStreak(h){
     return h.method === "draw" || h.winnerName === h.dealerName;
   }
+  // 編輯一手如果真的改變了連莊/換莊結果（見commitEditedHand），後面每一
+  // 手的莊家都要跟著往後重新排過一次——這個函式負責「某一手」在新的
+  // dealerName/streak/roundWind底下，重算一次自己的台數/金額/標籤，其他
+  // 本來記錄的事實（贏家/方法/放槍者/手動加的台型/花牌/豹子/記錄的牌/
+  // 骰子資訊）完全不動，只有跟「莊家身份、連莊數、圈風」有關的部分才
+  // 重算：
+  //   - 連莊台（lianzhuang）是唯一台數隨連莊數變動的台型，標籤文字本身
+  //     固定是「連莊」不用改，只要把這手原本貢獻的連莊台值，從舊streak
+  //     換算成新streak的值（其他手動台型/花牌/平胡都跟streak無關，原封
+  //     不動照抄）。
+  //   - 自摸莊家台／拉莊台是自動算的獎金（跟手動台型分開存在
+  //     dealerBonusTai），有沒有開這個開關可以從「原來這手的
+  //     dealerBonusTai是不是大於0」反推回來（開著的話公式2×streak+1
+  //     最小也會是1，不可能算出0），用新streak重新算一次。
+  //   - 圈風台型的標籤文字是動態的「圈風(東)」這種，要換成新的圈風文字；
+  //     台數本身固定1台不受影響。自風／花牌的標籤只跟骰到的開門、贏家
+  //     是誰有關，跟這次cascade無關，不用動。
+  //   - 金額/deltas整個照buildHandRecord同一套公式，用新的dealerName/
+  //     台數重新算一次。
+  // 目前還不支援一炮多響那組（結構跟單一贏家不一樣），呼叫端要先排除。
+  function recomputeHandForCascade(game, set, h, newDealerName, newStreak, newRoundWind){
+    var hadLianzhuang = (h.tags || []).some(function(label){ return baseTagLabel(label) === "連莊"; });
+    var taiInput = h.tai + (hadLianzhuang ? 2*(newStreak - h.streak) : 0);
+    var dealerBonusWasOn = h.method === "self" && h.dealerBonusTai > 0;
+    var bonus = dealerBonusWasOn ? (2*newStreak+1) : 0;
+    var leopardObj = h.leopard ? { enabled: true, multiplier: h.leopard.multiplier } : { enabled: false, multiplier: 2 };
+    var multipliedTai = applyLeopard(taiInput + bonus, leopardObj);
+    var baseTai = leopardBaseTai(leopardObj, game);
+    var effectiveTai = multipliedTai + baseTai;
+    var amount = game.base + multipliedTai * game.tai;
+    var deltas = {};
+    set.seatOrder.forEach(function(n){ deltas[n] = 0; });
+    if(h.method === "discard"){
+      deltas[h.loserName] -= amount;
+      deltas[h.winnerName] += amount;
+    }else{
+      var others = set.seatOrder.filter(function(n){ return n !== h.winnerName; });
+      if(game.selfDrawMode === "split"){
+        var share = Math.round(amount/3);
+        var shares = [share, share, amount - share*2];
+        others.forEach(function(n,i){ deltas[n] -= shares[i]; });
+        deltas[h.winnerName] += amount;
+      }else{
+        var baseAmount = game.base + applyLeopard(taiInput, leopardObj) * game.tai;
+        var winnerGain = 0;
+        others.forEach(function(n){
+          var pay = (h.winnerName === newDealerName || n === newDealerName) ? amount : baseAmount;
+          deltas[n] -= pay;
+          winnerGain += pay;
+        });
+        deltas[h.winnerName] += winnerGain;
+      }
+    }
+    var newTags = (h.tags || []).map(function(label){
+      return (baseTagLabel(label) === "圈風") ? ("圈風("+newRoundWind+")") : label;
+    });
+    var rec = {};
+    for(var k in h){ rec[k] = h[k]; }
+    rec.dealerName = newDealerName;
+    rec.streak = newStreak;
+    rec.roundWind = newRoundWind;
+    rec.tai = taiInput;
+    rec.dealerBonusTai = bonus;
+    rec.effectiveTai = effectiveTai;
+    rec.amount = amount;
+    rec.deltas = deltas;
+    rec.tags = newTags;
+    return rec;
+  }
   // 原地編輯set.hands[idx]這一手（見openHandEditor）：跟commitHand／
   // commitMultiWinnerHand（在最後面新增一筆、順便往前推進dealerIndex/
-  // streak/game.roundWind）不一樣，這裡是直接覆蓋既有那一筆，刻意不去
-  // 動dealerIndex/streak/roundWind——那些欄位本來就是「這將目前最新」
-  // 的狀態，只要編輯後這手的連莊/換莊結果跟原來一樣，它們就還是對的，
-  // 後面每一手也完全不用重算（它們的dealerName/streak/roundWind本來就是
-  // 各自記錄當下存好的，跟這手編輯無關）。如果編輯後連莊/換莊的結果會
-  // 改變，代表會影響後面每一手，這裡直接擋下來、請改用「刪除上一筆」。
+  // streak/game.roundWind）不一樣，這裡是直接覆蓋既有那一筆。如果編輯後
+  // 這手的連莊/換莊結果跟原來一樣，dealerIndex/streak/roundWind完全不用
+  // 動——那些欄位本來就是「這將目前最新」的狀態，後面每一手也不用重算
+  // （它們的dealerName/streak/roundWind本來就是各自記錄當下存好的，跟
+  // 這手編輯無關）。如果編輯後連莊/換莊的結果真的變了（例如使用者發現
+  // 贏家/放槍者原本記反了，正確答案本來就該換莊），代表莊家要整個往後
+  // 重新排過一次——這裡改成直接往後重算每一手（見nextHandContextAfter／
+  // recomputeHandForCascade），不是整個擋下來逼人用「刪除上一筆」重記；
+  // 如果重算完有任何一手的金額真的因此變動（不是只是莊家/連莊標籤跟著
+  // 換人而已），會先跳出來給使用者確認，確定要套用才會真的寫回去。
   function commitEditedHand(){
     var idx = ui.editingHandIdx;
     var p = ui.pendingHand;
@@ -3867,33 +3949,74 @@
       tiles = flattenTileMap(ui.winningTiles);
       intercepted = [];
     }
-    var newContinues = (method === "draw") || (winnerName === original.dealerName);
-    if(newContinues !== handContinuesStreak(original)){
-      showToast("這樣改會影響這手之後每一手的莊家／連莊，沒辦法直接編輯這一手；要改的話，請用「刪除上一筆」一路刪回這手、調整好之後重新往後補記。");
-      return;
-    }
     var record = buildHandRecord(game, set, winnerName, method, loserName, taiInput, tags, leopard);
     record.tiles = tiles;
     record.ts = original.ts; // 保留原始記錄的時間，排序才不會因為編輯而跳到最新
     if(intercepted.length) record.intercepted = intercepted;
+
+    var newContinues = (method === "draw") || (winnerName === original.dealerName);
+    var continuityChanged = newContinues !== handContinuesStreak(original);
+    var cascadeHands = null; // 不是null代表後面每一手都要換成這份重算過的新內容。
+    if(continuityChanged){
+      // 一炮多響那組的結構（好幾個人各自的台數/deltas）跟這套單一贏家的
+      // 重算公式不一樣，目前還沒支援，後面只要有一手是這種就整個擋下來。
+      var hasMultiWinDownstream = set.hands.slice(idx+1).some(function(h){ return h.multiWinMates && h.multiWinMates.length > 1; });
+      if(hasMultiWinDownstream){
+        showToast("這樣改會影響後面的莊家／連莊，而且後面剛好有一炮多響那組，目前還沒辦法自動往後重算，請改用「刪除上一筆」一路刪回這手、調整好之後重新往後補記。");
+        return;
+      }
+      cascadeHands = set.hands.slice();
+      cascadeHands[idx] = record;
+      for(var i = idx+1; i < cascadeHands.length; i++){
+        var ctx = nextHandContextAfter(cascadeHands[i-1], set.seatOrder, set.firstDealerName);
+        var newDealerName = set.seatOrder[ctx.dealerIndex];
+        cascadeHands[i] = recomputeHandForCascade(game, set, cascadeHands[i], newDealerName, ctx.streak, ctx.roundWind);
+      }
+    }
+
     function applyEdit(ns, ng){
       if(!ns.hands[idx]) return;
-      ns.hands[idx] = record;
+      if(cascadeHands){
+        // 套用的時候後面手數變了（別的裝置這段時間加/刪了手），表示重算
+        // 的基準已經過期，不套用——使用者重新整理、再編輯一次就會拿到
+        // 最新的基準重算。
+        if(ns.hands.length !== cascadeHands.length) return;
+        ns.hands = cascadeHands;
+      }else{
+        ns.hands[idx] = record;
+      }
       syncDealerFromHands(ns, ng);
       ns.pending = null;
     }
-    var newState = deepClone(state);
-    var ng = newState.games.filter(function(g){ return g.id === game.id; })[0];
-    var ns = ng.sets.filter(function(s){ return s.id === set.id; })[0];
-    applyEdit(ns, ng);
-    cancelPendingSyncTimer();
-    lastPendingSyncJSON = JSON.stringify(null);
-    ui.tai = 0; ui.taiTags = []; ui.huaCount = 0; ui.pendingHand = null; ui.editingHandIdx = null;
-    ui.leopard = { enabled: false, multiplier: 2 }; ui.tilesPickerOpen = false; ui.winningTiles = {};
-    resetDoorSeat();
-    applyLocally(newState); // 先在本機樂觀套用一次，立刻有反應（ui已經重設過，畫面才會對）
-    commitHandRecordTransaction(game.id, set.id, applyEdit);
-    showToast("已經更新這一手的紀錄。");
+    function finalizeEdit(){
+      var newState = deepClone(state);
+      var ng = newState.games.filter(function(g){ return g.id === game.id; })[0];
+      var ns = ng.sets.filter(function(s){ return s.id === set.id; })[0];
+      applyEdit(ns, ng);
+      cancelPendingSyncTimer();
+      lastPendingSyncJSON = JSON.stringify(null);
+      ui.tai = 0; ui.taiTags = []; ui.huaCount = 0; ui.pendingHand = null; ui.editingHandIdx = null;
+      ui.leopard = { enabled: false, multiplier: 2 }; ui.tilesPickerOpen = false; ui.winningTiles = {};
+      resetDoorSeat();
+      applyLocally(newState); // 先在本機樂觀套用一次，立刻有反應（ui已經重設過，畫面才會對）
+      commitHandRecordTransaction(game.id, set.id, applyEdit);
+      showToast(cascadeHands ? "已經更新這一手，後面每一手的莊家／連莊／圈風也一起往後重新算過了。" : "已經更新這一手的紀錄。");
+    }
+    if(cascadeHands){
+      // 金額有變才跳出來確認：只看「後面」那些被連鎖重算影響到的手有沒有
+      // 變，不看正在編輯的這一手本身——那一手的金額本來就會因為使用者
+      // 自己改了贏家/放槍者而變，是這次編輯本來就打算做的事，不是連鎖
+      // 重算的副作用，不用為了這個另外跳出來確認。純粹莊家身份換人、
+      // 標籤跟著變，但後面沒動到錢的話直接套用，不用額外打斷使用者。
+      var amountsChanged = cascadeHands.slice(idx+1).some(function(newH, i){
+        return JSON.stringify(newH.deltas) !== JSON.stringify(set.hands[idx+1+i].deltas);
+      });
+      if(amountsChanged){
+        showConfirm("修正這一手會讓莊家往後整個重新排過，後面已經記好的幾手裡，有幾手的金額也會因此跟著變動（不是只是改標籤）。確定要套用這次修正、連同後面每一手一起重新算嗎？", finalizeEdit);
+        return;
+      }
+    }
+    finalizeEdit();
   }
 
   // 一炮多響（同一張牌同時被好幾個人胡）：放槍的人分別付給每一位胡牌者，
@@ -5292,7 +5415,7 @@
     var isLast = (idx === set.hands.length - 1);
     var confirmMsg = isLast
       ? "確定要編輯這一手嗎？改好之後要按「確認記錄」才會真的寫回去。"
-      : "這不是最新一手。編輯內容（台型/贏家/放槍者/記錄的牌）不會影響後面每一手的莊家/連莊；但如果改成「贏家變成/不再是莊家」這種會動到連莊/換莊的狀況，確認記錄時會被擋下來，要改的話請改用「刪除上一筆」一路刪回來重新記。確定要編輯第"+(idx+1)+"手嗎？";
+      : "這不是最新一手。編輯內容（台型/贏家/放槍者/記錄的牌）如果沒有動到「連莊/換莊」的結果，後面每一手的莊家都不受影響；但如果改成「贏家變成/不再是莊家」這種真的會動到連莊/換莊的狀況，確認記錄時會自動把後面每一手的莊家/連莊/圈風都往後重新算一次，金額如果因此跟著變動會先跳出來給你確認才會套用（目前還不支援後面剛好有一炮多響那組的情況，遇到的話要改用「刪除上一筆」）。確定要編輯第"+(idx+1)+"手嗎？";
     showConfirm(confirmMsg, function(){
       // 先設定editingHandIdx，下面算「扣掉台型之後剩多少手動台數」才會
       // 正確用這手記錄當下的連莊數去算動態台型（例如「連莊」）的台數，
