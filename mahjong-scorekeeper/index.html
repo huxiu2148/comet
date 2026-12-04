@@ -1255,6 +1255,11 @@
     return defs;
   })();
   var TILE_GROUP_ORDER = ["萬","筒","條","字牌"];
+  // 記錄胡的牌如果選到中/發/白，通常就是補上第三張湊成那張字牌的台，
+  // 所以挑牌的時候要順便幫忙勾上對應的台型（見renderTilesPicker的點擊
+  // 處理），跟骰規／豹子那種「幫忙勾、使用者還是可以自己點掉取消」的
+  // 自動建議是同一套邏輯。
+  var DRAGON_TILE_TO_TAI_KEY = { "中": "zhong", "發": "fa", "白": "bai" };
   function tileGroupOf(code){
     var suit = code.charAt(code.length-1);
     return (suit === "萬" || suit === "筒" || suit === "條") ? suit : "字牌";
@@ -4751,6 +4756,12 @@
           if(ui.winningTiles[t.code]) return;
           ui.winningTiles = {};
           ui.winningTiles[t.code] = 1;
+          // 選到中/發/白，幫忙勾上對應的台型（平胡已經選的話不動它，平胡
+          // 跟任何台型本來就不能並存，要加的話請先手動取消平胡）。
+          var dragonKey = DRAGON_TILE_TO_TAI_KEY[t.code];
+          if(dragonKey && !pinghuSelected() && ui.taiTags.indexOf(dragonKey) === -1){
+            ui.taiTags.push(dragonKey);
+          }
           renderGameTab();
           scrollToTaiTagSection();
         });
