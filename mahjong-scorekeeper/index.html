@@ -3796,6 +3796,28 @@
     (arr || []).forEach(function(label){ map[label] = (map[label] || 0) + 1; });
     return map;
   }
+  // 一炮多響同一組的每一位胡牌者，各自存成set.hands裡連續的好幾筆
+  // 記錄，用multiWinMates（這組所有胡牌者的名字）認出彼此是不是同一組
+  // （不看順序，只看成員是不是完全一樣）。
+  function sameMates(a, b){
+    if(!a || !b || a.length !== b.length) return false;
+    var sa = a.slice().sort(), sb = b.slice().sort();
+    return sa.every(function(v, i){ return v === sb[i]; });
+  }
+  // 給一個hands陣列裡的任何一個索引，找出它所在的一炮多響那一組完整的
+  // [start,end]範圍（不是一炮多響、或剛好是只有1人的退化情況，就是
+  // start===end===idx自己）。commitMultiWinnerHand永遠把同一組連續寫
+  // 在一起，不會被其他記錄插進去，所以只要往左右找「multiWinMates跟
+  // 自己完全一樣」的鄰居就能找到完整範圍。
+  function findMultiWinGroupRange(hands, idx){
+    var h = hands[idx];
+    if(!h || !h.multiWinMates || h.multiWinMates.length <= 1) return { start: idx, end: idx };
+    var mates = h.multiWinMates;
+    var start = idx, end = idx;
+    while(start > 0 && hands[start-1].multiWinMates && sameMates(hands[start-1].multiWinMates, mates)) start--;
+    while(end < hands.length-1 && hands[end+1].multiWinMates && sameMates(hands[end+1].multiWinMates, mates)) end++;
+    return { start: start, end: end };
+  }
 
   function commitHand(winnerName, method, loserName){
     var game = activeGame(); if(!game) return;
@@ -3919,7 +3941,7 @@
   // 如果重算完有任何一手的金額真的因此變動（不是只是莊家/連莊標籤跟著
   // 換人而已），會先跳出來給使用者確認，確定要套用才會真的寫回去。
   function commitEditedHand(){
-    var idx = ui.editingHandIdx;
+    var idx = ui.editingHandIdx; // 一炮多響那組一律指向組裡第一筆（見loadHandIntoEditForm）
     var p = ui.pendingHand;
     var game = activeGame(); if(!game) return;
     var set = activeSet(game); if(!set) return;
@@ -3931,51 +3953,84 @@
       renderGameTab();
       return;
     }
-    var winnerName, method, loserName, taiInput, tags, leopard, tiles, intercepted;
+    var group = findMultiWinGroupRange(set.hands, idx);
+    var groupSize = group.end - group.start + 1;
+    var originalLast = set.hands[group.end]; // 一炮多響那組要看「排在最後的那筆」（莊家如果也在這組裡一定排最後）判斷連莊/換莊
+
+    var newRecords; // 這次編輯完、要寫回set.hands[group.start..group.end]的新內容（永遠跟groupSize等長）
     if(p.method === "discard"){
-      if(p.winners.length > 1){
-        showToast("編輯這一手不能變成一炮多響，要用「刪除上一筆」整組刪掉重記。");
+      if(p.winners.length !== groupSize){
+        showToast(groupSize > 1
+          ? ("編輯一炮多響這組不能增加或減少胡牌人數（原本"+groupSize+"人），要調整人數請用「刪除上一筆」整組刪掉重記。")
+          : "編輯這一手不能變成一炮多響，要用「刪除上一筆」整組刪掉重記。");
         return;
       }
       snapshotActiveWinner();
-      var w = p.winners[0];
-      winnerName = w.name; method = "discard"; loserName = p.loserName;
-      taiInput = computeTotalTaiFor(w); tags = taiTagLabelsFor(w); leopard = w.leopard;
-      tiles = flattenTileMap(w.tiles || {});
-      intercepted = (p.intercepted || []).slice();
+      // 跟commitMultiWinnerHand同一套排序：莊家如果也在這組胡牌者裡，
+      // 要讓他那筆排最後——連莊判斷只看「最後一筆」，這樣排序後才能
+      // 正確判斷連莊，跟原本記錄時的規則一致。
+      var dealerNameForGroup = original.dealerName;
+      var ordered = p.winners.slice().sort(function(a,b){
+        return (a.name === dealerNameForGroup ? 1 : 0) - (b.name === dealerNameForGroup ? 1 : 0);
+      });
+      var mates = ordered.map(function(w){ return w.name; });
+      var intercepted = (p.intercepted || []).slice();
+      newRecords = ordered.map(function(w){
+        var rec = buildHandRecord(game, set, w.name, "discard", p.loserName, computeTotalTaiFor(w), taiTagLabelsFor(w), w.leopard);
+        rec.tiles = flattenTileMap(w.tiles || {});
+        if(mates.length > 1) rec.multiWinMates = mates;
+        if(intercepted.length) rec.intercepted = intercepted;
+        rec.ts = original.ts; // 保留原始記錄的時間，排序才不會因為編輯而跳到最新
+        return rec;
+      });
     }else{
-      winnerName = p.winnerName; method = p.method; loserName = p.loserName;
-      taiInput = computeTotalTai(); tags = taiTagLabels(winnerName); leopard = ui.leopard;
-      tiles = flattenTileMap(ui.winningTiles);
-      intercepted = [];
+      var winnerName = p.winnerName, method = p.method, loserName = p.loserName;
+      var taiInput = computeTotalTai(), tags = taiTagLabels(winnerName), leopard = ui.leopard;
+      var tiles = flattenTileMap(ui.winningTiles);
+      var record = buildHandRecord(game, set, winnerName, method, loserName, taiInput, tags, leopard);
+      record.tiles = tiles;
+      record.ts = original.ts;
+      newRecords = [record];
     }
-    var record = buildHandRecord(game, set, winnerName, method, loserName, taiInput, tags, leopard);
-    record.tiles = tiles;
-    record.ts = original.ts; // 保留原始記錄的時間，排序才不會因為編輯而跳到最新
-    if(intercepted.length) record.intercepted = intercepted;
+    var newLast = newRecords[newRecords.length - 1];
 
-    var newContinues = (method === "draw") || (winnerName === original.dealerName);
-    var continuityChanged = newContinues !== handContinuesStreak(original);
-    var cascadeHands = null; // 不是null代表後面每一手都要換成這份重算過的新內容。
+    var newContinues = (newLast.method === "draw") || (newLast.winnerName === original.dealerName);
+    var continuityChanged = newContinues !== handContinuesStreak(originalLast);
+    var cascadeHands = null; // 不是null代表group.end之後每一手都要換成這份重算過的新內容。
+    var guidedGroupRange = null; // 連鎖重算往後推的時候，如果遇到下一組一炮多響，記下它的範圍——這份commit先套用到它前面，套用完之後自動把那組調出來，請使用者接著看過確認（loadHandIntoEditForm），不是整個擋下來逼人用「刪除上一筆」。
     if(continuityChanged){
-      // 一炮多響那組的結構（好幾個人各自的台數/deltas）跟這套單一贏家的
-      // 重算公式不一樣，目前還沒支援，後面只要有一手是這種就整個擋下來。
-      var hasMultiWinDownstream = set.hands.slice(idx+1).some(function(h){ return h.multiWinMates && h.multiWinMates.length > 1; });
-      if(hasMultiWinDownstream){
-        showToast("這樣改會影響後面的莊家／連莊，而且後面剛好有一炮多響那組，目前還沒辦法自動往後重算，請改用「刪除上一筆」一路刪回這手、調整好之後重新往後補記。");
-        return;
-      }
       cascadeHands = set.hands.slice();
-      cascadeHands[idx] = record;
-      for(var i = idx+1; i < cascadeHands.length; i++){
+      Array.prototype.splice.apply(cascadeHands, [group.start, groupSize].concat(newRecords)); // newRecords長度跟groupSize一定相等（上面已經擋掉人數不一樣的情況），後面的索引不會跑掉
+      var i = group.end + 1;
+      while(i < cascadeHands.length){
+        var downstreamGroup = findMultiWinGroupRange(set.hands, i); // 用原始set.hands判斷邊界，還沒被這次cascade動過
         var ctx = nextHandContextAfter(cascadeHands[i-1], set.seatOrder, set.firstDealerName);
         var newDealerName = set.seatOrder[ctx.dealerIndex];
+        if(downstreamGroup.end > downstreamGroup.start){
+          guidedGroupRange = downstreamGroup;
+          // 這組一炮多響的台數/金額還不自動重算（交給使用者guided確認），
+          // 但dealerName/streak/圈風要先同步成新的——不然等一下
+          // loadHandIntoEditForm／effectiveDealerNameFor讀到的還是舊
+          // （修正前）的莊家context，使用者在本手預覽看到的金額會是錯的
+          // （用舊莊家context算出來）。這裡只建一份新的物件覆蓋這三個
+          // 欄位，不直接改原陣列裡的物件（那個還是目前正式資料的參照，
+          // 還沒commit不能先動）。
+          for(var gi = downstreamGroup.start; gi <= downstreamGroup.end; gi++){
+            var old = cascadeHands[gi];
+            var synced = {};
+            for(var k in old){ synced[k] = old[k]; }
+            synced.dealerName = newDealerName; synced.streak = ctx.streak; synced.roundWind = ctx.roundWind;
+            cascadeHands[gi] = synced;
+          }
+          break;
+        }
         cascadeHands[i] = recomputeHandForCascade(game, set, cascadeHands[i], newDealerName, ctx.streak, ctx.roundWind);
+        i++;
       }
     }
 
     function applyEdit(ns, ng){
-      if(!ns.hands[idx]) return;
+      if(!ns.hands[group.start]) return;
       if(cascadeHands){
         // 套用的時候後面手數變了（別的裝置這段時間加/刪了手），表示重算
         // 的基準已經過期，不套用——使用者重新整理、再編輯一次就會拿到
@@ -3983,7 +4038,7 @@
         if(ns.hands.length !== cascadeHands.length) return;
         ns.hands = cascadeHands;
       }else{
-        ns.hands[idx] = record;
+        Array.prototype.splice.apply(ns.hands, [group.start, groupSize].concat(newRecords));
       }
       syncDealerFromHands(ns, ng);
       ns.pending = null;
@@ -4000,16 +4055,21 @@
       resetDoorSeat();
       applyLocally(newState); // 先在本機樂觀套用一次，立刻有反應（ui已經重設過，畫面才會對）
       commitHandRecordTransaction(game.id, set.id, applyEdit);
-      showToast(cascadeHands ? "已經更新這一手，後面每一手的莊家／連莊／圈風也一起往後重新算過了。" : "已經更新這一手的紀錄。");
+      if(guidedGroupRange){
+        showToast((cascadeHands ? "已經更新，後面每一手的莊家／連莊／圈風也一起往後重新算過了；" : "已經更新這一手的紀錄；") + "接下來是一炮多響那組，已經把原本記的內容調出來，請你看過台數對不對再確認一次。");
+        loadHandIntoEditForm(guidedGroupRange.start);
+      }else{
+        showToast(cascadeHands ? "已經更新，後面每一手的莊家／連莊／圈風也一起往後重新算過了。" : "已經更新這一手的紀錄。");
+      }
     }
     if(cascadeHands){
       // 金額有變才跳出來確認：只看「後面」那些被連鎖重算影響到的手有沒有
-      // 變，不看正在編輯的這一手本身——那一手的金額本來就會因為使用者
+      // 變，不看正在編輯的這一手（或這一組）本身——那本來就會因為使用者
       // 自己改了贏家/放槍者而變，是這次編輯本來就打算做的事，不是連鎖
       // 重算的副作用，不用為了這個另外跳出來確認。純粹莊家身份換人、
       // 標籤跟著變，但後面沒動到錢的話直接套用，不用額外打斷使用者。
-      var amountsChanged = cascadeHands.slice(idx+1).some(function(newH, i){
-        return JSON.stringify(newH.deltas) !== JSON.stringify(set.hands[idx+1+i].deltas);
+      var amountsChanged = cascadeHands.slice(group.end+1).some(function(newH, i){
+        return JSON.stringify(newH.deltas) !== JSON.stringify(set.hands[group.end+1+i].deltas);
       });
       if(amountsChanged){
         showConfirm("修正這一手會讓莊家往後整個重新排過，後面已經記好的幾手裡，有幾手的金額也會因此跟著變動（不是只是改標籤）。確定要套用這次修正、連同後面每一手一起重新算嗎？", finalizeEdit);
@@ -5389,18 +5449,96 @@
   document.getElementById("cancelPendingBtn").addEventListener("click", function(){ cancelPendingHand(); });
   document.getElementById("removeActiveWinnerBtn").addEventListener("click", function(){ removeActiveWinner(); });
 
-  // 編輯任意一手：不是在原地改資料，而是把它的內容逆推回記錄表單（跟
-  // 手勢剛做完一樣的畫面），讓使用者用原本就很熟的介面調整，調好按
-  // 「確認記錄」才真的寫回去——這樣完全沿用既有的金額/台數計算邏輯，
-  // 不用另外做一套「直接編輯數字」的校驗。跟以前只能編輯「最新那一
-  // 手」不一樣：這裡故意不先把這手從set.hands刪掉（只是把內容複製一份
-  // 到編輯表單，原本那筆還在），改好按確認記錄時（見commitEditedHand）
-  // 才真正原地覆蓋，而且會檢查「連莊/換莊」的結果有沒有變——沒變的話
-  // 後面每一手的莊家/連莊/圈風都不受影響，可以直接覆蓋；變了代表會
-  // 影響後面每一手，commitEditedHand會擋下來，請改用「刪除上一筆」一路
-  // 刪回來重新記。補記的總輸贏（method:"manual"）、流局（method:"draw"）
-  // 沒有結構化的台型/牌可以編輯，一炮多響那組因為牽涉好幾筆記錄一起
-  // 處理也還不支援，這幾種情況維持只能用「刪除上一筆」。
+  // 把set.hands[idx]所在的這一手（或這一組一炮多響，見
+  // findMultiWinGroupRange）的內容逆推回記錄表單，讓使用者用原本就很
+  // 熟的介面調整。跟openHandEditor（使用者自己點編輯）共用，也給
+  // commitEditedHand的連鎖重算遇到下一組一炮多響時，自動把內容調出來
+  // 讓使用者接著看過確認用（這種情況不用再跳一次「確定要編輯嗎」的
+  // 確認視窗，所以拆成這個不帶確認對話框的版本）。toastMsg可以不傳，
+  // 不想另外跳提示就不傳。
+  function loadHandIntoEditForm(idx, toastMsg){
+    var game = activeGame(); if(!game) return;
+    var set = activeSet(game); if(!set || !set.hands[idx]) return;
+    var group = findMultiWinGroupRange(set.hands, idx);
+    // 先設定editingHandIdx（一炮多響那組一律指向組裡第一筆），下面算
+    // 「扣掉台型之後剩多少手動台數」才會正確用這一組記錄當下的連莊數去
+    // 算動態台型（例如「連莊」），不是用這將目前（可能已經打到後面）
+    // 的連莊數——組裡每一筆本來就是同一個瞬間記上去的，連莊/莊家/圈風
+    // 完全一樣，看第一筆就能代表整組。
+    ui.editingHandIdx = group.start;
+    var first = set.hands[group.start];
+    // 把這手骰過的點數/開門也還原回來，不用重新骰一次才能確認記錄
+    // （舊資料沒存這兩個欄位的話，退回原本的行為：要求重新骰）。一炮
+    // 多響同一組是同一次骰骰子/記的開門，看第一筆就能代表整組。
+    if(first.doorSeat && typeof first.diceSum === "number"){
+      ui.doorSeat = first.doorSeat;
+      ui.diceSum = first.diceSum;
+      // diceValues是後來才開始存的，舊資料這筆可能是null——退回只顯示
+      // 「共幾點」，沒辦法還原三顆各自是幾點（本來就沒存，無從還原）。
+      ui.diceValues = (Array.isArray(first.diceValues) && first.diceValues.length === 3) ? first.diceValues.slice() : null;
+      ui.diceLeopardHit = !!first.diceLeopardHit;
+      ui.diceSequential = !!first.diceSequential;
+      var doorPhrase = '<small class="dice-sum">開門：'+escapeHtml(first.doorSeat)+'（這手自風照這家算）</small>';
+      ui.diceResultHtml = (ui.diceValues ? formatDiceFaces(ui.diceValues) : "") +
+        '<small class="dice-sum">共 '+first.diceSum+' 點'+(first.diceLeopardHit ? "・🐆 豹子！" : "")+'</small>' +
+        doorPhrase;
+    }else{
+      resetDoorSeat();
+    }
+    // h.tai存的是「記錄當下」手動台數＋已選台型台數的總和（computeTotalTai()
+    // 當時算出來的結果），不是只有手動加減那一截。這裡把台型標籤也還原回
+    // ui.taiTags／winnerEntry.tags，如果直接把 ui.tai 設成 h.tai，之後
+    // computeTotalTai() 會把台型的台數重複加一次。還原時要先扣掉「這些
+    // 台型現在各自值多少」，剩下的才是真正的手動部分；每位胡牌者各自
+    // 還原一次（一炮多響那組會有好幾位）。
+    function reverseOneHand(h){
+      var reversed = reverseHandTagsToKeys(h.tags);
+      var tiles = unflattenTileArray(h.tiles);
+      var leopard = h.leopard
+        ? { enabled: true, multiplier: h.leopard.multiplier }
+        : { enabled: false, multiplier: 2 };
+      var manualTai = manualTaiRemainder(reversed.taiTags, reversed.huaCount, h.tai);
+      return { manualTai: manualTai, taiTags: reversed.taiTags, huaCount: reversed.huaCount, leopard: leopard, tiles: tiles };
+    }
+    if(first.method === "self"){
+      var ru = reverseOneHand(first);
+      ui.pendingHand = { method: "self", winnerName: first.winnerName, loserName: null };
+      ui.tai = ru.manualTai; ui.taiTags = ru.taiTags; ui.huaCount = ru.huaCount;
+      ui.leopard = ru.leopard; ui.winningTiles = ru.tiles;
+    }else{
+      var winners = [];
+      for(var i = group.start; i <= group.end; i++){
+        var h = set.hands[i];
+        var ru2 = reverseOneHand(h);
+        var winnerEntry = makeWinnerEntry(h.winnerName);
+        winnerEntry.tai = ru2.manualTai; winnerEntry.tags = ru2.taiTags; winnerEntry.huaCount = ru2.huaCount;
+        winnerEntry.leopard = ru2.leopard; winnerEntry.tiles = ru2.tiles;
+        winners.push(winnerEntry);
+      }
+      ui.pendingHand = {
+        method: "discard", loserName: first.loserName,
+        winners: winners, activeWinnerIdx: 0,
+        intercepted: (first.intercepted || []).slice()
+      };
+      ui.tai = winners[0].tai; ui.taiTags = winners[0].tags.slice(); ui.huaCount = winners[0].huaCount;
+      ui.leopard = winners[0].leopard; ui.winningTiles = winners[0].tiles;
+    }
+    ui.tilesPickerOpen = true;
+    renderGameTab();
+    ensureTilesPickerVisible();
+    if(toastMsg) showToast(toastMsg);
+  }
+  // 使用者自己點「編輯這一手」：先跳確認視窗講清楚編輯的限制跟後續會
+  // 發生的事，確定了才真的把內容調出來（loadHandIntoEditForm）。跟以前
+  // 只能編輯「最新那一手」不一樣：這裡故意不先把這手從set.hands刪掉
+  // （只是把內容複製一份到編輯表單，原本那筆還在），改好按確認記錄時
+  // （見commitEditedHand）才真正原地覆蓋，而且會檢查「連莊/換莊」的
+  // 結果有沒有變——沒變的話後面每一手的莊家/連莊/圈風都不受影響，可以
+  // 直接覆蓋；變了的話會自動把後面每一手都往後重新算一次，遇到一炮
+  // 多響那組會自動把內容調出來、再請使用者看過確認一次（同一套
+  // loadHandIntoEditForm／commitEditedHand邏輯接著跑）。補記的總輸贏
+  // （method:"manual"）、流局（method:"draw"）、詐胡（method:"falsewin"）
+  // 沒有結構化的台型/牌可以編輯，維持只能用「刪除上一筆」。
   function openHandEditor(idx){
     var game = activeGame(); if(!game) return;
     var set = activeSet(game); if(!set || !set.hands[idx]) return;
@@ -5411,64 +5549,19 @@
     if(h.method === "manual"){ showToast("補記的總輸贏沒有結構化的台型可以編輯，用「刪除上一筆」重新補記就可以。"); return; }
     if(h.method === "draw"){ showToast("流局沒有可以編輯的內容，用「刪除上一筆」就能重記。"); return; }
     if(h.method === "falsewin"){ showToast("詐胡沒有可以編輯的台型內容，用「刪除上一筆」就能重記。"); return; }
-    if(h.multiWinMates && h.multiWinMates.length > 1){ showToast("一炮多響那組目前還不能直接編輯，請用「刪除上一筆」整組刪掉重記。"); return; }
-    var isLast = (idx === set.hands.length - 1);
+    var group = findMultiWinGroupRange(set.hands, idx);
+    var groupSize = group.end - group.start + 1;
+    var isLast = (group.end === set.hands.length - 1);
+    var groupNote = groupSize > 1 ? ("這是一炮多響那組（"+groupSize+"人一起胡），編輯內容會套用到整組，中途不能增加或減少胡牌的人數。") : "";
+    var handLabel = groupSize > 1 ? ("第"+(group.start+1)+"~"+(group.end+1)+"手") : ("第"+(idx+1)+"手");
     var confirmMsg = isLast
-      ? "確定要編輯這一手嗎？改好之後要按「確認記錄」才會真的寫回去。"
-      : "這不是最新一手。編輯內容（台型/贏家/放槍者/記錄的牌）如果沒有動到「連莊/換莊」的結果，後面每一手的莊家都不受影響；但如果改成「贏家變成/不再是莊家」這種真的會動到連莊/換莊的狀況，確認記錄時會自動把後面每一手的莊家/連莊/圈風都往後重新算一次，金額如果因此跟著變動會先跳出來給你確認才會套用（目前還不支援後面剛好有一炮多響那組的情況，遇到的話要改用「刪除上一筆」）。確定要編輯第"+(idx+1)+"手嗎？";
+      ? (groupNote + "確定要編輯嗎？改好之後要按「確認記錄」才會真的寫回去。")
+      : (groupNote + "這不是最新一手。編輯內容（台型/贏家/放槍者/記錄的牌）如果沒有動到「連莊/換莊」的結果，後面每一手的莊家都不受影響；但如果改成「贏家變成/不再是莊家」這種真的會動到連莊/換莊的狀況，確認記錄時會自動把後面每一手的莊家/連莊/圈風都往後重新算一次，金額如果因此跟著變動會先跳出來給你確認才會套用；如果後面接著還有一炮多響那組要跟著重算，也會自動把那組原本記的內容調出來，請你看過台數對不對再確認一次。確定要編輯"+handLabel+"嗎？");
     showConfirm(confirmMsg, function(){
-      // 先設定editingHandIdx，下面算「扣掉台型之後剩多少手動台數」才會
-      // 正確用這手記錄當下的連莊數去算動態台型（例如「連莊」）的台數，
-      // 不是用這將目前（可能已經打到後面）的連莊數。
-      ui.editingHandIdx = idx;
-      var reversed = reverseHandTagsToKeys(h.tags);
-      var tiles = unflattenTileArray(h.tiles);
-      var leopard = h.leopard
-        ? { enabled: true, multiplier: h.leopard.multiplier }
-        : { enabled: false, multiplier: 2 };
-      // h.tai存的是「記錄當下」手動台數＋已選台型台數的總和（computeTotalTai()
-      // 當時算出來的結果），不是只有手動加減那一截。這裡把台型標籤也還原回
-      // ui.taiTags／winnerEntry.tags，如果直接把 ui.tai 設成 h.tai，之後
-      // computeTotalTai() 會把台型的台數重複加一次。還原時要先扣掉「這些
-      // 台型現在各自值多少」，剩下的才是真正的手動部分。
-      var manualTai = manualTaiRemainder(reversed.taiTags, reversed.huaCount, h.tai);
-      // 把這手骰過的點數/開門也還原回來，不用重新骰一次才能確認記錄
-      // （舊資料沒存這兩個欄位的話，退回原本的行為：要求重新骰）。
-      if(h.doorSeat && typeof h.diceSum === "number"){
-        ui.doorSeat = h.doorSeat;
-        ui.diceSum = h.diceSum;
-        // diceValues是後來才開始存的，舊資料這筆可能是null——退回只顯示
-        // 「共幾點」，沒辦法還原三顆各自是幾點（本來就沒存，無從還原）。
-        ui.diceValues = (Array.isArray(h.diceValues) && h.diceValues.length === 3) ? h.diceValues.slice() : null;
-        ui.diceLeopardHit = !!h.diceLeopardHit;
-        ui.diceSequential = !!h.diceSequential;
-        var doorPhrase = '<small class="dice-sum">開門：'+escapeHtml(h.doorSeat)+'（這手自風照這家算）</small>';
-        ui.diceResultHtml = (ui.diceValues ? formatDiceFaces(ui.diceValues) : "") +
-          '<small class="dice-sum">共 '+h.diceSum+' 點'+(h.diceLeopardHit ? "・🐆 豹子！" : "")+'</small>' +
-          doorPhrase;
-      }else{
-        resetDoorSeat();
-      }
-      if(h.method === "self"){
-        ui.pendingHand = { method: "self", winnerName: h.winnerName, loserName: null };
-        ui.tai = manualTai; ui.taiTags = reversed.taiTags; ui.huaCount = reversed.huaCount;
-        ui.leopard = leopard; ui.winningTiles = tiles;
-      }else{
-        var winnerEntry = makeWinnerEntry(h.winnerName);
-        winnerEntry.tai = manualTai; winnerEntry.tags = reversed.taiTags; winnerEntry.huaCount = reversed.huaCount;
-        winnerEntry.leopard = leopard; winnerEntry.tiles = tiles;
-        ui.pendingHand = {
-          method: "discard", loserName: h.loserName,
-          winners: [winnerEntry], activeWinnerIdx: 0,
-          intercepted: (h.intercepted || []).slice()
-        };
-        ui.tai = winnerEntry.tai; ui.taiTags = winnerEntry.tags.slice(); ui.huaCount = winnerEntry.huaCount;
-        ui.leopard = leopard; ui.winningTiles = tiles;
-      }
-      ui.tilesPickerOpen = true;
-      renderGameTab();
-      ensureTilesPickerVisible();
-      showToast(isLast ? "已經把這一手調出來，改好後記得重新按「確認記錄」。" : "已經把第"+(idx+1)+"手調出來，改好後記得重新按「確認記錄」。");
+      var toastMsg = groupSize > 1
+        ? ("已經把這組一炮多響（"+groupSize+"人）調出來，改好後記得重新按「確認記錄」。")
+        : (isLast ? "已經把這一手調出來，改好後記得重新按「確認記錄」。" : "已經把"+handLabel+"調出來，改好後記得重新按「確認記錄」。");
+      loadHandIntoEditForm(group.start, toastMsg);
     });
   }
   document.getElementById("editLastHandBtn").addEventListener("click", function(){
@@ -5892,16 +5985,18 @@
       detail = parts0.join('、');
       return '<div class="log-head">'+headLine+'</div><div class="log-detail">'+detail+'</div>';
     }
-    // 不是每一手都能編輯：補記的總輸贏／流局沒有結構化內容可改，一炮
-    // 多響那組也還不支援（見openHandEditor的限制），這幾種就不顯示
-    // 編輯按鈕，維持只能用「刪除上一筆」。放最左邊、只留圖示（不放文字
-    // 「編輯這一手」），跟手數/莊家擠在同一排，不用額外佔一整行。
+    // 不是每一手都能編輯：補記的總輸贏／流局沒有結構化內容可改，這幾種
+    // 就不顯示編輯按鈕，維持只能用「刪除上一筆」。放最左邊、只留圖示
+    // （不放文字「編輯這一手」），跟手數/莊家擠在同一排，不用額外佔
+    // 一整行。一炮多響那組（見openHandEditor／findMultiWinGroupRange）
+    // 點任何一位胡牌者自己的✏️都會把整組一起調出來編輯。
     // openHandEditor本身是把內容逆推回「本局」正在進行中的記錄表單，只
     // 對activeGame()有意義——歷史牌局（已結束）的場次呼叫renderHandListInto
     // 時會把editable傳false，不顯示這顆按鈕，不然點了會沒有任何反應；
     // 改成顯示另一顆🏷️，只能改台型標籤（openTagOnlyEditor），不影響
-    // 台數跟金額，這套不依賴activeGame()，歷史牌局/過去的將都能安全用。
-    var canFullEdit = editable !== false && (h.method === "self" || h.method === "discard") && !(h.multiWinMates && h.multiWinMates.length > 1);
+    // 台數跟金額，這套不依賴activeGame()，歷史牌局/過去的將都能安全用；
+    // 一炮多響那組目前這顆🏷️還是不支援，維持只能用「刪除上一筆」。
+    var canFullEdit = editable !== false && (h.method === "self" || h.method === "discard");
     var canTagEditOnly = editable === false && (h.method === "self" || h.method === "discard") && !(h.multiWinMates && h.multiWinMates.length > 1);
     var editIconBtn = canFullEdit ?
       ('<button type="button" class="link-btn hand-edit-btn" data-hand-idx="'+idx+'" title="編輯這一手">✏️</button>') :
