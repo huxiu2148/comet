@@ -2027,7 +2027,7 @@
     if(!snap){
       ui.pendingHand = null; ui.tai = 0; ui.taiTags = []; ui.huaCount = 0;
       ui.leopard = { enabled: false, multiplier: 2 }; ui.winningTiles = {};
-      ui.doorSeat = null; ui.diceResultHtml = null; ui.diceLeopardHit = false; ui.diceSum = null; ui.diceSequential = false;
+      ui.doorSeat = null; ui.diceResultHtml = null; ui.diceLeopardHit = false; ui.diceSum = null; ui.diceValues = null; ui.diceSequential = false;
       ui.editingHandIdx = null;
       return;
     }
@@ -2133,7 +2133,7 @@
   function resetPendingSyncForTableSwitch(){
     ui.pendingHand = null; ui.tai = 0; ui.taiTags = []; ui.huaCount = 0;
     ui.leopard = { enabled: false, multiplier: 2 }; ui.winningTiles = {};
-    ui.doorSeat = null; ui.diceResultHtml = null; ui.diceLeopardHit = false; ui.diceSum = null; ui.diceSequential = false;
+    ui.doorSeat = null; ui.diceResultHtml = null; ui.diceLeopardHit = false; ui.diceSum = null; ui.diceValues = null; ui.diceSequential = false;
     ui.editingHandIdx = null;
     ui.tilesPickerOpen = false;
     cancelPendingSyncTimer();
@@ -2737,6 +2737,9 @@
     diceResultHtml: null,
     diceLeopardHit: false,
     diceSum: null,
+    // 骰出來（或手動輸入）的三顆各自點數——存這個才能在編輯一手時還原
+    // 當時真正骰到的三顆臉，不是只剩總點數。沒骰過是null。
+    diceValues: null,
     // 骰出來（或手動輸入）的三顆是不是連續的順子——「骰規」要不要能選
     // 看這個，不是看有沒有選過；沒骰過或骰的不是順子都是false。
     diceSequential: false,
@@ -3281,7 +3284,7 @@
       ui.editingHandIdx = null;
       ui.wantNewGame = false;
       ui.doorSeat = null; // 新開一桌，舊的開門（如果還留著）不再適用
-      ui.diceResultHtml = null; ui.diceLeopardHit = false; ui.diceSum = null; ui.diceSequential = false;
+      ui.diceResultHtml = null; ui.diceLeopardHit = false; ui.diceSum = null; ui.diceValues = null; ui.diceSequential = false;
       ui.showSuits = true; // 一開局就先展開撲克牌花色，不用自己點「展開」找
       // 要切去的是全新開的桌子，不會有殘留的「正在記錄中」暫存，但同步
       // 用的 bookkeeping 還是要重置，不然可能帶著舊桌（切桌前正在看的
@@ -3600,6 +3603,9 @@
       // ui.doorSeat／ui.diceSum，不用重新骰一次；順便也能顯示在紀錄上。
       doorSeat: ui.doorSeat || null,
       diceSum: (typeof ui.diceSum === "number") ? ui.diceSum : null,
+      // 三顆各自的點數也存起來——單存diceSum編輯這手時只能還原「共幾點」，
+      // 沒辦法還原原本骰到的三顆臉，見openHandEditor。
+      diceValues: (Array.isArray(ui.diceValues) && ui.diceValues.length === 3) ? ui.diceValues.slice() : null,
       diceLeopardHit: !!ui.diceLeopardHit,
       diceSequential: !!ui.diceSequential,
       ts: Date.now()
@@ -3640,6 +3646,7 @@
     ui.diceResultHtml = null;
     ui.diceLeopardHit = false;
     ui.diceSum = null;
+    ui.diceValues = null;
     ui.diceSequential = false;
     var resultEl = document.getElementById("diceResult");
     if(resultEl) resultEl.style.display = "none";
@@ -5296,10 +5303,15 @@
       if(h.doorSeat && typeof h.diceSum === "number"){
         ui.doorSeat = h.doorSeat;
         ui.diceSum = h.diceSum;
+        // diceValues是後來才開始存的，舊資料這筆可能是null——退回只顯示
+        // 「共幾點」，沒辦法還原三顆各自是幾點（本來就沒存，無從還原）。
+        ui.diceValues = (Array.isArray(h.diceValues) && h.diceValues.length === 3) ? h.diceValues.slice() : null;
         ui.diceLeopardHit = !!h.diceLeopardHit;
         ui.diceSequential = !!h.diceSequential;
-        ui.diceResultHtml = "共 "+h.diceSum+" 點"+(h.diceLeopardHit ? "・🐆 豹子！" : "") +
-          '<small class="dice-sum">開門：'+escapeHtml(h.doorSeat)+'（這手自風照這家算）</small>';
+        var doorPhrase = '<small class="dice-sum">開門：'+escapeHtml(h.doorSeat)+'（這手自風照這家算）</small>';
+        ui.diceResultHtml = (ui.diceValues ? formatDiceFaces(ui.diceValues) : "") +
+          '<small class="dice-sum">共 '+h.diceSum+' 點'+(h.diceLeopardHit ? "・🐆 豹子！" : "")+'</small>' +
+          doorPhrase;
       }else{
         resetDoorSeat();
       }
@@ -5527,6 +5539,11 @@
   // 總點數沒辦法判斷是不是豹子（同一個總點數可能是不同組合湊出來的），
   // 這個入口就不顯示骰子面、也不判斷豹子，只算總點數跟開門。
   var DICE_FACES = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+  // 骰子臉的顯示格式統一用這個——記錄當下（renderDiceResult）跟編輯一手
+  // 時用存好的diceValues還原顯示（openHandEditor）都要長一樣。
+  function formatDiceFaces(values){
+    return values.map(function(v){ return DICE_FACES[v] + v; }).join("　");
+  }
   var diceRolling = false;
   // 骰骰子結果的畫面內容（骰子面／總點數／開門）存進 ui.diceResultHtml，
   // 不是只直接操作DOM——這樣其他裝置即時同步收到遠端的骰骰子結果時，
@@ -5570,7 +5587,7 @@
   function renderDiceResult(values){
     var sum = values[0] + values[1] + values[2];
     var isLeopard = values[0] === values[1] && values[1] === values[2];
-    var facesText = values.map(function(v){ return DICE_FACES[v] + v; }).join("　");
+    var facesText = formatDiceFaces(values);
     // 骰出來的點數順便算出這一手的開門：從莊家開始算1，逆時針數到骰出來
     // 的點數，數到的那家這手就當「虛擬東」，自風照這個算（見 seatWindFor）。
     // 只對「這一手」有效，記上去之後會被清掉，下一手要重新骰才有。
@@ -5582,6 +5599,7 @@
     }
     ui.diceLeopardHit = isLeopard;
     ui.diceSum = sum;
+    ui.diceValues = values.slice();
     ui.diceResultHtml = facesText + '<small class="dice-sum">共 '+sum+' 點'+(isLeopard ? "・🐆 豹子！" : "")+'</small>' + doorPhrase;
     autoApplyShaiguiIfSequential(values);
     // 三顆點數一樣（真的骰骰子／手動輸入都算）就是豹子，直接幫忙打開
