@@ -323,24 +323,6 @@
   .jump-row:active{ background: var(--accent-soft); }
   .jump-hint{ color: var(--ink-faint); }
 
-  .cal-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
-  .cal-nav{ padding:8px 16px; min-height:auto; }
-  .cal-title{ font-weight:700; color: var(--ink); font-size:1rem; }
-  .cal-weekdays{ display:grid; grid-template-columns:repeat(7,1fr); text-align:center; font-size:.7rem; color: var(--ink-soft); font-weight:700; margin-bottom:4px; }
-  .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:3px; }
-  .cal-cell{
-    border:1px solid var(--border); background: var(--bg); border-radius:8px;
-    min-height:52px; padding:4px 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center;
-  }
-  .cal-cell.other-month{ opacity:.35; }
-  .cal-cell.selected{ border-color: var(--accent); border-width:2px; background: var(--surface); }
-  .cal-daynum{ font-size:.76rem; font-weight:700; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .cal-amt{ font-size:.64rem; font-weight:800; margin-top:2px; font-variant-numeric: tabular-nums; }
-  .cal-amt.win{ color: var(--win); }
-  .cal-amt.lose{ color: var(--lose); }
-  .cal-amt.zero{ color: var(--ink-faint); }
-  .cal-summary{ margin-top:10px; font-size:.8rem; color: var(--ink-soft); text-align:center; }
-
   .game-meta{ margin-top:6px; font-size:.74rem; color: var(--ink-soft); text-align:center; }
 
   .dice-row{ margin-top:10px; text-align:center; }
@@ -560,7 +542,7 @@
 
     <div id="backfillPanel" class="card" style="display:none;">
       <h2>📝 補記過去的牌局</h2>
-      <p class="hint-text">沒有逐手紀錄也沒關係，只要輸入這場最後每個人輸贏多少錢，一樣會算進戰績、月曆與歷史牌局（門風、分析等逐手統計不會計入這場，因為沒有逐手資料）。</p>
+      <p class="hint-text">沒有逐手紀錄也沒關係，只要輸入這場最後每個人輸贏多少錢，一樣會算進戰績與歷史牌局（門風、分析等逐手統計不會計入這場，因為沒有逐手資料）。</p>
       <div class="section-label">日期與時間</div>
       <div class="grid2 dt-row">
         <input type="date" id="bfDate">
@@ -829,24 +811,22 @@
     </div>
   </section>
 
-  <!-- ============ 月曆 ============ -->
-  <section id="tab-calendar" class="tab-page">
+  <!-- ============ 聽牌計算機 ============ -->
+  <section id="tab-tingpai" class="tab-page">
     <div class="card">
-      <h2>📅 月曆</h2>
-      <p class="hint-text">日期下面是那天選中的人的盈虧（綠贏紅輸），點日期看紀錄或補記一場。</p>
-      <div class="chip-row" id="calTargetChips"></div>
-      <div class="cal-head">
-        <button type="button" class="btn btn-outline cal-nav" id="calPrev">‹</button>
-        <div class="cal-title" id="calTitle">—</div>
-        <button type="button" class="btn btn-outline cal-nav" id="calNext">›</button>
-      </div>
-      <div class="cal-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
-      <div class="cal-grid" id="calGrid"></div>
-      <div class="cal-summary" id="calSummary"></div>
+      <h2>🀄 目前手上的牌</h2>
+      <p class="hint-text">在下面「選牌」點牌加進來，湊滿16張（不含花牌）之後，下面會自動算出聽哪些牌（再摸到/胡到哪張就能胡牌）。點手上這排的牌可以移除。</p>
+      <div class="chip-row" id="tingpaiHandRow"></div>
+      <div class="hint-text" id="tingpaiHandSummary" style="margin-top:6px;"></div>
+      <button type="button" class="btn btn-outline btn-block" id="tingpaiClearBtn" style="margin-top:8px;">🗑️ 清空重選</button>
     </div>
     <div class="card">
-      <h2>📌 <span id="calDayTitle">選一個日期</span></h2>
-      <div id="calDayContent"></div>
+      <h2>🀄 選牌</h2>
+      <div id="tingpaiTileGrid"></div>
+    </div>
+    <div class="card">
+      <h2>👀 聽牌結果</h2>
+      <div id="tingpaiResult"></div>
     </div>
   </section>
 
@@ -854,7 +834,7 @@
   <section id="tab-roster" class="tab-page">
     <div class="card">
       <h2>👥 常用對手</h2>
-      <p class="hint-text">點 ⭐ 標成常用，開局選人時會排在最前面。標「我」的那位只是固定記錄身份的人，不代表一定要坐在場上（開新牌局時可以自由選4位玩家），用於門風／月曆／分析統計的預設對象。</p>
+      <p class="hint-text">點 ⭐ 標成常用，開局選人時會排在最前面。標「我」的那位只是固定記錄身份的人，不代表一定要坐在場上（開新牌局時可以自由選4位玩家），用於門風／分析統計的預設對象。</p>
       <div class="add-row">
         <input type="text" id="rosterNameInput" placeholder="新增牌友名字" maxlength="8">
         <button class="btn btn-primary" id="rosterAddBtn">新增</button>
@@ -939,7 +919,7 @@
 <nav class="tabbar">
   <button type="button" class="tab-btn active" data-tab="game"><span class="tab-icon">🀄</span><span>本局</span></button>
   <button type="button" class="tab-btn" data-tab="stats"><span class="tab-icon">📊</span><span>戰績</span></button>
-  <button type="button" class="tab-btn" data-tab="calendar"><span class="tab-icon">📅</span><span>月曆</span></button>
+  <button type="button" class="tab-btn" data-tab="tingpai"><span class="tab-icon">🧮</span><span>聽牌</span></button>
   <button type="button" class="tab-btn" data-tab="roster"><span class="tab-icon">👥</span><span>名單</span></button>
   <button type="button" class="tab-btn" data-tab="settings"><span class="tab-icon">⚙️</span><span>設定</span></button>
 </nav>
@@ -1050,7 +1030,7 @@
       <li>還沒按下「開局」之前，整張開局表單——地點、已經選的人員、排好的座位（點兩人互換、▲▼調整）、日期時間、底/台、自摸算法、請飲料開關、延續金額開關、今天的分工（拍照/音樂人員指定）——都會即時同步到雲端，不同裝置打開都看得到一樣的進度、也都能接著填；按下「開局」之後這份草稿就會清掉。開局中途的「🔁 換位」調整中的狀態也會即時同步，跟還沒確認的那手一樣，任何裝置都能接著調整。多桌（例如8人分兩桌）的時候，看哪一桌是各裝置自己選的、不會被強制帶著走，切到哪一桌就即時看到那一桌目前的狀態。</li>
       <li>座位預設照選人的順序排，第一個選的坐東、當第一位莊家；想要隨機排就按「重新抓位」。開局前也能用清單的 ▲▼ 或「點兩人互換」手動調整。</li>
       <li>開局之後如果發現地點填錯或忘記填（舊資料、補記過去的牌局），可以在「本局」卡片點「📍 改地點」（沒填的話會顯示「📍 補填地點」）隨時回來補上或修改，不用整場取消重開。日期時間也一樣，旁邊有「📅 改日期時間」可以改。就算已經結算完的場次也補得到：到「戰績」的「歷史牌局」點開那一場，展開之後一樣有「📍 改地點／補填地點」跟「📅 改日期時間」可以點。</li>
-      <li>沒有逐手紀錄的舊牌局，可以用「補記過去的牌局」，只填最終每人輸贏多少錢即可，一樣算進戰績跟月曆（但門風、分析這類逐手統計不會算到）。</li>
+      <li>沒有逐手紀錄的舊牌局，可以用「補記過去的牌局」，只填最終每人輸贏多少錢即可，一樣算進戰績（但門風、分析這類逐手統計不會算到）。</li>
       <li><b>同時開兩桌</b>：只要兩桌的玩家完全不重疊，可以同時各自有一桌在「進行中」。只要有任何一桌在進行，「本局」最上面會出現「進行中的牌桌」切換列，點 chip 切換目前要看、要記錄的是哪一桌；點「➕ 開新桌」可以在別桌還在打的時候開新的一桌。已經在其他進行中牌桌的人，選人時會標「・進行中」且不能重複選。每台裝置（手機）各自記住自己正在看哪一桌，互不影響，適合兩個人各拿自己的手機分別記錄兩桌。</li>
       <li><b>分兩桌（隨機或手動）</b>：8個人要一次分成兩桌的話，選人畫面按「隨機分2桌」，先勾滿8位，接著按「隨機分組」直接自動拆成4+4，或是按「✋ 手動分組」自己勾要在這桌的4人（勾滿4人才能按「確認分組」）；不管是哪一種，第一組都會直接進到抓位畫面可以按「開局」，第二組等之後按「開新桌」時會自動幫你把名單選好，不用再重新勾一次。</li>
       <li><b>延續今天其他場次的金額</b>：如果今天真的同時開過不只一桌（例如中途重新分組），開新局時會出現「延續今天其他場次的金額」開關，把這幾位今天目前為止的淨輸贏當成這場的起始值，畫面上每人卡片下面會多顯示一行「今晚累計」；不想延續的話可以關掉，就跟平常一樣從0開始算。單純同一批人今天稍早打過、現在單獨重開一場（不是真的同時開過兩桌），不會出現這個開關。這個開關開著的話，拿撲克牌算點數的這幾位，花色也會一併從他們今天最近一次的紀錄帶過來，不用重新指派一次——畢竟同一個人整晚拿的是同一張牌，不會因為分桌換座重新發牌。</li>
@@ -1103,23 +1083,28 @@
     <ul>
       <li><b>還沒打完，回去繼續記</b>：不小心點到時可以取消。</li>
       <li><b>再開一將（沿用座位）</b>：座位延續上一將結束時的樣子，莊家從東家重新算起。</li>
-      <li><b>結束整場並結算</b>：整場牌局結束，之後只能查看不能再記錄，會算進戰績、月曆與請客紀錄。</li>
+      <li><b>結束整場並結算</b>：整場牌局結束，之後只能查看不能再記錄，會算進戰績與請客紀錄。</li>
     </ul>
     <p class="hint-text">如果是不小心點到「開局」或只是想測試，可以按牌局卡片右上角的「🗑️ 取消牌局」，會直接把這場牌局刪掉、不會列入戰績（跟「結束整場並結算」不一樣，那個會保留紀錄）。</p>
 
-    <h3>📊 戰績・📅 月曆</h3>
+    <h3>📊 戰績</h3>
     <ul>
       <li>「戰績」分頁下面有長期統計、門風、歷史牌局、分析、擂台幾個子分頁，都只統計已經結束的牌局。</li>
       <li><b>篩選場次</b>：上面「場次範圍」下拉選單可以只看總計、某一年、某一個月，或單獨一場。想跳著看不相連、不同月/年的特定場次，按「🔀 自選特定幾場來看」逐場勾選，跟上面的下拉選單互斥——選了自選場次，下拉選單會先讓路；清掉自選，下拉選單再恢復。</li>
       <li>「分析」子分頁可以切換要看誰的統計；「單手最大胡牌」「單手最大放槍」是依實際贏／輸的金額排的（不是台數），底下會列出那手疊了哪些台型、各自幾台；「常胡台型」則列出這位玩家最常靠什麼台型贏，依次數由多到少排序；「常胡的牌」則是把每手記錄的胡牌牌型彙整起來，看這位玩家最常胡到哪些牌。</li>
       <li>「擂台」子分頁用「🏆 總計」「📅 單場紀錄」兩顆切換鈕點按切換，一次只看其中一邊，不會兩邊都疊在畫面上太長。「總計」看得到「總排行榜（依淨輸贏排序）」、「🏆 稱號牆」整理各種累計稱號——胡牌王、自摸王、放槍王、攔胡王、最衰被攔胡、贏最多錢、苦主、連莊最久、當莊最賺、陪打最多手、零放槍紀錄、豹子愛用王、八仙過海王、流局王（總計當莊流局次數最多）、天選之人（天胡／地胡次數最多）、一炮多響體質（放槍被同時多人胡次數最多）等等，以及「🏧 提款機排行（誰累計輸最多錢給誰）」、「📋 完整數據」（逐人列出總計的手數、胡牌/自摸/放槍次數跟當莊輸贏）；次數類跟比率類（例如胡牌王跟胡牌率最高）如果剛好是同一個人同時拿下，會合併成一行顯示，不是同一個人就分開各列一行；連莊最久紀錄本身就是單一一次的紀錄，會附上是哪一場。「單場紀錄」不顯示總排行榜跟完整數據（這兩項本來就是總計概念），稱號牆改列出幾乎每項稱號對應的「單場」版本，比的是同一場牌局裡加總次數（或金額）最多的那一次，不是總計，每一筆都會附上是哪一場、是誰（小字排在數字下面一整行），可能同時並列好幾筆；提款機排行也換成「🏧 單場提款機排行（同一場牌局裡輸最多錢給誰）」，比的是單一場牌局裡輸最多錢給誰，不是累計整季；還會多顯示「💎 單手紀錄（全員最高）」——史上最大胡牌、史上最大放槍各一筆，小字附上日期、地點，這兩筆放在「總計」裡沒有意義（本身就是單一一次的紀錄，不是累計次數），所以只在「單場紀錄」才看得到。如果目前篩選範圍剛好只剩一場牌局，單場版本的數字一定跟總計版本完全一樣，切換鈕會自動收起來、強制看總計那邊，不會重複，但單手紀錄這時候還是會顯示（本質上還是在看單場的東西）。切換鈕選的是哪一邊會記住，下次打開還是上次選的那邊。</li>
-      <li>「月曆」上面可以選任何一位玩家，日期下面顯示那天他的輸贏（綠贏紅輸），點日期可以看當天紀錄，或直接補記一場。</li>
       <li>🍹 請飲料：開了這個開關的牌局，照時間順序兩場兩場配一組（第1+2場一組、第3+4場一組…），同一組兩場各自最輸的人（可能平手多人）合起來就是這組要請的人——同一人在這組兩場都最輸，這組只算他請一次；兩場最輸的人不同，就是這幾位一起請這一組。單場結束後不會馬上知道要不要請，要等配對到下一場開著這個開關的牌局才會算出結果；如果目前是奇數場（最新這場還沒有配對對象），「戰績」的「請飲料次數」會顯示「這場還在等下一場配對」，不是沒生效。開局時可以決定這場要不要算（預設要），本局畫面跟歷史牌局也都能再改。</li>
+    </ul>
+
+    <h3>🧮 聽牌計算機</h3>
+    <ul>
+      <li>在下面「選牌」點牌把手上的牌加進來，最多16張（不含花牌），點上面「目前手上的牌」列出來的牌可以移除；湊滿16張之後，「聽牌結果」會自動算出聽哪些牌（再摸到／胡到哪張就能胡牌），同時列出的話每種都會顯示。</li>
+      <li>算法是標準的「5組面子（刻子或順子）＋1組對子＝17張」，字牌（東南西北中發白）只能湊刻子，不能湊順子；「還剩幾張」只算「扣掉自己手上這些」的理論上限，看不到別人手上或棄牌堆已經用掉幾張。這支計算機單純算牌型，不會記錄到任何牌局或戰績裡，純粹工具用途，切走分頁或重新整理就會清空重選。</li>
     </ul>
 
     <h3>👥 名單・⚙️ 設定</h3>
     <ul>
-      <li>「名單」分頁點 ⭐ 標成常用，開局選人時會排在最前面；標「我」的那位是負責記錄的人，用在開局自動入座、門風／月曆／分析統計。</li>
+      <li>「名單」分頁點 ⭐ 標成常用，開局選人時會排在最前面；標「我」的那位是負責記錄的人，用在開局自動入座、門風／分析統計。</li>
       <li>「設定」分頁可以改預設底台、看雲端同步狀態、匯出／還原備份（建議自己存一份，不依賴雲端），或清空所有資料重新開始。</li>
     </ul>
   </div>
@@ -2561,7 +2546,7 @@
     return timeStrOf(new Date(game.endedAt));
   }
   // 牌局標頭共用的「日期 開始時間–結束時間」格式，列表、篩選選單、
-  // 月曆、分享文字都用這個，確保四個地方長得一樣。
+  // 分享文字都用這個，確保好幾個地方長得一樣。
   function gameDateTimeLabel(game){
     var endTime = gameEndedTimeStr(game);
     return game.date + (game.time ? ' '+game.time+(endTime ? '–'+endTime : '') : (endTime ? ' '+endTime : ''));
@@ -2713,10 +2698,7 @@
     statsMultiGameIds: [],
     statsMultiDraftIds: null,
     statsMultiPickerOpen: false,
-    calTargetName: null,
-    calYear: new Date().getFullYear(),
-    calMonth: new Date().getMonth(),
-    calSelectedDate: null,
+    tingpaiTiles: {},
     viewingGameId: null,
     wantNewGame: false,
     newGameFormReady: false,
@@ -2788,7 +2770,7 @@
 
   // ================= TAB NAVIGATION =================
   function updateTabVisibility(){
-    var pages = { game:"tab-game", stats:"tab-stats", calendar:"tab-calendar", roster:"tab-roster", settings:"tab-settings" };
+    var pages = { game:"tab-game", stats:"tab-stats", tingpai:"tab-tingpai", roster:"tab-roster", settings:"tab-settings" };
     Object.keys(pages).forEach(function(key){
       var el = document.getElementById(pages[key]);
       if(el) el.classList.toggle("active", ui.tab === key);
@@ -2816,7 +2798,7 @@
     renderNgReturnLink();
 
     if(!ui.newGameFormReady){
-      document.getElementById("ngDate").value = ui.calSelectedDate || todayISO();
+      document.getElementById("ngDate").value = todayISO();
       document.getElementById("ngTime").value = nowTimeStr();
       document.getElementById("ngVenue").value = "";
       document.getElementById("ngBase").value = state.defaultBase;
@@ -3369,7 +3351,7 @@
     document.getElementById("bfOpponentPickBlock").style.display = me ? "block" : "none";
 
     if(!ui.backfillFormReady){
-      document.getElementById("bfDate").value = ui.calSelectedDate || todayISO();
+      document.getElementById("bfDate").value = todayISO();
       document.getElementById("bfTime").value = nowTimeStr();
       document.getElementById("bfVenue").value = "";
       document.getElementById("bfSetsCount").value = 1;
@@ -8643,163 +8625,192 @@
     renderStatsTab();
   }
 
-  // ================= 月曆 =================
-  document.getElementById("calPrev").addEventListener("click", function(){
-    ui.calMonth--; if(ui.calMonth<0){ ui.calMonth=11; ui.calYear--; }
-    renderCalendarTab();
-  });
-  document.getElementById("calNext").addEventListener("click", function(){
-    ui.calMonth++; if(ui.calMonth>11){ ui.calMonth=0; ui.calYear++; }
-    renderCalendarTab();
-  });
-
-  function renderCalDay(){
-    var titleEl = document.getElementById("calDayTitle");
-    var contentEl = document.getElementById("calDayContent");
-    if(!ui.calSelectedDate){
-      titleEl.textContent = "選一個日期";
-      contentEl.innerHTML = '<div class="empty-hint">點上面月曆的日期查看那天的紀錄。</div>';
-      return;
+  // ================= 聽牌計算機 =================
+  // 標準台灣麻將（16張起手，胡牌要湊成5組面子＋1組對子＝17張）的聽牌
+  // 判斷：窮舉法——先試每一種當對子的牌，剩下的用backtracking試刻子
+  // 或順子（字牌只能刻，不能湊順子；數字牌處理順序固定照TILE_DEFS，
+  // 剩下的第一張如果還有，前面同花色更小的牌一定已經用完，所以它只
+  // 可能是自己的刻子、或當順子裡最小的那張，不用再往回配更小的）。
+  // 17張的手數很小，窮舉不用加記憶化也很快，不用另外最佳化。
+  function tingpaiCountsFrom(tiles){
+    var counts = {};
+    tiles.forEach(function(c){ counts[c] = (counts[c]||0) + 1; });
+    return counts;
+  }
+  function tingpaiFirstNonZero(counts){
+    for(var i=0;i<TILE_DEFS.length;i++){
+      var code = TILE_DEFS[i].code;
+      if((counts[code]||0) > 0) return code;
     }
-    titleEl.textContent = ui.calSelectedDate;
-    var games = state.games.filter(function(g){ return g.date === ui.calSelectedDate; });
-    contentEl.innerHTML = "";
-    if(!games.length){
-      var empty = document.createElement("div");
-      empty.className = "empty-hint";
-      empty.textContent = "這天沒有紀錄。";
-      contentEl.appendChild(empty);
-    }else{
-      games.forEach(function(g){
-        var totals = computeGameTotals(g);
-        var row = document.createElement("div");
-        row.className = "log-item";
-        var statusText = g.status === "active" ? "進行中" : "已結束";
-        var endTime = gameEndedTimeStr(g);
-        var timeLabel = g.time ? (g.time + (endTime ? '–'+endTime : '')) : endTime;
-        row.innerHTML = '<div class="log-meta-row">' +
-            (timeLabel ? '<span class="log-hand-badge">🕐 '+escapeHtml(timeLabel)+'</span>' : '') +
-            '<span class="log-dealer-chip">📍 '+(g.venue?escapeHtml(g.venue):"未填場地")+'</span>' +
-            '<span class="log-tai-chip">'+statusText+'</span>' +
-          // 這也是整場收合的總計，跟歷史牌局列表的headline一樣照金額
-          // 大小排序，不是照座位（道理同上，見renderGamesListInto）。
-          '</div><div class="player-chip-row">' + g.players.slice().sort(function(a,b){ return (totals[b]||0)-(totals[a]||0); }).map(function(n){
-            var t = totals[n]||0; var cls = t>0?"plus":(t<0?"minus":"");
-            return '<span class="player-chip '+cls+'">'+escapeHtml(n)+' '+(t>0?'+':'')+t+'</span>';
-          }).join('') + '</div>';
-        contentEl.appendChild(row);
-      });
+    return null;
+  }
+  function tingpaiCanFormMelds(counts, meldsNeeded){
+    if(meldsNeeded === 0){
+      for(var k in counts){ if(counts[k] > 0) return false; }
+      return true;
     }
-    var addBtn = document.createElement("button");
-    addBtn.type = "button";
-    addBtn.className = "btn btn-outline btn-block";
-    addBtn.style.marginTop = "10px";
-    addBtn.textContent = "🎬 在這天開新牌局";
-    // 現在可能同時有別桌在進行中，不用因此擋住開新的一桌——強制顯示開局
-    // 表單（即使有別桌在看），真正的衝突檢查在送出開局時，看玩家名單是
-    // 否跟別桌重疊。
-    addBtn.addEventListener("click", function(){
-      ui.wantNewGame = true;
-      ui.newGameFormReady = false;
-      ui.tab = "game";
-      updateTabVisibility();
-      renderAll();
-    });
-    contentEl.appendChild(addBtn);
-  }
-
-  function currentCalTarget(){
-    if(ui.calTargetName && statsTargetCandidates().indexOf(ui.calTargetName) !== -1) return ui.calTargetName;
-    var me = meRoster();
-    return me ? me.name : (statsTargetCandidates()[0] || null);
-  }
-  function renderCalTargetChips(){
-    var el = document.getElementById("calTargetChips");
-    el.innerHTML = "";
-    var target = currentCalTarget();
-    statsTargetCandidates().forEach(function(name){
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "chip" + (name === target ? " chip-selected" : "");
-      b.textContent = name;
-      b.addEventListener("click", function(){ ui.calTargetName = name; renderCalendarTab(); });
-      el.appendChild(b);
-    });
-  }
-
-  function renderCalendarTab(){
-    var y = ui.calYear, m = ui.calMonth;
-    document.getElementById("calTitle").textContent = y+"年"+(m+1)+"月";
-    var first = new Date(y, m, 1);
-    var startWeekday = first.getDay();
-    var daysInMonth = new Date(y, m+1, 0).getDate();
-    var daysInPrevMonth = new Date(y, m, 0).getDate();
-    renderCalTargetChips();
-    var target = currentCalTarget();
-
-    var byDate = {};
-    state.games.forEach(function(g){
-      if(!byDate[g.date]) byDate[g.date] = [];
-      byDate[g.date].push(g);
-    });
-
-    var grid = document.getElementById("calGrid");
-    grid.innerHTML = "";
-    var totalCells = Math.ceil((startWeekday + daysInMonth) / 7) * 7;
-    var monthGamesCount=0, monthHands=0, monthNet=0, monthNetKnown=false;
-
-    for(var idx=0; idx<totalCells; idx++){
-      var dayNum = idx - startWeekday + 1;
-      var cell = document.createElement("button");
-      cell.type = "button";
-      cell.className = "cal-cell";
-      var cellDate, inMonth;
-      if(dayNum < 1){ cellDate = new Date(y, m-1, daysInPrevMonth+dayNum); inMonth = false; }
-      else if(dayNum > daysInMonth){ cellDate = new Date(y, m+1, dayNum-daysInMonth); inMonth = false; }
-      else{ cellDate = new Date(y, m, dayNum); inMonth = true; }
-      var iso = isoOf(cellDate);
-      if(!inMonth) cell.classList.add("other-month");
-      if(iso === ui.calSelectedDate) cell.classList.add("selected");
-
-      var dnum = document.createElement("div");
-      dnum.className = "cal-daynum";
-      dnum.textContent = cellDate.getDate();
-      cell.appendChild(dnum);
-
-      var games = byDate[iso] || [];
-      if(inMonth){
-        monthGamesCount += games.length;
-        games.forEach(function(g){ monthHands += allHandsOf(g).length; });
-      }
-      if(games.length && target){
-        var dayNet = 0; var found = false;
-        games.forEach(function(g){
-          if(g.players.indexOf(target) !== -1){ found = true; dayNet += (computeGameTotals(g)[target]||0); }
-        });
-        if(found){
-          var amtEl = document.createElement("div");
-          amtEl.className = "cal-amt " + (dayNet>0?"win":(dayNet<0?"lose":"zero"));
-          amtEl.textContent = (dayNet>0?"+":"")+dayNet;
-          cell.appendChild(amtEl);
-          if(inMonth){ monthNet += dayNet; monthNetKnown = true; }
+    var code = tingpaiFirstNonZero(counts);
+    if(!code) return false;
+    if(counts[code] >= 3){
+      counts[code] -= 3;
+      if(tingpaiCanFormMelds(counts, meldsNeeded-1)){ counts[code] += 3; return true; }
+      counts[code] += 3;
+    }
+    if(tileGroupOf(code) !== "字牌"){
+      var num = parseInt(code, 10), suit = tileGroupOf(code);
+      if(num <= 7){
+        var c2 = (num+1)+suit, c3 = (num+2)+suit;
+        if((counts[c2]||0) > 0 && (counts[c3]||0) > 0){
+          counts[code]--; counts[c2]--; counts[c3]--;
+          if(tingpaiCanFormMelds(counts, meldsNeeded-1)){ counts[code]++; counts[c2]++; counts[c3]++; return true; }
+          counts[code]++; counts[c2]++; counts[c3]++;
         }
       }
-
-      (function(isoCapture){
-        cell.addEventListener("click", function(){
-          ui.calSelectedDate = isoCapture;
-          renderCalendarTab();
-        });
-      })(iso);
-
-      grid.appendChild(cell);
     }
+    return false;
+  }
+  function tingpaiIsCompleteHand(tiles17){
+    var counts = tingpaiCountsFrom(tiles17);
+    var keys = Object.keys(counts);
+    for(var i=0;i<keys.length;i++){
+      var k = keys[i];
+      if(counts[k] >= 2){
+        counts[k] -= 2;
+        if(tingpaiCanFormMelds(counts, 5)){ counts[k] += 2; return true; }
+        counts[k] += 2;
+      }
+    }
+    return false;
+  }
+  // 給16張牌，算出哪些牌是聽的（加上去會變成合法胡牌的17張）。「還剩
+  // 幾張」只能算「扣掉自己手上這些」的理論上限，看不到別人手上/棄牌堆
+  // 已經用掉幾張。
+  function computeTingpaiWaits(tiles16){
+    var handCounts = tingpaiCountsFrom(tiles16);
+    var waits = [];
+    TILE_DEFS.forEach(function(t){
+      var have = handCounts[t.code] || 0;
+      if(have >= 4) return;
+      if(tingpaiIsCompleteHand(tiles16.concat([t.code]))){
+        waits.push({ code: t.code, label: t.label, remaining: 4 - have });
+      }
+    });
+    return waits;
+  }
 
-    document.getElementById("calSummary").innerHTML =
-      '本月場次 <b>'+monthGamesCount+'</b> ・ 本月將數 <b>'+monthHands+'</b> ・ 本月「'+(target?escapeHtml(target):'－')+'」的輸贏 <b>' +
-      (target ? (monthNetKnown ? ((monthNet>0?'+':'')+monthNet) : '—') : '（名單裡還沒有人）') + '</b>';
-
-    renderCalDay();
+  var TINGPAI_MAX_TILES = 16;
+  function tingpaiTotalCount(){
+    var total = 0;
+    Object.keys(ui.tingpaiTiles).forEach(function(c){ total += ui.tingpaiTiles[c]; });
+    return total;
+  }
+  function tingpaiTilesArray(){
+    var arr = [];
+    Object.keys(ui.tingpaiTiles).forEach(function(c){
+      for(var i=0;i<ui.tingpaiTiles[c];i++) arr.push(c);
+    });
+    return arr;
+  }
+  function addTingpaiTile(code){
+    if(tingpaiTotalCount() >= TINGPAI_MAX_TILES){
+      showToast("已經選滿16張了，先點掉一張才能再加。");
+      return;
+    }
+    if((ui.tingpaiTiles[code]||0) >= 4){
+      showToast("同一種牌最多只有4張。");
+      return;
+    }
+    ui.tingpaiTiles[code] = (ui.tingpaiTiles[code]||0) + 1;
+    renderTingpaiTab();
+  }
+  function removeTingpaiTile(code){
+    if(!ui.tingpaiTiles[code]) return;
+    ui.tingpaiTiles[code]--;
+    if(ui.tingpaiTiles[code] <= 0) delete ui.tingpaiTiles[code];
+    renderTingpaiTab();
+  }
+  document.getElementById("tingpaiClearBtn").addEventListener("click", function(){
+    ui.tingpaiTiles = {};
+    renderTingpaiTab();
+  });
+  function renderTingpaiHandRow(){
+    var row = document.getElementById("tingpaiHandRow");
+    row.innerHTML = "";
+    var tiles = tingpaiTilesArray();
+    if(!tiles.length){
+      var hint = document.createElement("span");
+      hint.className = "hint-text";
+      hint.textContent = "還沒選牌，到下面「選牌」點牌加進來。";
+      row.appendChild(hint);
+    }else{
+      tiles.forEach(function(code){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip chip-selected";
+        b.textContent = code;
+        b.title = "點掉這張";
+        b.addEventListener("click", function(){ removeTingpaiTile(code); });
+        row.appendChild(b);
+      });
+    }
+    var total = tiles.length;
+    document.getElementById("tingpaiHandSummary").textContent =
+      "已選 "+total+" / "+TINGPAI_MAX_TILES+" 張" + (total < TINGPAI_MAX_TILES ? "（還差"+(TINGPAI_MAX_TILES-total)+"張才能算聽牌）" : "");
+  }
+  function renderTingpaiTileGrid(){
+    var grid = document.getElementById("tingpaiTileGrid");
+    grid.innerHTML = "";
+    var atMax = tingpaiTotalCount() >= TINGPAI_MAX_TILES;
+    var byGroup = {};
+    TILE_DEFS.forEach(function(t){
+      var g = tileGroupOf(t.code);
+      if(!byGroup[g]) byGroup[g] = [];
+      byGroup[g].push(t);
+    });
+    TILE_GROUP_ORDER.forEach(function(g){
+      if(!byGroup[g]) return;
+      var label = document.createElement("div");
+      label.className = "tai-tag-group-label";
+      label.textContent = g;
+      grid.appendChild(label);
+      var row = document.createElement("div");
+      row.className = "chip-row";
+      byGroup[g].forEach(function(t){
+        var count = ui.tingpaiTiles[t.code] || 0;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (count > 0 ? " chip-selected" : "");
+        b.textContent = t.label + (count > 0 ? ("×"+count) : "");
+        b.disabled = count >= 4 || atMax;
+        b.addEventListener("click", function(){ addTingpaiTile(t.code); });
+        row.appendChild(b);
+      });
+      grid.appendChild(row);
+    });
+  }
+  function renderTingpaiResult(){
+    var el = document.getElementById("tingpaiResult");
+    var tiles = tingpaiTilesArray();
+    if(tiles.length !== TINGPAI_MAX_TILES){
+      el.innerHTML = '<div class="empty-hint">先在上面湊滿16張牌，才能算聽牌。</div>';
+      return;
+    }
+    var waits = computeTingpaiWaits(tiles);
+    if(!waits.length){
+      el.innerHTML = '<div class="empty-hint">這16張目前沒有聽牌，調整看看吧。</div>';
+      return;
+    }
+    var html = '<div class="hint-text" style="margin:0 0 8px;">再胡到／摸到下面任何一張牌就能胡牌：</div><div class="chip-row">';
+    html += waits.map(function(w){
+      return '<span class="chip chip-selected" title="理論上最多還剩'+w.remaining+'張（扣掉自己手上這些）">'+escapeHtml(w.label)+'　還剩'+w.remaining+'張</span>';
+    }).join('');
+    html += '</div>';
+    el.innerHTML = html;
+  }
+  function renderTingpaiTab(){
+    renderTingpaiHandRow();
+    renderTingpaiTileGrid();
+    renderTingpaiResult();
   }
 
   // ================= render all =================
@@ -8816,7 +8827,7 @@
     try{ fn(); }
     catch(e){ console.error("[renderAll] " + label + " 渲染失敗：", e); }
   }
-  // 戰績/月曆分頁要整理「全部歷史牌局」才能算出來，資料累積久了這兩個
+  // 戰績分頁要整理「全部歷史牌局」才能算出來，資料累積久了這個
   // 分頁的計算本身就不便宜。以前 renderAll() 不管使用者在看哪個分頁、
   // 每次都五個分頁全部重算一次；但 renderAll() 不是只有切分頁時才呼叫
   // ——雲端監聽（db.ref(STATE_PATH).on("value",...)）是整個 state 樹掛一個
@@ -8830,7 +8841,7 @@
   // 再重算一次就好，沒人在看就不用算。
   function renderCurrentTabContent(){
     if(ui.tab === "stats") safeRender(renderStatsTab, "renderStatsTab");
-    else if(ui.tab === "calendar") safeRender(renderCalendarTab, "renderCalendarTab");
+    else if(ui.tab === "tingpai") safeRender(renderTingpaiTab, "renderTingpaiTab");
     else if(ui.tab === "roster") safeRender(renderRosterTab, "renderRosterTab");
     else if(ui.tab === "settings") safeRender(renderSettingsTab, "renderSettingsTab");
   }
