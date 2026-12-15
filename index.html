@@ -247,6 +247,16 @@
     position:fixed; left:0; right:0; bottom:0; z-index:50;
     display:flex; background: var(--surface); border-top:1px solid var(--border); box-shadow: 0 -2px 10px rgba(0,0,0,.04);
     padding-bottom: env(safe-area-inset-bottom);
+    /* 「加到主畫面」（apple-mobile-web-app-capable）這種舊式iOS全螢幕
+       模式下，position:fixed是WebKit多年的已知老毛病：頁面長到需要
+       捲動時，固定在畫面底部的元素會「脫層」，捲到一半就定格、卡在
+       文件中間的某個位置，不會跟著畫面重新貼齊底部（跟一般Safari分頁
+       或是用manifest.json那種標準PWA方式不一樣，只有這種舊式全螢幕
+       模式才會這樣）。逼瀏覽器把這個元素升成獨立的合成層（GPU layer）
+       就能讓它正確固定在畫面底部、捲到底都不會脫層，是這個已知問題
+       最常見的修法。 */
+    transform: translateZ(0);
+    will-change: transform;
   }
   .tab-btn{
     flex:1; border:none; background:none; cursor:pointer;
@@ -266,8 +276,12 @@
     background: var(--accent); color:#fff; font-size:1.2rem;
     box-shadow: 0 2px 10px rgba(0,0,0,.25); cursor:pointer;
     display:flex; align-items:center; justify-content:center;
+    /* 跟.tabbar同一個「加到主畫面」模式下position:fixed脫層的老毛病，
+       同樣升成獨立合成層修掉。 */
+    transform: translateZ(0);
+    will-change: transform;
   }
-  .refresh-fab:active{ transform: scale(.92); }
+  .refresh-fab:active{ transform: scale(.92) translateZ(0); }
 
   .chip-row{ display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 10px; }
   .chip{
