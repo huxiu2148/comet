@@ -279,6 +279,19 @@
   .suit-chip.suit-red{ color: var(--lose); border-color: rgba(177,80,62,.35); }
   .suit-chip.suit-red.chip-selected{ background: var(--lose); border-color: var(--lose); color:#fff; }
 
+  /* 麻將牌Unicode符號——比周圍文字放大、依花色上色，才不會跟純文字
+     混在一起看不清楚。選起來（.chip-selected／.chip底色變深）的時候
+     改用白色，不然花色色彩跟背景色撞在一起會看不清楚。 */
+  .mj-glyph{ font-size:1.55em; line-height:1; vertical-align:-.12em; display:inline-block; }
+  .mj-suit-wan{ color:#a23b3b; }
+  .mj-suit-tong{ color:#2b6cb0; }
+  .mj-suit-tiao{ color:#2f8f5b; }
+  .mj-suit-zhong{ color:#c0392b; }
+  .mj-suit-fa{ color:#2f8f5b; }
+  .mj-suit-bai{ color:#5b7a93; }
+  .mj-suit-wind{ color: var(--ink); }
+  .chip-selected .mj-glyph, .wind-dealer .mj-glyph{ color:#fff; }
+
   .add-row{ display:flex; gap:8px; margin-bottom:12px; }
   .add-row input{ flex:1; }
   .add-row .btn{ padding:10px 16px; min-height:auto; }
@@ -1260,14 +1273,39 @@
     "1條":"🀐","2條":"🀑","3條":"🀒","4條":"🀓","5條":"🀔","6條":"🀕","7條":"🀖","8條":"🀗","9條":"🀘",
     "東":"🀀","南":"🀁","西":"🀂","北":"🀃","中":"🀄","發":"🀅","白":"🀆"
   };
-  function tileGlyph(code){ return TILE_GLYPH[code] || code; }
+  // 符號顏色、大小都靠這層額外包的<span>控制（見下面mj-glyph那組
+  // CSS），依花色分類給不同顏色，單純視覺區分，不影響任何資料。
+  function tileSuitClass(code){
+    if(code === "中") return "mj-suit-zhong";
+    if(code === "發") return "mj-suit-fa";
+    if(code === "白") return "mj-suit-bai";
+    if(code === "東" || code === "南" || code === "西" || code === "北") return "mj-suit-wind";
+    var suit = code.charAt(code.length-1);
+    if(suit === "萬") return "mj-suit-wan";
+    if(suit === "筒") return "mj-suit-tong";
+    if(suit === "條") return "mj-suit-tiao";
+    return "";
+  }
+  // 回傳的是包好<span class="mj-glyph ...">符號</span>的HTML字串（放大、
+  // 上色都靠CSS），所以用到這個函式的地方要用innerHTML塞進畫面，不能用
+  // textContent（textContent會把<span>原封不動當成文字顯示出來）。
+  function tileGlyph(code){
+    var g = TILE_GLYPH[code];
+    if(!g) return code;
+    return '<span class="mj-glyph '+tileSuitClass(code)+'">'+g+'</span>';
+  }
   // 給已經組好的一段顯示文字（例如台型標籤「自風(南)」「中」這種），把
-  // 裡面出現的麻將牌字（1-9萬/筒/條、東南西北中發白）都換成對應符號，
-  // 其他文字原封不動——只做畫面顯示用的字串代換，不影響實際存的
-  // tags/label字串本身。
+  // 裡面出現的麻將牌字（1-9萬/筒/條、東南西北中發白）都換成包好<span>
+  // 的對應符號，其他文字原封不動——只做畫面顯示用的字串代換，不影響
+  // 實際存的tags/label字串本身。回傳值跟tileGlyph一樣是HTML字串，一樣
+  // 要用innerHTML塞進畫面，不能用textContent、也不能再包一層escapeHtml
+  // （否則<span>標籤會被跳脫成文字顯示出來）。
   function glyphifyText(text){
     if(typeof text !== "string") return text;
-    return text.replace(/[1-9](?:萬|筒|條)|[東南西北中發白]/g, function(m){ return TILE_GLYPH[m] || m; });
+    return text.replace(/[1-9](?:萬|筒|條)|[東南西北中發白]/g, function(m){
+      var g = TILE_GLYPH[m];
+      return g ? ('<span class="mj-glyph '+tileSuitClass(m)+'">'+g+'</span>') : m;
+    });
   }
   function tileGroupOf(code){
     var suit = code.charAt(code.length-1);
@@ -2516,7 +2554,7 @@
       // 張數），M才是張數換算的台數（見 flowerTagPrefix）。
       var flowerN = flowerTagPrefix(label, c);
       var text = (flowerN !== null) ? (flowerN + "花+" + c) : (label+(c>1?('×'+c):''));
-      return '<span class="tag-chip">'+escapeHtml(glyphifyText(text))+'</span>';
+      return '<span class="tag-chip">'+glyphifyText(text)+'</span>';
     });
     if(bonusPhrase) chips.push('<span class="tag-chip tag-chip-bonus">'+bonusPhrase+'</span>');
     if(extraPhrase) chips.push('<span class="tag-chip tag-chip-leopard">'+extraPhrase+'</span>');
@@ -2702,7 +2740,12 @@
   // （例如換成麻將牌符號），但onPick／selectedValue比對用的還是原本
   // items裡的值，不會被換過的顯示文字影響——目前只有圈風那排chips會
   // 傳，其他（場地、玩家名字）不用換，維持原樣。
-  function renderChipRow(containerId, items, onPick, selectedValue, displayFn){
+  // displayIsHtml：displayFn回傳的是不是HTML字串（例如tileGlyph回傳的
+  // 包好<span>的符號）——是的話要用innerHTML塞，不能用textContent（會
+  // 把<span>當成文字原封不動顯示出來）。預設false，大部分呼叫的地方
+  // （地點、玩家名字那些）displayFn不是空的就是原樣文字，用textContent
+  // 比較安全，不會被意外當成HTML解析。
+  function renderChipRow(containerId, items, onPick, selectedValue, displayFn, displayIsHtml){
     var el = document.getElementById(containerId);
     el.innerHTML = "";
     if(!items || !items.length) return;
@@ -2711,7 +2754,8 @@
       b.type = "button";
       var selected = selectedValue != null && text === selectedValue;
       b.className = "chip" + (selected ? " chip-selected" : "");
-      b.textContent = displayFn ? displayFn(text) : text;
+      var label = displayFn ? displayFn(text) : text;
+      if(displayIsHtml) b.innerHTML = label; else b.textContent = label;
       b.addEventListener("click", function(){ onPick(text); });
       el.appendChild(b);
     });
@@ -3085,7 +3129,7 @@
       row.className = "seat-row" + (ui.newGame.swapSelected === name ? " seat-row-selected" : "");
       var badge = document.createElement("span");
       badge.className = "wind-chip" + (idx===0 ? " wind-dealer" : "");
-      badge.textContent = tileGlyph(WINDS[idx]);
+      badge.innerHTML = tileGlyph(WINDS[idx]);
       var nameEl = document.createElement("span");
       nameEl.className = "seat-name";
       nameEl.textContent = name;
@@ -4712,7 +4756,7 @@
       row.className = "seat-row" + (ui.swapSelected === name ? " seat-row-selected" : "");
       var badge = document.createElement("span");
       badge.className = "wind-chip" + (idx === set.dealerIndex ? " wind-dealer" : "");
-      badge.textContent = tileGlyph(WINDS[idx]);
+      badge.innerHTML = tileGlyph(WINDS[idx]);
       var nameEl = document.createElement("span");
       nameEl.className = "seat-name";
       nameEl.textContent = name;
@@ -4939,7 +4983,7 @@
         var b = document.createElement("button");
         b.type = "button";
         b.className = "chip" + (count > 0 ? " chip-selected" : "");
-        b.textContent = tileGlyph(t.code);
+        b.innerHTML = tileGlyph(t.code);
         b.addEventListener("click", function(){
           // 這張牌已經選了的話，再點一下不取消——不然多裝置同時打開這桌、
           // 大家都能接著點的時候，兩個人剛好都點到同一張已選的牌，就會
@@ -4962,7 +5006,7 @@
       });
       grid.appendChild(row);
     });
-    document.getElementById("tilesSummary").textContent = tilesSummaryText(ui.winningTiles) || "還沒選牌";
+    document.getElementById("tilesSummary").innerHTML = tilesSummaryText(ui.winningTiles) || "還沒選牌";
   }
   // 自摸的時候，「自摸莊家台」開關已經自動把莊家台／拉莊台算進 effectiveTai
   // 了（見 buildHandRecord），這時候如果使用者又手動點「莊家」「連莊」
@@ -5193,7 +5237,7 @@
         var active = target.keys.indexOf(tag.key) !== -1;
         b.type = "button"; b.className = "chip" + (active ? " chip-selected" : "");
         var displayLabel = dynamicTagLabelForHand(h, tag.key, tag.label);
-        b.textContent = glyphifyText(displayLabel) + "+" + tagValueForHand(h, tag);
+        b.innerHTML = glyphifyText(displayLabel) + "+" + tagValueForHand(h, tag);
         b.disabled = disabled;
         if(disabled) b.title = disableReason;
         b.addEventListener("click", function(){
@@ -5371,7 +5415,7 @@
         // 當下實際是哪個風（例如「自風(南)」「圈風(東)」），不是籠統的
         // 「自風」「圈風」，記下去之前就先看得出來是算哪個風。
         var displayLabel = dynamicTagLabel(tag.key, tag.label, currentEditingWinnerName());
-        b.textContent = glyphifyText(displayLabel) + "+" + tagValue(tag);
+        b.innerHTML = glyphifyText(displayLabel) + "+" + tagValue(tag);
         b.disabled = disabled;
         if(disabled) b.title = disableReason;
         b.addEventListener("click", function(){
@@ -6433,7 +6477,7 @@
         var tilesText0 = tilesSummaryText(w0.tiles);
         document.getElementById("pendingPreviewDetail").innerHTML =
           '<div class="log-head">'+headLine0+'</div><div class="log-detail">'+detail0+'</div>' +
-          (tilesText0 ? '<div class="log-detail">🀄 '+escapeHtml(tilesText0)+'</div>' : '') + interceptedLine;
+          (tilesText0 ? '<div class="log-detail">🀄 '+tilesText0+'</div>' : '') + interceptedLine;
       }else{
         // 一炮多響：每位胡牌者各自算各自的台數/金額，分開各一行。
         var winnerLines = p.winners.map(function(w, idx){
@@ -6442,7 +6486,7 @@
           var editingMark = idx === p.activeWinnerIdx ? ' <b>（目前正在調整台數）</b>' : '';
           return '<div class="log-detail"><span class="win-name">'+escapeHtml(w.name)+'</span> <span class="plus">+'+record.amount+'</span> <span class="log-tai-chip">'+record.effectiveTai+'台</span>'+editingMark+'</div>' +
             tagsRowHtml(record.tags, "", leopardPhrase(record.leopard)) +
-            (tilesText ? '<div class="log-detail">🀄 '+escapeHtml(tilesText)+'</div>' : '');
+            (tilesText ? '<div class="log-detail">🀄 '+tilesText+'</div>' : '');
         }).join('');
         var metaRow = '<div class="log-meta-row"><span class="log-multi-chip">🎯一炮'+p.winners.length+'響</span></div>';
         var headLine = metaRow + '<div class="log-result-row"><span class="lose-name">'+escapeHtml(p.loserName)+'</span> 放槍</div>';
@@ -6481,7 +6525,7 @@
       var tilesText3 = tilesSummaryText(ui.winningTiles);
       document.getElementById("pendingPreviewDetail").innerHTML =
         '<div class="log-head">'+headLine3+'</div><div class="log-detail">'+detail+'</div>' +
-        (tilesText3 ? '<div class="log-detail">🀄 '+escapeHtml(tilesText3)+'</div>' : '');
+        (tilesText3 ? '<div class="log-detail">🀄 '+tilesText3+'</div>' : '');
       renderMultiWinnerBlock(null, game);
     }
     // 這裡故意不每次重繪都呼叫 ensureTilesPickerVisible：點台型標籤、
@@ -6522,7 +6566,7 @@
     }
     document.getElementById("editDateTimePanel").style.display = ui.editDateTimeOpen ? "block" : "none";
     var currentRoundWind = roundWindFor(game);
-    document.getElementById("editRoundWindBtn").textContent = "🀄 圈風：" + tileGlyph(currentRoundWind);
+    document.getElementById("editRoundWindBtn").innerHTML = "🀄 圈風：" + tileGlyph(currentRoundWind);
     document.getElementById("editRoundWindPanel").style.display = ui.editRoundWindOpen ? "block" : "none";
     if(ui.editRoundWindOpen){
       renderChipRow("editRoundWindChips", ROUND_WIND_CYCLE, function(w){
@@ -6536,7 +6580,7 @@
         // 防呆：手動改圈風純粹只改這個標籤，不會動到莊家、連莊——怕使用者
         // 誤以為點了這個也會順便換莊家，特別在提示裡講清楚。
         showToast("圈風已改成「"+w+"」，不會影響莊家或連莊，莊家還是照原本的輪替繼續。");
-      }, currentRoundWind, tileGlyph);
+      }, currentRoundWind, tileGlyph, true);
     }
     var setHandCount = set.hands.length;
     var gameHandCount = allHandsOf(game).length;
@@ -6628,7 +6672,7 @@
       var badge = document.createElement("button");
       badge.type = "button";
       badge.className = "wind-chip" + (idx === set.dealerIndex ? " wind-dealer" : "");
-      badge.textContent = tileGlyph(WINDS[idx]);
+      badge.innerHTML = tileGlyph(WINDS[idx]);
       badge.disabled = dealerLocked;
       if(dealerLocked) badge.title = "這將已經開始記錄了，莊家不能再手動改。";
       badge.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
@@ -6778,7 +6822,7 @@
           row.className = "seat-row";
           var badge = document.createElement("span");
           badge.className = "wind-chip" + (seatIdx === s.dealerIndex ? " wind-dealer" : "");
-          badge.textContent = tileGlyph(WINDS[seatIdx]);
+          badge.innerHTML = tileGlyph(WINDS[seatIdx]);
           var nameEl = document.createElement("span");
           nameEl.className = "seat-name";
           nameEl.textContent = name;
@@ -7436,7 +7480,7 @@
       tagSum += val;
       var flowerN = flowerTagPrefix(label, count);
       var text = (flowerN !== null) ? (flowerN + "花+" + val) : (label + (count > 1 ? ("×"+count) : "") + "+" + val);
-      chips.push('<span class="tag-chip">'+escapeHtml(glyphifyText(text))+'</span>');
+      chips.push('<span class="tag-chip">'+glyphifyText(text)+'</span>');
     });
     var other = h.tai - tagSum;
     if(other !== 0) chips.push('<span class="tag-chip">其他台'+(other>0?"+":"")+other+'</span>');
@@ -8791,7 +8835,7 @@
         var b = document.createElement("button");
         b.type = "button";
         b.className = "chip chip-selected";
-        b.textContent = tileGlyph(code);
+        b.innerHTML = tileGlyph(code);
         b.title = "點掉這張";
         b.addEventListener("click", function(){ removeTingpaiTile(code); });
         row.appendChild(b);
@@ -8828,7 +8872,7 @@
         var b = document.createElement("button");
         b.type = "button";
         b.className = "chip" + (count > 0 ? " chip-selected" : "");
-        b.textContent = tileGlyph(t.code) + (count > 0 ? ("×"+count) : "");
+        b.innerHTML = tileGlyph(t.code) + (count > 0 ? ("×"+count) : "");
         b.disabled = count >= 4 || atMax;
         b.addEventListener("click", function(){ addTingpaiTile(t.code); });
         row.appendChild(b);
