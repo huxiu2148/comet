@@ -1331,27 +1331,32 @@
   // 7點筒：上面3顆是斜的（左上到右下），不是一排橫的；下面接2×2。
   var TILE_PIP_LAYOUT_TONG_7 = [[.3,.1],[.52,.2],[.74,.3],[.28,.58],[.72,.58],[.28,.86],[.72,.86]];
   var TILE_PIP_LAYOUT_TIAO_7 = [[.5,.16],[.28,.42],[.72,.42],[.28,.65],[.72,.65],[.28,.88],[.72,.88]];
-  var MJ_GREEN = "#2f8f5b", MJ_RED = "#b1282f";
-  // 每個點數的顏色配置——不是單純固定輪替，是照使用者給的實體牌參考
-  // 圖抓最接近的配色（紅通常用在正中央或特別強調的那一兩顆，其餘綠）。
+  // 6條是上面一排3根、下面一排3根（跟6筒「3排×2顆」的排法不一樣）。
+  var TILE_PIP_LAYOUT_TIAO_6 = [[.22,.22],[.5,.22],[.78,.22],[.22,.78],[.5,.78],[.78,.78]];
+  var MJ_GREEN = "#2f8f5b", MJ_RED = "#b1282f", MJ_BLACK = "#2b2a27";
+  // 每個點數的顏色配置是使用者對照實際牌面、逐顆報給我的，不是規律
+  // 輪替出來的，照描述的順序（由上到下、由左到右）對應排版座標的
+  // 順序填。
   var TILE_PIP_COLOR_TONG = {
-    2:[MJ_GREEN,MJ_GREEN], 3:[MJ_GREEN,MJ_RED,MJ_RED], 4:[MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN],
-    5:[MJ_GREEN,MJ_GREEN,MJ_RED,MJ_GREEN,MJ_GREEN], 6:[MJ_RED,MJ_RED,MJ_RED,MJ_RED,MJ_RED,MJ_RED],
+    2:[MJ_BLACK,MJ_GREEN], 3:[MJ_BLACK,MJ_RED,MJ_GREEN], 4:[MJ_GREEN,MJ_BLACK,MJ_BLACK,MJ_GREEN],
+    5:[MJ_GREEN,MJ_BLACK,MJ_RED,MJ_BLACK,MJ_GREEN], 6:[MJ_GREEN,MJ_GREEN,MJ_RED,MJ_RED,MJ_RED,MJ_RED],
     7:[MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_RED,MJ_RED,MJ_RED,MJ_RED],
-    8:[MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN],
-    9:[MJ_RED,MJ_RED,MJ_RED,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_RED,MJ_RED,MJ_RED]
+    8:[MJ_BLACK,MJ_BLACK,MJ_BLACK,MJ_BLACK,MJ_BLACK,MJ_BLACK,MJ_BLACK,MJ_BLACK],
+    9:[MJ_BLACK,MJ_BLACK,MJ_BLACK,MJ_RED,MJ_RED,MJ_RED,MJ_GREEN,MJ_GREEN,MJ_GREEN]
   };
   var TILE_PIP_COLOR_TIAO = {
-    2:[MJ_GREEN,MJ_GREEN], 3:[MJ_GREEN,MJ_GREEN,MJ_GREEN], 4:[MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN],
-    5:[MJ_GREEN,MJ_GREEN,MJ_RED,MJ_GREEN,MJ_GREEN], 6:[MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN],
-    7:[MJ_RED,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN],
-    9:[MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_RED,MJ_RED,MJ_RED,MJ_GREEN,MJ_GREEN,MJ_GREEN]
+    2:[MJ_BLACK,MJ_GREEN], 3:[MJ_GREEN,MJ_GREEN,MJ_GREEN], 4:[MJ_GREEN,MJ_BLACK,MJ_BLACK,MJ_GREEN],
+    5:[MJ_GREEN,MJ_BLACK,MJ_RED,MJ_BLACK,MJ_GREEN], 6:[MJ_BLACK,MJ_BLACK,MJ_BLACK,MJ_GREEN,MJ_GREEN,MJ_GREEN],
+    7:[MJ_RED,MJ_GREEN,MJ_GREEN,MJ_BLACK,MJ_BLACK,MJ_GREEN,MJ_GREEN],
+    // 9條排版是3×3「每排：左中右」，所以顏色也照每排[左,中,右]重複3次。
+    9:[MJ_GREEN,MJ_RED,MJ_BLACK,MJ_GREEN,MJ_RED,MJ_BLACK,MJ_GREEN,MJ_RED,MJ_BLACK]
   };
-  // 8條傳統上是交錯的「W／M」排法（上面4根、下面4根，左右交錯斜放，
-  // 像兩個交疊的W/M），跟其他點數的規則點陣完全不同，單獨處理。
+  // 8條傳統上是交錯的「W／M」排法（上面4根是W、下面4根是M，左右交錯
+  // 斜放），跟其他點數的規則點陣完全不同，單獨處理；上面W黑色、下面
+  // M綠色。
   var TILE_TIAO_8_BARS = [
-    {x:.18,y:.3,rot:-18},{x:.39,y:.16,rot:18},{x:.61,y:.16,rot:-18},{x:.82,y:.3,rot:18},
-    {x:.18,y:.7,rot:18},{x:.39,y:.84,rot:-18},{x:.61,y:.84,rot:18},{x:.82,y:.7,rot:-18}
+    {x:.18,y:.3,rot:-18,color:MJ_BLACK},{x:.39,y:.16,rot:18,color:MJ_BLACK},{x:.61,y:.16,rot:-18,color:MJ_BLACK},{x:.82,y:.3,rot:18,color:MJ_BLACK},
+    {x:.18,y:.7,rot:18,color:MJ_GREEN},{x:.39,y:.84,rot:-18,color:MJ_GREEN},{x:.61,y:.84,rot:18,color:MJ_GREEN},{x:.82,y:.7,rot:-18,color:MJ_GREEN}
   ];
   var TILE_FACE_SVG_CACHE = {};
   // 畫一張簡化牌面的SVG字串——米白底、黑邊框，裡面依花色畫數字/點/
@@ -1385,7 +1390,7 @@
       }else if(suit === "條" && num === 8){
         body = TILE_TIAO_8_BARS.map(function(b){
           var cx = (4 + b.x*(W-8)).toFixed(1), cy = (4 + b.y*(H-8)).toFixed(1);
-          return '<rect x="'+(cx-2.1)+'" y="'+(cy-6)+'" width="4.2" height="12" rx="1.6" fill="'+MJ_GREEN+'" transform="rotate('+b.rot+' '+cx+' '+cy+')"/>';
+          return '<rect x="'+(cx-2.1)+'" y="'+(cy-6)+'" width="4.2" height="12" rx="1.6" fill="'+b.color+'" transform="rotate('+b.rot+' '+cx+' '+cy+')"/>';
         }).join('');
       }else{
         var pts, colors;
@@ -1393,7 +1398,7 @@
           pts = (num === 7) ? TILE_PIP_LAYOUT_TONG_7 : TILE_PIP_LAYOUT[num];
           colors = TILE_PIP_COLOR_TONG[num];
         }else{
-          pts = (num === 7) ? TILE_PIP_LAYOUT_TIAO_7 : TILE_PIP_LAYOUT[num];
+          pts = (num === 7) ? TILE_PIP_LAYOUT_TIAO_7 : (num === 6) ? TILE_PIP_LAYOUT_TIAO_6 : TILE_PIP_LAYOUT[num];
           colors = TILE_PIP_COLOR_TIAO[num];
         }
         pts = pts || [];
