@@ -1310,8 +1310,13 @@
     "1條":1,"2條":1,"3條":1,"4條":1,"5條":1,"6條":1,"7條":1,"8條":1,"9條":1,
     "東":1,"南":1,"西":1,"北":1,"中":1,"發":1,"白":1
   };
+  // 萬牌的數字傳統上不是寫阿拉伯數字，五還會寫成「伍」（跟支票一樣的
+  // 防塗改寫法），照使用者給的實體牌參考圖對照。
+  var TILE_WAN_NUMERALS = ["一","二","三","四","伍","六","七","八","九"];
   // 筒／條每個點數的排版（0~1的相對座標，畫的時候再換算成實際SVG座
   // 標）——不追求跟真正骨牌廠牌面逐點一致，只求「一眼看出是幾點」。
+  // 7點筒／條參考圖排法本來就不一樣（筒是「3+2×2」、條是「1+2×3」），
+  // 分開存，其餘點數兩種花色共用同一套排版、只有顏色不同。
   var TILE_PIP_LAYOUT = {
     1:[[.5,.5]],
     2:[[.3,.3],[.7,.7]],
@@ -1319,18 +1324,35 @@
     4:[[.28,.28],[.72,.28],[.28,.78],[.72,.78]],
     5:[[.28,.28],[.72,.28],[.5,.53],[.28,.78],[.72,.78]],
     6:[[.28,.18],[.72,.18],[.28,.5],[.72,.5],[.28,.82],[.72,.82]],
-    // 7、8原本試過「3+3再多擠一顆在中間」的排法，擠出來的那顆會浮在
-    // 正中央、跟其他點對不齊，看起來很怪——改成乾淨的兩排（7是4+3、
-    // 8是4+4），一眼就看得出是幾點，7條用同一組座標畫竹條一樣受惠。
-    7:[[.18,.26],[.39,.26],[.61,.26],[.82,.26],[.28,.74],[.5,.74],[.72,.74]],
     8:[[.18,.26],[.39,.26],[.61,.26],[.82,.26],[.18,.74],[.39,.74],[.61,.74],[.82,.74]],
     9:[[.25,.16],[.5,.16],[.75,.16],[.25,.5],[.5,.5],[.75,.5],[.25,.84],[.5,.84],[.75,.84]]
   };
-  var TILE_TONG_PALETTE = ["#2b6cb0","#b1282f","#2f8f5b"];
+  var TILE_PIP_LAYOUT_TONG_7 = [[.25,.2],[.5,.2],[.75,.2],[.28,.55],[.72,.55],[.28,.85],[.72,.85]];
+  var TILE_PIP_LAYOUT_TIAO_7 = [[.5,.16],[.28,.42],[.72,.42],[.28,.65],[.72,.65],[.28,.88],[.72,.88]];
+  var MJ_GREEN = "#2f8f5b", MJ_RED = "#b1282f";
+  // 每個點數的顏色配置——不是單純固定輪替，是照使用者給的實體牌參考
+  // 圖抓最接近的配色（紅通常用在正中央或特別強調的那一兩顆，其餘綠）。
+  var TILE_PIP_COLOR_TONG = {
+    2:[MJ_GREEN,MJ_GREEN], 3:[MJ_GREEN,MJ_RED,MJ_RED], 4:[MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN],
+    5:[MJ_GREEN,MJ_GREEN,MJ_RED,MJ_GREEN,MJ_GREEN], 6:[MJ_RED,MJ_RED,MJ_RED,MJ_RED,MJ_RED,MJ_RED],
+    7:[MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_RED,MJ_RED,MJ_RED,MJ_RED],
+    8:[MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN],
+    9:[MJ_RED,MJ_RED,MJ_RED,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_RED,MJ_RED,MJ_RED]
+  };
+  var TILE_PIP_COLOR_TIAO = {
+    2:[MJ_GREEN,MJ_GREEN], 3:[MJ_GREEN,MJ_GREEN,MJ_GREEN], 4:[MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN],
+    5:[MJ_GREEN,MJ_GREEN,MJ_RED,MJ_GREEN,MJ_GREEN], 6:[MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN],
+    7:[MJ_RED,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN],
+    8:[MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_GREEN],
+    9:[MJ_GREEN,MJ_GREEN,MJ_GREEN,MJ_RED,MJ_RED,MJ_RED,MJ_GREEN,MJ_GREEN,MJ_GREEN]
+  };
   var TILE_FACE_SVG_CACHE = {};
   // 畫一張簡化牌面的SVG字串——米白底、黑邊框，裡面依花色畫數字/點/
   // 竹條/字。回傳的是完整<svg>...</svg>標籤字串，純文字拼接，沒有
   // escape風險（所有內容都來自固定、已知的牌面資料，不是使用者輸入）。
+  // 1筒（傳統是裝飾花紋，不是普通點）、1條（傳統是隻鳥）、8條（傳統是
+  // 交錯的W/M排法）這三張故意沒照實體牌逐筆還原——1筒改用同心圓近似
+  // 「徽章」的感覺，1條/8條維持跟其他點數同一套點陣排法，簡化但不失真。
   function tileFaceSvg(code){
     if(TILE_FACE_SVG_CACHE[code] !== undefined) return TILE_FACE_SVG_CACHE[code];
     if(!TILE_GLYPH[code]){ TILE_FACE_SVG_CACHE[code] = null; return null; }
@@ -1339,22 +1361,38 @@
     if(code === "白"){
       body = '<rect x="6" y="6" width="'+(W-12)+'" height="'+(H-12)+'" rx="3" fill="none" stroke="#2b6cb0" stroke-width="2.4"/>';
     }else if(code === "東" || code === "南" || code === "西" || code === "北" || code === "中" || code === "發"){
-      var honorColor = code === "中" ? "#b1282f" : code === "發" ? "#2f8f5b" : "#2b2a27";
+      var honorColor = code === "中" ? MJ_RED : code === "發" ? MJ_GREEN : "#2b2a27";
       body = '<text x="'+(W/2)+'" y="'+(H/2+8)+'" text-anchor="middle" font-size="21" font-weight="800" fill="'+honorColor+'">'+code+'</text>';
     }else{
       var suit = code.charAt(code.length-1);
       var num = parseInt(code, 10);
       if(suit === "萬"){
-        body = '<text x="'+(W/2)+'" y="21" text-anchor="middle" font-size="17" font-weight="800" fill="#b1282f">'+num+'</text>' +
-               '<text x="'+(W/2)+'" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#2b2a27">萬</text>';
+        body = '<text x="'+(W/2)+'" y="21" text-anchor="middle" font-size="17" font-weight="800" fill="#2b2a27">'+TILE_WAN_NUMERALS[num-1]+'</text>' +
+               '<text x="'+(W/2)+'" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="'+MJ_RED+'">萬</text>';
+      }else if(suit === "筒" && num === 1){
+        var cx1 = (W/2).toFixed(1), cy1 = (H/2).toFixed(1);
+        body = '<circle cx="'+cx1+'" cy="'+cy1+'" r="13" fill="none" stroke="#2b2a27" stroke-width="2"/>' +
+               '<circle cx="'+cx1+'" cy="'+cy1+'" r="9" fill="none" stroke="'+MJ_RED+'" stroke-width="2"/>' +
+               '<circle cx="'+cx1+'" cy="'+cy1+'" r="4" fill="'+MJ_GREEN+'"/>';
       }else{
-        var pts = TILE_PIP_LAYOUT[num] || [];
+        var pts, colors;
+        if(suit === "筒"){
+          pts = (num === 7) ? TILE_PIP_LAYOUT_TONG_7 : TILE_PIP_LAYOUT[num];
+          colors = TILE_PIP_COLOR_TONG[num];
+        }else{
+          pts = (num === 7) ? TILE_PIP_LAYOUT_TIAO_7 : TILE_PIP_LAYOUT[num];
+          colors = TILE_PIP_COLOR_TIAO[num];
+        }
+        pts = pts || [];
         body = pts.map(function(p, i){
           var cx = (4 + p[0]*(W-8)).toFixed(1), cy = (4 + p[1]*(H-8)).toFixed(1);
+          var c = (colors && colors[i]) || MJ_GREEN;
           if(suit === "筒"){
-            return '<circle cx="'+cx+'" cy="'+cy+'" r="3.6" fill="'+TILE_TONG_PALETTE[i % TILE_TONG_PALETTE.length]+'"/>';
+            return '<circle cx="'+cx+'" cy="'+cy+'" r="3.6" fill="'+c+'"/>';
           }
-          return '<rect x="'+(cx-2.1)+'" y="'+(cy-6)+'" width="4.2" height="12" rx="1.6" fill="#2f8f5b"/>';
+          // 竹條：矩形條中間加一條細橫線示意竹節，比純色長條更像竹子。
+          return '<rect x="'+(cx-2.1)+'" y="'+(cy-6)+'" width="4.2" height="12" rx="1.6" fill="'+c+'"/>' +
+                 '<line x1="'+(cx-2.1)+'" y1="'+cy+'" x2="'+(parseFloat(cx)+2.1)+'" y2="'+cy+'" stroke="#1d1d1a" stroke-width="0.6" opacity="0.5"/>';
         }).join('');
       }
     }
