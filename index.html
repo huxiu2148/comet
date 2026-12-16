@@ -244,17 +244,26 @@
   .tab-page{ display:none; }
   .tab-page.active{ display:block; }
   .tabbar{
-    position:fixed; left:0; right:0; bottom:0; z-index:50;
+    left:0; right:0; bottom:0; z-index:50;
     display:flex; background: var(--surface); border-top:1px solid var(--border); box-shadow: 0 -2px 10px rgba(0,0,0,.04);
     padding-bottom: env(safe-area-inset-bottom);
     /* 「加到主畫面」（apple-mobile-web-app-capable）這種舊式iOS全螢幕
        模式下，position:fixed是WebKit多年的已知老毛病：頁面長到需要
-       捲動時，固定在畫面底部的元素會「脫層」，捲到一半就定格、卡在
-       文件中間的某個位置，不會跟著畫面重新貼齊底部（跟一般Safari分頁
+       捲動時，固定在畫面底部的元素會「脫層」，捲動當下跟著跑位、卡在
+       文件中間的某個位置，不會乖乖貼在畫面最底部（跟一般Safari分頁
        或是用manifest.json那種標準PWA方式不一樣，只有這種舊式全螢幕
-       模式才會這樣）。逼瀏覽器把這個元素升成獨立的合成層（GPU layer）
-       就能讓它正確固定在畫面底部、捲到底都不會脫層，是這個已知問題
-       最常見的修法。 */
+       模式才會這樣）。先試過把這個元素升成獨立合成層（transform:
+       translateZ(0)）這個最常見的修法，實測只能改善、沒辦法完全解決
+       （捲動的當下偶爾還是會跑位）——改用position:sticky，這是
+       WebKit對「黏在某個邊界」這件事原生、較新的實作，不是靠
+       position:fixed硬貼在viewport上，在這個已知的舊式全螢幕模式老
+       毛病上普遍回報比fixed更穩。能這樣換掉是因為.wrap本來就刻意用
+       min-height撐到比螢幕高一點（見.wrap的註解），body的捲動高度
+       一定比這顆導覽列「本來排版位置」還低，所以一開始捲動軸在最上面
+       時，它就已經黏在畫面最下面，不會像一般sticky那樣要捲到底才貼齊。
+       保留transform/will-change一起用，多一層合成層的優化沒有壞處。 */
+    position: -webkit-sticky;
+    position: sticky;
     transform: translateZ(0);
     will-change: transform;
   }
