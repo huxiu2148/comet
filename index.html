@@ -8542,6 +8542,22 @@
         showConfirm("確定要刪除這場牌局嗎？裡面的所有紀錄都會一起消失，且無法復原。", function(){
           var ns = deepClone(state);
           ns.games = ns.games.filter(function(x){ return x.id !== g.id; });
+          // 跟取消進行中牌局（cancelGameBtn）同一套邏輯：這場開局當下如果
+          // 有把分工輪值（記錄/音樂/拍照）往前推進，刪掉這整場也要跟著
+          // 退回去，不然輪值會跟實際發生過的牌局對不起來，下次自動指派
+          // 的建議會錯位、多跳一位。只退「這場真的有讓輪值前進的部分」
+          // （代打那場本來就沒有前進，見buildStartedState）；舊資料沒有
+          // 這個欄位的話維持原本「三個都退」的行為。跟cancelGameBtn一樣，
+          // 這裡假設刪的是「輪值目前為止最後一次前進的那場」，如果後面
+          // 還有更新的牌局也動過輪值，退的量可能對不上——這跟cancelGameBtn
+          // 既有的限制一致，不是這次新增的問題。
+          var advanced = g.dutyRotationAdvanced || { photo: true, music: true, record: true };
+          var rot = ns.dutyRotation || { photoIdx: 0, musicIdx: 0, recordIdx: 0 };
+          ns.dutyRotation = {
+            photoIdx: advanced.photo ? (rot.photoIdx - 1 + PHOTO_ROTATION_NAMES.length) % PHOTO_ROTATION_NAMES.length : rot.photoIdx,
+            musicIdx: advanced.music ? (rot.musicIdx - 1 + MUSIC_ROTATION_NAMES.length) % MUSIC_ROTATION_NAMES.length : rot.musicIdx,
+            recordIdx: advanced.record ? (rot.recordIdx - 1 + RECORD_ROTATION_NAMES.length) % RECORD_ROTATION_NAMES.length : rot.recordIdx
+          };
           commitState(ns);
         });
       });
