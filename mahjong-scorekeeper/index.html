@@ -293,18 +293,20 @@
   .suit-chip.suit-red{ color: var(--lose); border-color: rgba(177,80,62,.35); }
   .suit-chip.suit-red.chip-selected{ background: var(--lose); border-color: var(--lose); color:#fff; }
 
-  /* 麻將牌Unicode符號——比周圍文字放大、依花色上色，才不會跟純文字
-     混在一起看不清楚。選起來（.chip-selected／.chip底色變深）的時候
-     改用白色，不然花色色彩跟背景色撞在一起會看不清楚。 */
-  .mj-glyph{ font-size:1.55em; line-height:1; vertical-align:-.12em; display:inline-block; }
-  .mj-suit-wan{ color:#a23b3b; }
-  .mj-suit-tong{ color:#2b6cb0; }
-  .mj-suit-tiao{ color:#2f8f5b; }
-  .mj-suit-zhong{ color:#c0392b; }
-  .mj-suit-fa{ color:#2f8f5b; }
-  .mj-suit-bai{ color:#5b7a93; }
-  .mj-suit-wind{ color: var(--ink); }
-  .chip-selected .mj-glyph, .wind-dealer .mj-glyph{ color:#fff; }
+  /* 麻將牌面——自己畫SVG（不是外部圖檔），不管裝置/字型支不支援都保證
+     長得一樣、有顏色。.mj-glyph是行內包裝，讓牌面能跟旁邊文字對齊；
+     .mj-tile-svg才是實際的牌面大小，用em跟著所在文字的字級縮放，小
+     的台型標籤（.tag-chip）跟大的選牌按鈕（.chip）都能自動比例適中。
+     選起來（.chip-selected底色變深）的時候牌面外面加一圈白邊，不然
+     米白色牌底跟深色背景黏在一起分不清楚。 */
+  .mj-glyph{ display:inline-block; vertical-align:-.3em; line-height:1; }
+  .mj-tile-svg{ width:1.55em; height:2.05em; display:block; }
+  .chip-selected .mj-tile-svg, .wind-dealer .mj-tile-svg{
+    border-radius:4px; box-shadow: 0 0 0 1.5px #fff;
+  }
+  /* 整顆按鈕／徽章的內容本身就是一張牌（不是跟其他文字混在一起），這種
+     地方可以把字級再調大一點，牌面跟著等比放大，讀牌、點牌才夠清楚。 */
+  .chip-tile{ font-size:1.05rem; }
 
   .add-row{ display:flex; gap:8px; margin-bottom:12px; }
   .add-row input{ flex:1; }
@@ -372,10 +374,11 @@
   }
   .seat-arrow:disabled{ opacity:.3; cursor:not-allowed; }
   .wind-chip{
-    width:32px; height:32px; border-radius:50%; border:1px solid var(--border);
-    background: var(--surface); color: var(--ink); font-weight:800; font-size:.82rem;
+    width:36px; height:36px; border-radius:50%; border:1px solid var(--border);
+    background: var(--surface); color: var(--ink); font-weight:800; font-size:1rem;
     display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;
   }
+  .wind-chip .mj-glyph{ vertical-align:0; }
   .wind-dealer{ background: var(--accent); border-color: var(--accent); color:#fff; }
   .wind-chip:disabled{ opacity:.35; cursor:not-allowed; }
 
@@ -1272,53 +1275,102 @@
   // 處理），跟骰規／豹子那種「幫忙勾、使用者還是可以自己點掉取消」的
   // 自動建議是同一套邏輯。
   var DRAGON_TILE_TO_TAI_KEY = { "中": "zhong", "發": "fa", "白": "bai" };
-  // 麻將牌的Unicode符號——只用在「畫面上顯示什麼」，絕對不能拿來取代
-  // TILE_DEFS.code／.label、WINDS、ROUND_WIND_CYCLE、TAI_TAGS.key／.label
-  // 這些本來就當成資料存取鍵值或比對依據在用的字串本身（尤其
-  // flattenTileMap／unflattenTileArray把記錄胡的牌存進record.tiles時
-  // 用的就是.label——目前.label跟.code剛好同一個字串，如果直接把
-  // .label改成符號，存出去的資料格式就整個變了，舊資料的還原、
-  // DRAGON_TILE_TO_TAI_KEY這類查表全部會對不起來）。只在組HTML/
-  // textContent要顯示給人看的那一刻，另外呼叫這裡的函式把文字換成
-  // 符號，資料本身完全不動。
+  // 麻將牌的畫面顯示——絕對不能拿來取代TILE_DEFS.code／.label、WINDS、
+  // ROUND_WIND_CYCLE、TAI_TAGS.key／.label這些本來就當成資料存取鍵值
+  // 或比對依據在用的字串本身（尤其flattenTileMap／unflattenTileArray
+  // 把記錄胡的牌存進record.tiles時用的就是.label——目前.label跟.code
+  // 剛好同一個字串，如果直接把.label改掉，存出去的資料格式就整個變
+  // 了，舊資料的還原、DRAGON_TILE_TO_TAI_KEY這類查表全部會對不起來）。
+  // 只在組HTML/textContent要顯示給人看的那一刻，另外呼叫這裡的函式把
+  // 文字換成畫面顯示用的牌面，資料本身完全不動。
+  //
+  // 原本試過直接用Unicode麻將牌符號（🀇🀄🀅...），但這組字元裡只有
+  // 🀄（紅中）是Unicode正式定義的「表情符號」，其他78個字（1-9萬/筒/
+  // 條、東南西北、發、白）本來就不是，大部分系統字型只會當成純黑白
+  // 文字符號顯示、不會有顏色，字也很小——這正是使用者在真實iPhone上
+  // 看到的落差（我自己測試環境剛好用了一套會額外幫這些字上色的字
+  // 型，才會沒注意到大部分裝置其實不是這樣）。不依賴字型支援與否，
+  // 改成自己用SVG畫一個簡化版的牌面（米白底、依花色上色的數字/點/
+  // 竹條，字牌則是對應顏色的大字或白板的藍框），不管在哪個裝置、哪種
+  // 字型下都保證長得一樣、夠大夠清楚，而且純粹是程式畫出來的SVG字
+  // 串，不是另外準備的圖檔。
   var TILE_GLYPH = {
-    "1萬":"🀇","2萬":"🀈","3萬":"🀉","4萬":"🀊","5萬":"🀋","6萬":"🀌","7萬":"🀍","8萬":"🀎","9萬":"🀏",
-    "1筒":"🀙","2筒":"🀚","3筒":"🀛","4筒":"🀜","5筒":"🀝","6筒":"🀞","7筒":"🀟","8筒":"🀠","9筒":"🀡",
-    "1條":"🀐","2條":"🀑","3條":"🀒","4條":"🀓","5條":"🀔","6條":"🀕","7條":"🀖","8條":"🀗","9條":"🀘",
-    "東":"🀀","南":"🀁","西":"🀂","北":"🀃","中":"🀄","發":"🀅","白":"🀆"
+    "1萬":1,"2萬":1,"3萬":1,"4萬":1,"5萬":1,"6萬":1,"7萬":1,"8萬":1,"9萬":1,
+    "1筒":1,"2筒":1,"3筒":1,"4筒":1,"5筒":1,"6筒":1,"7筒":1,"8筒":1,"9筒":1,
+    "1條":1,"2條":1,"3條":1,"4條":1,"5條":1,"6條":1,"7條":1,"8條":1,"9條":1,
+    "東":1,"南":1,"西":1,"北":1,"中":1,"發":1,"白":1
   };
-  // 符號顏色、大小都靠這層額外包的<span>控制（見下面mj-glyph那組
-  // CSS），依花色分類給不同顏色，單純視覺區分，不影響任何資料。
-  function tileSuitClass(code){
-    if(code === "中") return "mj-suit-zhong";
-    if(code === "發") return "mj-suit-fa";
-    if(code === "白") return "mj-suit-bai";
-    if(code === "東" || code === "南" || code === "西" || code === "北") return "mj-suit-wind";
-    var suit = code.charAt(code.length-1);
-    if(suit === "萬") return "mj-suit-wan";
-    if(suit === "筒") return "mj-suit-tong";
-    if(suit === "條") return "mj-suit-tiao";
-    return "";
+  // 筒／條每個點數的排版（0~1的相對座標，畫的時候再換算成實際SVG座
+  // 標）——不追求跟真正骨牌廠牌面逐點一致，只求「一眼看出是幾點」。
+  var TILE_PIP_LAYOUT = {
+    1:[[.5,.5]],
+    2:[[.3,.3],[.7,.7]],
+    3:[[.25,.25],[.5,.5],[.75,.75]],
+    4:[[.28,.28],[.72,.28],[.28,.78],[.72,.78]],
+    5:[[.28,.28],[.72,.28],[.5,.53],[.28,.78],[.72,.78]],
+    6:[[.28,.18],[.72,.18],[.28,.5],[.72,.5],[.28,.82],[.72,.82]],
+    7:[[.28,.15],[.72,.15],[.28,.42],[.72,.42],[.5,.65],[.28,.88],[.72,.88]],
+    8:[[.28,.15],[.72,.15],[.28,.38],[.72,.38],[.28,.61],[.72,.61],[.28,.85],[.72,.85]],
+    9:[[.28,.14],[.5,.14],[.72,.14],[.28,.5],[.5,.5],[.72,.5],[.28,.86],[.5,.86],[.72,.86]]
+  };
+  var TILE_TONG_PALETTE = ["#2b6cb0","#b1282f","#2f8f5b"];
+  var TILE_FACE_SVG_CACHE = {};
+  // 畫一張簡化牌面的SVG字串——米白底、黑邊框，裡面依花色畫數字/點/
+  // 竹條/字。回傳的是完整<svg>...</svg>標籤字串，純文字拼接，沒有
+  // escape風險（所有內容都來自固定、已知的牌面資料，不是使用者輸入）。
+  function tileFaceSvg(code){
+    if(TILE_FACE_SVG_CACHE[code] !== undefined) return TILE_FACE_SVG_CACHE[code];
+    if(!TILE_GLYPH[code]){ TILE_FACE_SVG_CACHE[code] = null; return null; }
+    var W = 34, H = 46;
+    var body = "";
+    if(code === "白"){
+      body = '<rect x="6" y="6" width="'+(W-12)+'" height="'+(H-12)+'" rx="3" fill="none" stroke="#2b6cb0" stroke-width="2.4"/>';
+    }else if(code === "東" || code === "南" || code === "西" || code === "北" || code === "中" || code === "發"){
+      var honorColor = code === "中" ? "#b1282f" : code === "發" ? "#2f8f5b" : "#2b2a27";
+      body = '<text x="'+(W/2)+'" y="'+(H/2+8)+'" text-anchor="middle" font-size="21" font-weight="800" fill="'+honorColor+'">'+code+'</text>';
+    }else{
+      var suit = code.charAt(code.length-1);
+      var num = parseInt(code, 10);
+      if(suit === "萬"){
+        body = '<text x="'+(W/2)+'" y="21" text-anchor="middle" font-size="17" font-weight="800" fill="#b1282f">'+num+'</text>' +
+               '<text x="'+(W/2)+'" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#2b2a27">萬</text>';
+      }else{
+        var pts = TILE_PIP_LAYOUT[num] || [];
+        body = pts.map(function(p, i){
+          var cx = (4 + p[0]*(W-8)).toFixed(1), cy = (4 + p[1]*(H-8)).toFixed(1);
+          if(suit === "筒"){
+            return '<circle cx="'+cx+'" cy="'+cy+'" r="3.6" fill="'+TILE_TONG_PALETTE[i % TILE_TONG_PALETTE.length]+'"/>';
+          }
+          return '<rect x="'+(cx-2.1)+'" y="'+(cy-6)+'" width="4.2" height="12" rx="1.6" fill="#2f8f5b"/>';
+        }).join('');
+      }
+    }
+    var svg = '<svg class="mj-tile-svg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect x="1" y="1" width="'+(W-2)+'" height="'+(H-2)+'" rx="5" fill="#fffaf0" stroke="#d8cdab" stroke-width="1.4"/>' +
+      body + '</svg>';
+    TILE_FACE_SVG_CACHE[code] = svg;
+    return svg;
   }
-  // 回傳的是包好<span class="mj-glyph ...">符號</span>的HTML字串（放大、
-  // 上色都靠CSS），所以用到這個函式的地方要用innerHTML塞進畫面，不能用
-  // textContent（textContent會把<span>原封不動當成文字顯示出來）。
+  // 回傳的是包好牌面SVG的HTML字串，所以用到這個函式的地方要用
+  // innerHTML塞進畫面，不能用textContent（textContent會把<svg>原封
+  // 不動當成文字顯示出來）。data-tile屬性只是方便測試/除錯用來指認
+  // 這塊畫的是哪張牌，不影響任何顯示或資料。
   function tileGlyph(code){
-    var g = TILE_GLYPH[code];
-    if(!g) return code;
-    return '<span class="mj-glyph '+tileSuitClass(code)+'">'+g+'</span>';
+    var svg = tileFaceSvg(code);
+    if(!svg) return code;
+    return '<span class="mj-glyph" data-tile="'+code+'">'+svg+'</span>';
   }
   // 給已經組好的一段顯示文字（例如台型標籤「自風(南)」「中」這種），把
-  // 裡面出現的麻將牌字（1-9萬/筒/條、東南西北中發白）都換成包好<span>
-  // 的對應符號，其他文字原封不動——只做畫面顯示用的字串代換，不影響
+  // 裡面出現的麻將牌字（1-9萬/筒/條、東南西北中發白）都換成包好牌面
+  // SVG的<span>，其他文字原封不動——只做畫面顯示用的字串代換，不影響
   // 實際存的tags/label字串本身。回傳值跟tileGlyph一樣是HTML字串，一樣
   // 要用innerHTML塞進畫面，不能用textContent、也不能再包一層escapeHtml
-  // （否則<span>標籤會被跳脫成文字顯示出來）。
+  // （否則<svg>標籤會被跳脫成文字顯示出來）。
   function glyphifyText(text){
     if(typeof text !== "string") return text;
     return text.replace(/[1-9](?:萬|筒|條)|[東南西北中發白]/g, function(m){
-      var g = TILE_GLYPH[m];
-      return g ? ('<span class="mj-glyph '+tileSuitClass(m)+'">'+g+'</span>') : m;
+      var svg = tileFaceSvg(m);
+      return svg ? ('<span class="mj-glyph" data-tile="'+m+'">'+svg+'</span>') : m;
     });
   }
   function tileGroupOf(code){
@@ -2767,7 +2819,9 @@
       var b = document.createElement("button");
       b.type = "button";
       var selected = selectedValue != null && text === selectedValue;
-      b.className = "chip" + (selected ? " chip-selected" : "");
+      // displayIsHtml目前只有圈風那排chips會傳，整顆按鈕就是一張牌，
+      // 一併加chip-tile讓牌面照"整顆按鈕都是牌"的放大規則顯示。
+      b.className = "chip" + (displayIsHtml ? " chip-tile" : "") + (selected ? " chip-selected" : "");
       var label = displayFn ? displayFn(text) : text;
       if(displayIsHtml) b.innerHTML = label; else b.textContent = label;
       b.addEventListener("click", function(){ onPick(text); });
@@ -4996,7 +5050,7 @@
         var count = ui.winningTiles[t.code] || 0;
         var b = document.createElement("button");
         b.type = "button";
-        b.className = "chip" + (count > 0 ? " chip-selected" : "");
+        b.className = "chip chip-tile" + (count > 0 ? " chip-selected" : "");
         b.innerHTML = tileGlyph(t.code);
         b.addEventListener("click", function(){
           // 這張牌已經選了的話，再點一下不取消——不然多裝置同時打開這桌、
@@ -8848,7 +8902,7 @@
       tiles.forEach(function(code){
         var b = document.createElement("button");
         b.type = "button";
-        b.className = "chip chip-selected";
+        b.className = "chip chip-tile chip-selected";
         b.innerHTML = tileGlyph(code);
         b.title = "點掉這張";
         b.addEventListener("click", function(){ removeTingpaiTile(code); });
@@ -8885,7 +8939,7 @@
         var count = ui.tingpaiTiles[t.code] || 0;
         var b = document.createElement("button");
         b.type = "button";
-        b.className = "chip" + (count > 0 ? " chip-selected" : "");
+        b.className = "chip chip-tile" + (count > 0 ? " chip-selected" : "");
         b.innerHTML = tileGlyph(t.code) + (count > 0 ? ("×"+count) : "");
         b.disabled = count >= 4 || atMax;
         b.addEventListener("click", function(){ addTingpaiTile(t.code); });
@@ -8896,7 +8950,7 @@
   }
   function tingpaiWaitsChipsHtml(waits){
     return '<div class="chip-row">' + waits.map(function(w){
-      return '<span class="chip chip-selected">'+tileGlyph(w.code)+'</span>';
+      return '<span class="chip chip-tile chip-selected">'+tileGlyph(w.code)+'</span>';
     }).join('') + '</div>';
   }
   function renderTingpaiResult(){
