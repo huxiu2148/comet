@@ -6202,8 +6202,12 @@
       ('<button type="button" class="link-btn hand-edit-btn" data-hand-idx="'+idx+'" title="編輯這一手">✏️</button>') :
       (canTagEditOnly ? ('<button type="button" class="link-btn hand-tagedit-btn" data-hand-idx="'+idx+'" title="改台型（不影響台數/金額）">🏷️</button>') : '');
     // 骰骰子的點數/開門跟莊家擠在同一排顯示，不用額外佔一整行。
+    // 比較舊的紀錄可能沒存到diceLeopardHit這個欄位，但如果這手胡牌用了
+    // 「豹子」台數加成（h.leopard），代表當時骰出來一定是豹子（兩件事
+    // 分開存，但豹子台數加成本來就只有骰到豹子才會開），拿來補推斷。
+    var diceWasLeopard = h.diceLeopardHit || !!h.leopard;
     var diceChip = (h.doorSeat && typeof h.diceSum === "number") ?
-      ('<span class="log-dice-chip">🎲 共'+h.diceSum+'點'+(h.diceLeopardHit ? "・🐆豹子" : "")+'・開門：'+escapeHtml(h.doorSeat)+'</span>') : '';
+      ('<span class="log-dice-chip">🎲 共'+h.diceSum+'點'+(diceWasLeopard ? "・🐆豹子" : "")+'・開門：'+escapeHtml(h.doorSeat)+'</span>') : '';
     var dealerChip = '<span class="log-dealer-chip'+(h.streak>0?' streak':'')+'">'+
       (h.streak > 0 ? ('莊家 '+escapeHtml(h.dealerName)+'（'+streakLabel(h.streak)+'）') : ('莊家 '+escapeHtml(h.dealerName))) +
       '</span>';
@@ -7948,7 +7952,11 @@
           // 骰子是每手開始前莊家自己骰的，「骰出豹子」算在這手的莊家
           // 身上，不管這手最後是誰胡牌／流局／詐胡都算（骰子結果跟這手
           // 最後怎麼結束無關），所以擺在draw/falsewin提早return之前。
-          if(h.diceLeopardHit){
+          // 比較舊的紀錄可能沒存到diceLeopardHit這個欄位，但如果這手
+          // 胡牌用了「豹子」台數加成（h.leopard），代表當時骰出來一定
+          // 是豹子（豹子台數加成本來就只有骰到豹子才會開，兩件事分開存
+          // 但不是分開發生的），拿來補推斷，不漏算到舊資料。
+          if(h.diceLeopardHit || h.leopard){
             stats[h.dealerName].diceLeopardHits++;
             if(gameCounters[h.dealerName]) gameCounters[h.dealerName].diceLeopardHits++;
           }
