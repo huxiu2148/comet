@@ -204,6 +204,15 @@
   }
   .tag-chip-bonus{ color:#a3690a; background:#f5e6cd; }
   .tag-chip-leopard{ color:#7a4fae; background:#ece3f7; }
+  /* 含有麻將牌面符號的標籤（例如「自風(南)+1」），符號是行內的SVG，
+     字級又小，常常沒辦法剛好對準底色正中央、看起來偏一邊——乾脆不要
+     套底色，文字直接顯示，不會有歪斜的底色框可以對比出來。.chip-tile
+     （整顆按鈕都是一張牌那種）已經有自己的選取效果，這裡不要去動它。 */
+  .tag-chip:has(.mj-glyph){ background:none; padding:2px 2px; }
+  .chip:not(.chip-tile):has(.mj-glyph){ background:none; }
+  .chip:not(.chip-tile):has(.mj-glyph).chip-selected{
+    background:none; color: var(--ink); border-color: var(--accent); border-width:1.5px;
+  }
   .expand-hint{ float:right; color: var(--ink-faint); }
   .empty-hint{ text-align:center; color: var(--ink-faint); padding: 14px 0; font-size:.83rem; }
 
