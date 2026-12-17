@@ -201,6 +201,13 @@
   .tag-chip{
     font-size:.72rem; font-weight:600; color: var(--ink-soft); background: var(--accent-soft);
     border-radius:7px; padding:2px 7px;
+    /* 這些標籤是放在display:flex的那排（.log-tags-row）裡，flex預設
+       align-items:stretch，同一排只要有一個標籤比較高，其他標籤的
+       外框都會被拉高，但裡面的文字只會乖乖貼著自己這行字的頂端、不會
+       自動垂直置中——造成文字看起來偏在底色上方、下面留一截空白。
+       自己也用inline-flex把內容置中，不管外框被拉多高，文字永遠都在
+       正中央。 */
+    display:inline-flex; align-items:center;
   }
   .tag-chip-bonus{ color:#a3690a; background:#f5e6cd; }
   .tag-chip-leopard{ color:#7a4fae; background:#ece3f7; }
