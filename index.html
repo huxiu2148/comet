@@ -315,6 +315,9 @@
   }
   .chip-selected{ background: var(--accent); border-color: var(--accent); color:#fff; }
   .chip:disabled{ opacity:.35; cursor:not-allowed; }
+  /* 四種花色固定排成一列四等分，手機再窄也不會把最後一個擠到下一行。 */
+  .suit-row{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); }
+  .suit-row .suit-chip{ padding:8px 2px; white-space:nowrap; text-align:center; }
   .suit-chip.suit-red{ color: var(--lose); border-color: rgba(177,80,62,.35); }
   .suit-chip.suit-red.chip-selected{ background: var(--lose); border-color: var(--lose); color:#fff; }
 
@@ -935,7 +938,7 @@
     </div>
     <div class="card">
       <h2>🎬 記錄／拍照／播音樂輪值校正</h2>
-      <p class="hint-text">固定順序：記錄、拍照都是 彗→綺→儒→榕→彗…；音樂是 綺→儒→彗→綺…（榕不會輪到）。記錄如果剛好跟當場播音樂撞期（算出來是同一個人），會自動改指派給榕。如果實際指派到的人跟這個順序對不起來（例如之前有誤判代打也往前推的情況），可以直接在這裡指定「下一次開局」記錄／拍照／音樂該輪到誰，之後就會從指定的這位繼續往下接。</p>
+      <p class="hint-text">固定順序：記錄、拍照都是 彗→綺→儒→榕→彗…；音樂是 綺→儒→彗→綺…（榕不會輪到）。記錄如果剛好跟當場播音樂撞期（算出來是同一個人），會自動改指派給榕。順序一律接著上一場「有結算」的牌局往下排，取消或刪除的牌局不算。有牌局正在進行時，這裡顯示的是那場結算之後會輪到誰。想改的話直接點名字，下一次開局就從那位開始往下接。</p>
       <div class="section-label">記錄下一位</div>
       <div class="chip-row" id="recordRotationChips"></div>
       <div class="section-label">拍照下一位</div>
@@ -1104,11 +1107,11 @@
 
     <h3>🎬 今天的分工</h3>
     <ul>
-      <li>每次按「開局」都會自動指派這場的記錄、播音樂、拍照負責人：記錄、拍照都照固定順序輪流（彗→綺→儒→榕→彗…）；播音樂也照固定順序輪流（綺→儒→彗→綺…，榕不會輪到）。記錄跟播音樂都要用手機，如果這場自動算出來的記錄人選剛好跟播音樂的人是同一位（撞期），記錄會自動改指派給榕——榕不在播音樂的輪值名單裡，一定不會撞。撞期這一輪只是暫時找榕頂替，原本排到的那位沒有被跳過：記錄輪值的「下一位」指標維持不動，下一次還是接著輪到他，不會因為這次撞期就少排一次。如果實際指派到的人跟這個順序對不起來，可以到「設定」分頁的「🎬 記錄／拍照／播音樂輪值校正」直接指定下一次該輪到誰。開局前在表單上手動改指派、或是本局中途用「今天的分工」改掉，輪值的「下一位」都會跟著同步成接在實際指派的人後面，不會因為手動改過就跟下一場的自動建議對不起來。</li>
+      <li>每次按「開局」都會自動指派這場的記錄、播音樂、拍照負責人：記錄、拍照都照固定順序輪流（彗→綺→儒→榕→彗…）；播音樂也照固定順序輪流（綺→儒→彗→綺…，榕不會輪到）。記錄跟播音樂都要用手機，如果這場自動算出來的記錄人選剛好跟播音樂的人是同一位（撞期），記錄會自動改指派給榕——榕不在播音樂的輪值名單裡，一定不會撞。撞期這一輪只是暫時找榕頂替，原本排到的那位沒有被跳過：下一次還是接著輪到他，不會因為這次撞期就少排一次。如果實際指派到的人跟這個順序對不起來，可以到「設定」分頁的「🎬 記錄／拍照／播音樂輪值校正」直接指定下一次該輪到誰。開局前在表單上手動改指派、或是本局中途用「今天的分工」改掉，這場結算之後，下一場就接在實際負責的人後面往下輪。</li>
       <li>記錄、拍照、播音樂的輪值都只認「彗、綺、儒、榕」這固定四人班底：這場的4位玩家剛好就是這四人（不管誰坐哪、不管順序）才會自動指派、順序才會往前推一格；只要有任何一位換成別人（代打的客人），這場就整個不自動指派記錄、拍照跟播音樂、順序也完全不動，等下次真的是這四人原班再繼續接著輪，不會因為中間混了代打就被打亂或跳過。</li>
-      <li>本局卡片下面的「🎬 今天的分工」可以展開手動改指派，點名字指定、再點一次取消。手動改只會影響這一場，不會影響下次開局該輪到誰。點「收起」可以把這塊收起來省畫面空間，收起的狀態會記在這台裝置上，重新整理或重開都還是收著，不用每次都要再收一次。</li>
+      <li>本局卡片下面的「🎬 今天的分工」可以展開手動改指派，點名字指定、再點一次取消。這場結算之後，下一場會接在你改成的這個人後面往下輪。點「收起」可以把這塊收起來省畫面空間，收起的狀態會記在這台裝置上，重新整理或重開都還是收著，不用每次都要再收一次。</li>
       <li>播音樂、拍照算整個空間共用的工作，候選名單會列出所有進行中牌桌的人：但只有最早開的那桌（桌1）能實際點選指派，其他桌只能跟著顯示桌1目前選的人、按鈕反灰點不動，避免兩支手機同時搶著改同一個欄位互相蓋過去。記錄則是每桌各自獨立，只能從這桌4人裡面選，畢竟記的是這桌自己的牌。</li>
-      <li>如果這場是誤按「開局」或只是測試，用「🗑️ 取消牌局」整場刪掉的話，輪值也會自動退回去，下次開局照樣接著原本該輪到的人，不會多跳一位。</li>
+      <li>輪值一律接著上一場「有結算」的牌局往下排。用「🗑️ 取消牌局」取消、或是在戰績裡刪除的牌局都不算，下次開局照樣輪到原本該輪到的人。</li>
     </ul>
 
     <h3>🀄 記錄一手</h3>
@@ -1212,7 +1215,9 @@
   var DEFAULT_NAMES = ["東","南","西","北"];
   // 分工預設輪流順序：記錄、拍照、播音樂每次開局都自動指派下一位。
   // 仍然可以在「今天的分工」裡手動改，只是改動不會影響下一次開局的
-  // 輪流順序（順序只在按下「開局」的當下才往前推進一格）。
+  // 輪流順序。輪到誰不是另外存一個會前進後退的指標，而是每次都從「已經
+  // 結算的牌局」推算出來（見 currentDutyRotation），所以取消、刪除的牌局
+  // 自然不算數。
   var PHOTO_ROTATION_NAMES = ["彗","綺","儒","榕"];
   var MUSIC_ROTATION_NAMES = ["綺","儒","彗"];
   var RECORD_ROTATION_NAMES = ["彗","綺","儒","榕"];
@@ -1224,6 +1229,39 @@
     if(!players || players.length !== PHOTO_ROTATION_NAMES.length) return false;
     var a = players.slice().sort(), b = PHOTO_ROTATION_NAMES.slice().sort();
     return a.every(function(n,i){ return n === b[i]; });
+  }
+  // 算出記錄／音樂／拍照「下一位」輪到誰：依開局時間把已結算的牌局順過
+  // 一遍，每場實際負責的人的下一位就是接下來輪到的人。沒指派、或指派給
+  // 輪值名單以外的人，那場就跳過不影響順序。
+  // st.dutyRotation 是起點：在設定分頁手動校正時會記下 xxxAt（校正時間），
+  // 校正之前開的牌局就不再往下算，從校正指定的那位開始接。
+  // includeActive：進行中的牌局也當作會結算一起算（只給設定分頁顯示用）。
+  function currentDutyRotation(st, includeActive){
+    var base = st.dutyRotation || {};
+    var rot = { photoIdx: base.photoIdx || 0, musicIdx: base.musicIdx || 0, recordIdx: base.recordIdx || 0 };
+    var roles = [["photo", PHOTO_ROTATION_NAMES], ["music", MUSIC_ROTATION_NAMES], ["record", RECORD_ROTATION_NAMES]];
+    (st.games || []).filter(function(g){
+      return g.duties && (g.status === "ended" || includeActive);
+    }).sort(function(a,b){ return (a.createdAt||0) - (b.createdAt||0); }).forEach(function(g){
+      roles.forEach(function(r){
+        var key = r[0], names = r[1];
+        if((g.createdAt||0) < (base[key+"At"] || 0)) return;
+        var idx = names.indexOf(g.duties[key]);
+        if(idx === -1) return;
+        if(key === "record" && g.duties.record === "榕"){
+          // 榕只是撞期臨時頂替的話，原本排到的那位不算輪過，下一場還是他。
+          // 舊牌局沒有記 recordSubFor，就用「原本該輪到的人剛好在播音樂」判斷。
+          var expected = names[rot.recordIdx % names.length];
+          var subFor = g.recordSubFor || (expected === g.duties.music ? expected : null);
+          if(subFor && subFor !== "榕" && names.indexOf(subFor) !== -1){
+            rot.recordIdx = names.indexOf(subFor);
+            return;
+          }
+        }
+        rot[key+"Idx"] = (idx + 1) % names.length;
+      });
+    });
+    return rot;
   }
   var WINDS = ["東","南","西","北"];
   // 圈風輪完一圈（莊家繞回這將一開始的莊家）就往下跳一個，東南西北
@@ -1906,11 +1944,8 @@
       var v = rawDuties[key];
       duties[key] = (typeof v === "string" && players.indexOf(v) !== -1) ? v : null;
     });
-    var rawAdvanced = (g.dutyRotationAdvanced && typeof g.dutyRotationAdvanced === "object") ? g.dutyRotationAdvanced : null;
-    var dutyRotationAdvanced = rawAdvanced ? {
-      photo: rawAdvanced.photo !== false,
-      music: rawAdvanced.music !== false
-    } : null; // 舊資料沒有這個欄位，取消牌局時用「兩個都退」的舊行為
+    // 記錄因為跟播音樂撞期改由榕頂替時，原本排到的那位（見 currentDutyRotation）
+    var recordSubFor = (duties.record === "榕" && RECORD_ROTATION_NAMES.indexOf(g.recordSubFor) !== -1) ? g.recordSubFor : null;
     // carryIn（延續今天其他場次的起始值）也要整理過才留得住，不然資料
     // 從雲端同步回來、重新跑一次 normalizeState，這欄位沒被複製過去就會
     // 直接消失——剛開局時「今晚累計」才看得到，一同步完就不見了。
@@ -1928,7 +1963,7 @@
       drinkEnabled: g.drinkEnabled !== false,
       status: g.status === "ended" ? "ended" : "active",
       roundWind: (typeof g.roundWind === "string" && ROUND_WIND_CYCLE.indexOf(g.roundWind) !== -1) ? g.roundWind : "東",
-      sets: sets, duties: duties, dutyRotationAdvanced: dutyRotationAdvanced, suits: suits,
+      sets: sets, duties: duties, recordSubFor: recordSubFor, suits: suits,
       manualSetsCount: typeof g.manualSetsCount === "number" ? g.manualSetsCount : null,
       createdAt: typeof g.createdAt === "number" ? g.createdAt : Date.now(),
       endedAt: typeof g.endedAt === "number" ? g.endedAt : null,
@@ -1990,7 +2025,10 @@
     s.dutyRotation = {
       photoIdx: typeof rawRotation.photoIdx === "number" ? rawRotation.photoIdx : 0,
       musicIdx: typeof rawRotation.musicIdx === "number" ? rawRotation.musicIdx : 0,
-      recordIdx: typeof rawRotation.recordIdx === "number" ? rawRotation.recordIdx : 0
+      recordIdx: typeof rawRotation.recordIdx === "number" ? rawRotation.recordIdx : 0,
+      photoAt: typeof rawRotation.photoAt === "number" ? rawRotation.photoAt : 0,
+      musicAt: typeof rawRotation.musicAt === "number" ? rawRotation.musicAt : 0,
+      recordAt: typeof rawRotation.recordAt === "number" ? rawRotation.recordAt : 0
     };
     s.drinkPaid = {};
     if(parsed.drinkPaid && typeof parsed.drinkPaid === "object"){
@@ -3351,9 +3389,9 @@
       });
       if(overlapping) return undefined;
       // 如果輪到的那個人這場沒有來打（來的是代打的客人），這場就不指派、
-      // 輪值也不往前推進，這樣他下次真的有來打的時候，還是輪到他，不會
+      // 輪值也不受影響，這樣他下次真的有來打的時候，還是輪到他，不會
       // 因為這次代打就被跳過、把順序洗掉。
-      var rotation = baseState.dutyRotation || { photoIdx: 0, musicIdx: 0, recordIdx: 0 };
+      var rotation = currentDutyRotation(baseState);
       var photoCandidate = PHOTO_ROTATION_NAMES[rotation.photoIdx % PHOTO_ROTATION_NAMES.length];
       var musicCandidate = MUSIC_ROTATION_NAMES[rotation.musicIdx % MUSIC_ROTATION_NAMES.length];
       var recordCandidate = RECORD_ROTATION_NAMES[rotation.recordIdx % RECORD_ROTATION_NAMES.length];
@@ -3394,9 +3432,6 @@
       // 使用者在開局前可以直接在表單上點名字蓋過下面這套自動指派；
       // dutyOverrideSnapshot 裡有某個角色的 key，就直接採用使用者選的值
       // （可能是某個人，也可能是 null＝不指派），沒有 key 才照自動規則。
-      // 注意輪值本身（下面 ns.dutyRotation 要不要往前推進）完全不受使用者
-      // 這裡手動蓋過的影響，還是照「這場正不正好輪到」來推進，不然以後
-      // 的自動指派會被這次手動選擇打亂。
       // 播音樂/拍照是整個空間共用的，先算出這場實際會套用的播音樂人選
       // （鏡射桌1、或自己輪值算出來的候選人），記錄要用這個「實際」的
       // 播音樂人選去判斷撞期，不能只看輪值表面上算出來的候選人——鏡射
@@ -3420,40 +3455,16 @@
         photo: dutyOverrideSnapshot.hasOwnProperty("photo") ? dutyOverrideSnapshot.photo :
           (primaryActiveDuties ? (primaryActiveDuties.photo || null) : (photoPlaying ? photoCandidate : null))
       };
-      // 輪值指標要跟著「實際真的指派了誰」走，不是只跟著自動邏輯走——
-      // 如果使用者在開局前手動蓋過自動指派（dutyOverrideSnapshot 裡有這個
-      // 角色的 key），就直接把指標跳到「使用者實際選的那個人」的下一位，
-      // 不管自動邏輯原本要指派誰；這樣下次自動指派才會接著「上一場真正
-      // 分配的人」繼續輪，不會因為這次手動蓋過就跟實際情況脫節。只有蓋過
-      // 的值剛好是輪值名單上的人才會推進；蓋成「不指派」或蓋成輪值名單
-      // 外的人，維持原本指標不變（跟代打的人不推進輪值是同一個道理）。
-      // 記錄的指標不受「桌1鏡射」那套影響（每桌各自獨立輪）。撞期改給榕
-      // 的這一輪故意不往前推進——原本排到的那位只是暫時被榕頂替，不是
-      // 真的被跳過，指標留在原地，下一次自動建議還是接著輪到他，不會
-      // 因為這次撞期就被跳過、少排一次（跟代打不推進輪值是同一個道理）。
-      var autoRotation = primaryActiveDuties ? rotation : {
-        photoIdx: photoPlaying ? (rotation.photoIdx + 1) % PHOTO_ROTATION_NAMES.length : rotation.photoIdx,
-        musicIdx: musicPlaying ? (rotation.musicIdx + 1) % MUSIC_ROTATION_NAMES.length : rotation.musicIdx,
-        recordIdx: (isRotationCore && !recordCollides) ? (rotation.recordIdx + 1) % RECORD_ROTATION_NAMES.length : rotation.recordIdx
-      };
-      var finalRotation = autoRotation;
-      if(dutyOverrideSnapshot.hasOwnProperty("photo")) finalRotation = advanceDutyRotationTo(finalRotation, "photo", dutyOverrideSnapshot.photo);
-      if(dutyOverrideSnapshot.hasOwnProperty("music")) finalRotation = advanceDutyRotationTo(finalRotation, "music", dutyOverrideSnapshot.music);
-      // 只有使用者真的手動蓋過記錄時才用這個「同步到蓋過的人後面」；
-      // 撞期自動改給榕不算手動蓋過，指標已經在上面決定好了（維持不動），
-      // 不要在這裡又用榕的位置把指標蓋掉。
-      if(dutyOverrideSnapshot.hasOwnProperty("record")) finalRotation = advanceDutyRotationTo(finalRotation, "record", dutyOverrideSnapshot.record);
+      // 這裡不用動輪值：下一場輪到誰，是等這場結算之後從它「實際的負責人」
+      // 推算出來的，取消掉就等於沒發生過（見 currentDutyRotation）。
       var newGame = {
         id: genId("g"), date: date, time: time, venue: venue, players: players,
         base: baseVal, tai: taiVal, selfDrawMode: selfDrawMode, drinkEnabled: drinkEnabled,
         status: "active", sets: [firstSet],
         roundWind: "東", // 圈風，預設東風圈（開局後可以在本局畫面自己改）
         duties: finalDuties,
-        dutyRotationAdvanced: {
-          photo: finalRotation.photoIdx !== rotation.photoIdx,
-          music: finalRotation.musicIdx !== rotation.musicIdx,
-          record: finalRotation.recordIdx !== rotation.recordIdx
-        },
+        // 撞期改給榕頂替時，記下原本排到的人，下一場還是輪到他
+        recordSubFor: (recordCollides && recordCandidate !== "榕" && !dutyOverrideSnapshot.hasOwnProperty("record")) ? recordCandidate : null,
         createdAt: Date.now(), endedAt: null, suits: carrySuits, carryIn: carryIn,
         // 「今晚累計」顯不顯示，是看「今天有沒有多桌同開」這個即時狀態
         // （見 renderActiveSet），不是看這桌自己存的 carryIn 是不是非0——
@@ -3464,7 +3475,6 @@
       var ns = deepClone(baseState);
       ns.games.push(newGame);
       ns.activeGameId = newGame.id;
-      ns.dutyRotation = finalRotation;
       ns.defaultBase = newGame.base;
       ns.defaultTai = newGame.tai;
       if(venue && ns.venues.indexOf(venue) === -1) ns.venues.push(venue);
@@ -3502,7 +3512,8 @@
       syncing = true; setCloudBadge();
       db.ref(STATE_PATH).transaction(function(current){
         if(!current) return current;
-        return buildStartedState(current);
+        // 雲端不會存空陣列（例如一場牌局都沒有時 games 整個不見），要先整理過
+        return buildStartedState(normalizeState(current) || current);
       }, function(error, committed, snapshot){
         syncing = false; setCloudBadge();
         if(error){
@@ -5847,8 +5858,8 @@
     });
   });
 
-  // 開局按下去當下就已經把分工輪值往前推進一格（見 startGameBtn），如果
-  // 這場整個取消，輪值也要跟著退回去，不然下次開局會多跳一位、輪值就亂了。
+  // 分工輪值只看已結算的牌局（見 currentDutyRotation），整場拿掉就自動
+  // 回到原本的順序，這裡不用另外處理。
   document.getElementById("cancelGameBtn").addEventListener("click", function(){
     var game = activeGame(); if(!game) return;
     if(blockIfLockedByOther(game)) return;
@@ -5858,16 +5869,6 @@
       var newState = deepClone(state);
       newState.games = newState.games.filter(function(g){ return g.id !== game.id; });
       newState.activeGameId = null;
-      // 只退回這場實際有讓輪值前進的部分（代打那場本來就沒有前進，見
-      // buildStartedState），不然客人代打那場如果被取消，會多退一格、
-      // 順序又亂了。舊資料沒有這個欄位的話，維持原本「兩個都退」的行為。
-      var advanced = game.dutyRotationAdvanced || { photo: true, music: true, record: true };
-      var rot = newState.dutyRotation || { photoIdx: 0, musicIdx: 0, recordIdx: 0 };
-      newState.dutyRotation = {
-        photoIdx: advanced.photo ? (rot.photoIdx - 1 + PHOTO_ROTATION_NAMES.length) % PHOTO_ROTATION_NAMES.length : rot.photoIdx,
-        musicIdx: advanced.music ? (rot.musicIdx - 1 + MUSIC_ROTATION_NAMES.length) % MUSIC_ROTATION_NAMES.length : rot.musicIdx,
-        recordIdx: advanced.record ? (rot.recordIdx - 1 + RECORD_ROTATION_NAMES.length) % RECORD_ROTATION_NAMES.length : rot.recordIdx
-      };
       ui.newGameFormReady = false; ui.endSetPanelOpen = false;
       ui.tai = 0; ui.taiTags = []; ui.huaCount = 0; ui.swapMode = false; ui.swapSelected = null; ui.swapSeatOrder = null;
       ui.leopard = { enabled: false, multiplier: 2 }; ui.tilesPickerOpen = false; ui.winningTiles = {};
@@ -6324,25 +6325,10 @@
   // 拍照——跟 buildStartedState 裡開局當下真正決定的邏輯算法一致（鏡像
   // 現有主桌，或四人原班才跑輪值），只是這裡是唯讀的預覽，不會真的寫
   // 入任何資料。
-  // 把拍照／播音樂輪值的「下一位」指標直接跳到「name」的下一位——凡是
-  // 哪裡真的把某人指派成這個角色（開局前手動蓋過、或本局中途用「今天的
-  // 分工」改掉），都呼叫這個函式同步指標，不然指標會跟實際指派脫節，
-  // 下次自動指派的建議又跳回舊的順序。name 不在輪值名單裡（含不指派的
-  // null）就不動指標，原樣傳回去。
-  function advanceDutyRotationTo(rotation, key, name){
-    var names = key === "photo" ? PHOTO_ROTATION_NAMES : (key === "record" ? RECORD_ROTATION_NAMES : MUSIC_ROTATION_NAMES);
-    var idx = name ? names.indexOf(name) : -1;
-    if(idx === -1) return rotation;
-    var next = deepClone(rotation);
-    if(key === "photo") next.photoIdx = (idx+1) % names.length;
-    else if(key === "record") next.recordIdx = (idx+1) % names.length;
-    else next.musicIdx = (idx+1) % names.length;
-    return next;
-  }
   function previewDutyAssignment(players){
     if(!players || players.length !== 4) return null;
     var primary = primaryDutyGame();
-    var rotation = state.dutyRotation || { photoIdx: 0, musicIdx: 0, recordIdx: 0 };
+    var rotation = currentDutyRotation(state);
     var isCore = isDutyRotationCore(players);
     var music, photo;
     if(primary){
@@ -6378,16 +6364,8 @@
         if(!g.duties) g.duties = {record:null, music:null, photo:null};
         g.duties[key] = newValue;
       });
-      // 這裡改的是真正指派出去的人，輪值指標要跟著同步，下次開局的自動
-      // 指派才會接著「這次實際指派的人」繼續輪，不會因為中途在這裡改過
-      // 就跟實際情況脫節（取消指派、或改成不在輪值名單裡的人，指標不動）。
-      if(key === "photo" || key === "music"){
-        newState.dutyRotation = advanceDutyRotationTo(newState.dutyRotation || { photoIdx: 0, musicIdx: 0, recordIdx: 0 }, key, newValue);
-      }
     }else if(key === "record"){
-      // 記錄是每桌自己的，不用像上面那樣鏡射給其他桌，但輪值指標一樣要
-      // 同步，道理跟播音樂/拍照一樣。
-      newState.dutyRotation = advanceDutyRotationTo(newState.dutyRotation || { photoIdx: 0, musicIdx: 0, recordIdx: 0 }, key, ng.duties.record);
+      ng.recordSubFor = null; // 手動改過就不再是撞期自動頂替
     }
     commitState(newState);
   }
@@ -6474,7 +6452,7 @@
       row.textContent = name;
       container.appendChild(row);
       var chipRow = document.createElement("div");
-      chipRow.className = "chip-row";
+      chipRow.className = "chip-row suit-row";
       SUIT_KEYS.forEach(function(suitKey){
         var b = document.createElement("button");
         b.type = "button";
@@ -7179,7 +7157,7 @@
   function renderSettingsTab(){
     document.getElementById("defBaseInput").value = state.defaultBase;
     document.getElementById("defTaiInput").value = state.defaultTai;
-    var rotation = state.dutyRotation || { photoIdx: 0, musicIdx: 0, recordIdx: 0 };
+    var rotation = currentDutyRotation(state, true);
     var photoNext = PHOTO_ROTATION_NAMES[rotation.photoIdx % PHOTO_ROTATION_NAMES.length];
     var musicNext = MUSIC_ROTATION_NAMES[rotation.musicIdx % MUSIC_ROTATION_NAMES.length];
     var recordNext = RECORD_ROTATION_NAMES[rotation.recordIdx % RECORD_ROTATION_NAMES.length];
@@ -7187,8 +7165,9 @@
       var idx = PHOTO_ROTATION_NAMES.indexOf(name);
       if(idx === -1) return;
       var ns = deepClone(state);
-      ns.dutyRotation = ns.dutyRotation || { photoIdx: 0, musicIdx: 0, recordIdx: 0 };
+      ns.dutyRotation = ns.dutyRotation || {};
       ns.dutyRotation.photoIdx = idx;
+      ns.dutyRotation.photoAt = Date.now();
       commitState(ns);
       showToast("已設定拍照下一位輪到「"+name+"」。");
     }, photoNext);
@@ -7196,8 +7175,9 @@
       var idx = MUSIC_ROTATION_NAMES.indexOf(name);
       if(idx === -1) return;
       var ns = deepClone(state);
-      ns.dutyRotation = ns.dutyRotation || { photoIdx: 0, musicIdx: 0, recordIdx: 0 };
+      ns.dutyRotation = ns.dutyRotation || {};
       ns.dutyRotation.musicIdx = idx;
+      ns.dutyRotation.musicAt = Date.now();
       commitState(ns);
       showToast("已設定音樂下一位輪到「"+name+"」。");
     }, musicNext);
@@ -7205,8 +7185,9 @@
       var idx = RECORD_ROTATION_NAMES.indexOf(name);
       if(idx === -1) return;
       var ns = deepClone(state);
-      ns.dutyRotation = ns.dutyRotation || { photoIdx: 0, musicIdx: 0, recordIdx: 0 };
+      ns.dutyRotation = ns.dutyRotation || {};
       ns.dutyRotation.recordIdx = idx;
+      ns.dutyRotation.recordAt = Date.now();
       commitState(ns);
       showToast("已設定記錄下一位輪到「"+name+"」。");
     }, recordNext);
@@ -8610,22 +8591,6 @@
         showConfirm("確定要刪除這場牌局嗎？裡面的所有紀錄都會一起消失，且無法復原。", function(){
           var ns = deepClone(state);
           ns.games = ns.games.filter(function(x){ return x.id !== g.id; });
-          // 跟取消進行中牌局（cancelGameBtn）同一套邏輯：這場開局當下如果
-          // 有把分工輪值（記錄/音樂/拍照）往前推進，刪掉這整場也要跟著
-          // 退回去，不然輪值會跟實際發生過的牌局對不起來，下次自動指派
-          // 的建議會錯位、多跳一位。只退「這場真的有讓輪值前進的部分」
-          // （代打那場本來就沒有前進，見buildStartedState）；舊資料沒有
-          // 這個欄位的話維持原本「三個都退」的行為。跟cancelGameBtn一樣，
-          // 這裡假設刪的是「輪值目前為止最後一次前進的那場」，如果後面
-          // 還有更新的牌局也動過輪值，退的量可能對不上——這跟cancelGameBtn
-          // 既有的限制一致，不是這次新增的問題。
-          var advanced = g.dutyRotationAdvanced || { photo: true, music: true, record: true };
-          var rot = ns.dutyRotation || { photoIdx: 0, musicIdx: 0, recordIdx: 0 };
-          ns.dutyRotation = {
-            photoIdx: advanced.photo ? (rot.photoIdx - 1 + PHOTO_ROTATION_NAMES.length) % PHOTO_ROTATION_NAMES.length : rot.photoIdx,
-            musicIdx: advanced.music ? (rot.musicIdx - 1 + MUSIC_ROTATION_NAMES.length) % MUSIC_ROTATION_NAMES.length : rot.musicIdx,
-            recordIdx: advanced.record ? (rot.recordIdx - 1 + RECORD_ROTATION_NAMES.length) % RECORD_ROTATION_NAMES.length : rot.recordIdx
-          };
           commitState(ns);
         });
       });
