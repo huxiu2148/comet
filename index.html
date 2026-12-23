@@ -216,10 +216,14 @@
      套底色，文字直接顯示，不會有歪斜的底色框可以對比出來。.chip-tile
      （整顆按鈕都是一張牌那種）已經有自己的選取效果，這裡不要去動它。 */
   .tag-chip:has(.mj-glyph){ background:none; padding:2px 2px; }
-  .chip:not(.chip-tile):has(.mj-glyph){ background:none; }
-  .chip:not(.chip-tile):has(.mj-glyph).chip-selected{
-    background:none; color: var(--ink); border-color: var(--accent); border-width:1.5px;
+  /* 可以點的台型按鈕（中+1、自風(北)+1…）：沒選的時候不套底色；選起來就
+     跟其他台型一樣整顆反黑，不然只換外框看不出有沒有按到。用 flex 置中，
+     文字跟牌面都對齊底色正中央。 */
+  .chip:not(.chip-tile):has(.mj-glyph){
+    background:none; display:inline-flex; align-items:center; gap:3px; padding-top:4px; padding-bottom:4px;
   }
+  .chip:not(.chip-tile):has(.mj-glyph).chip-selected{ background: var(--accent); }
+  .chip:not(.chip-tile).chip-selected .mj-tile-svg{ box-shadow:none; }
   .expand-hint{ float:right; color: var(--ink-faint); }
   .empty-hint{ text-align:center; color: var(--ink-faint); padding: 14px 0; font-size:.83rem; }
 
@@ -335,8 +339,8 @@
   /* 整顆按鈕／徽章的內容本身就是一張牌（不是跟其他文字混在一起）：
      牌面SVG自己就有米白底、邊框，長得已經像一張牌了，外面再套一層
      chip的圓角底色/邊框只是多餘的「牌中牌」，拿掉讓畫面乾淨一點；
-     字級也調大一點讓牌面等比放大。選取狀態改成牌面外面加一圈強調色
-     的框（不是整顆按鈕變色），旁邊如果有「×N」張數文字，用flex排版
+     字級也調大一點讓牌面等比放大。選取狀態：可以點選的牌整塊反黑（牌面
+     外面一圈深色厚框）；單純列出來的牌（手牌、聽牌結果）只加細框。旁邊如果有「×N」張數文字，用flex排版
      跟牌面保持一點間距，不會黏在一起看起來像疊在圖上。 */
   .chip-tile{
     font-size:1.05rem; background:none; border:none; padding:3px 4px;
@@ -345,6 +349,9 @@
   .chip-tile.chip-selected{ background:none; border-color:transparent; color: var(--ink); }
   .chip-tile .mj-tile-svg{ box-shadow:none; }
   .chip-tile.chip-selected .mj-tile-svg{ box-shadow: 0 0 0 2px var(--accent); }
+  button.chip-tile{ border-radius:9px; padding:5px 4px; }
+  .chip-row:not(#tingpaiHandRow) > button.chip-tile.chip-selected{ background: var(--accent); color:#fff; }
+  .chip-row:not(#tingpaiHandRow) > button.chip-tile.chip-selected .mj-tile-svg{ box-shadow:none; }
 
   .add-row{ display:flex; gap:8px; margin-bottom:12px; }
   .add-row input{ flex:1; }
