@@ -1947,7 +1947,9 @@
   // 就直接當沒有，不嘗試修補。
   function normalizeNewGameDraft(d){
     if(!d || typeof d !== "object") return null;
-    if(!Array.isArray(d.selectedPlayers)) return null;
+    // Firebase不存空陣列，還沒選人的草稿讀回來會整個沒有selectedPlayers，
+    // 這時候要當成「還沒選人」，不能把整份草稿（連同剛選的地點）丟掉。
+    if(!Array.isArray(d.selectedPlayers)) d.selectedPlayers = [];
     return d;
   }
   function normalizeState(parsed){
@@ -2428,7 +2430,8 @@
     var dateEl = document.getElementById("ngDate"), timeEl = document.getElementById("ngTime");
     var baseEl = document.getElementById("ngBase"), taiEl = document.getElementById("ngTai");
     var dutyOverride = {};
-    Object.keys(ui.newGame.dutyOverride || {}).forEach(function(k){ dutyOverride[k] = ui.newGame.dutyOverride[k]; });
+    // null是「手動選了不指派」，但Firebase不存null，要換成空字串才傳得過去。
+    Object.keys(ui.newGame.dutyOverride || {}).forEach(function(k){ dutyOverride[k] = ui.newGame.dutyOverride[k] || ""; });
     return {
       venue: venue, selectedPlayers: selectedPlayers, seatOrder: seatOrder,
       date: dateEl ? dateEl.value : "", time: timeEl ? timeEl.value : "",
@@ -2453,7 +2456,7 @@
     ui.newGame.carryInEnabled = snap ? (snap.carryInEnabled !== false) : true;
     var newDutyOverride = {};
     if(snap && snap.dutyOverride && typeof snap.dutyOverride === "object"){
-      Object.keys(snap.dutyOverride).forEach(function(k){ newDutyOverride[k] = snap.dutyOverride[k]; });
+      Object.keys(snap.dutyOverride).forEach(function(k){ newDutyOverride[k] = snap.dutyOverride[k] || null; });
     }
     ui.newGame.dutyOverride = newDutyOverride;
 
