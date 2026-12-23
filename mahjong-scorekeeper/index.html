@@ -402,6 +402,19 @@
   .dice-row{ margin-top:10px; text-align:center; }
   .dice-row .btn{ min-height:auto; padding:8px 18px; font-size:.85rem; }
   .dice-result{ margin-top:8px; font-size:1.3rem; font-weight:800; letter-spacing:2px; }
+  /* 骰子跟麻將牌面同一套畫法（見 dieSvg），大小用 em 跟著文字縮放。 */
+  .mj-die{ display:inline-block; vertical-align:middle; line-height:1; letter-spacing:0; }
+  .mj-die svg{ display:block; width:1.5em; height:auto; }
+  .dice-result .mj-die{ font-size:1.9rem; margin:0 5px; }
+  .hint-text .mj-die{ font-size:1rem; margin:0 2px; }
+  .btn .mj-die, .log-dice-chip .mj-die{ vertical-align:-.16em; margin:-.3em 0; }
+  .btn .mj-die svg, .log-dice-chip .mj-die svg{ width:1.35em; }
+  /* 六顆點數固定一排，手機再窄也不換行，骰子自己縮小 */
+  #diceInputChipsRow{ flex-wrap:nowrap; }
+  #diceInputChipsRow .chip-tile{ flex:0 1 50px; min-width:0; padding:4px; }
+  #diceInputChipsRow .mj-die{ width:100%; }
+  #diceInputChipsRow .mj-die svg{ width:100%; }
+  #diceInputChipsRow .chip-tile:active{ background: var(--accent); }
   .dice-result .dice-sum{ display:block; margin-top:2px; font-size:.72rem; font-weight:600; color: var(--ink-soft); letter-spacing:0; }
   .dice-result.leopard-hit{ color: var(--win); }
   .dice-result.rolling{ animation: diceshake .25s ease-in-out infinite; }
@@ -1454,6 +1467,23 @@
       tileFaceBody(code) + '</g></svg>';
     TILE_FACE_SVG_CACHE[code] = svg;
     return svg;
+  }
+  // 骰子跟牌面同一套風格：米白面、底部露出綠色厚度、點數畫成圓環；
+  // 一點、四點照台灣骰子畫紅色，其他藍色。
+  var DIE_PIPS = {
+    1:[[77.5,77.5,42]], 2:[[45,45,23],[110,110,23]], 3:[[38,38,21],[77.5,77.5,21],[117,117,21]],
+    4:[[45,45,22],[110,45,22],[45,110,22],[110,110,22]],
+    5:[[39,39,20],[116,39,20],[77.5,77.5,20],[39,116,20],[116,116,20]],
+    6:[[45,33,20],[110,33,20],[45,77.5,20],[110,77.5,20],[45,122,20],[110,122,20]]
+  };
+  function dieGlyph(v){
+    var c = (v === 1 || v === 4) ? "#c2412d" : "#2e5c8c";
+    return '<span class="mj-die" data-die="'+v+'"><svg role="img" aria-label="'+v+'點" viewBox="0 0 159 177" xmlns="http://www.w3.org/2000/svg"><g transform="translate(2 2)">' +
+      '<rect y="18" width="155" height="155" rx="30" fill="#4d8a5a"/>' +
+      '<rect width="155" height="155" rx="30" fill="#faf3e5" stroke="#e2d6bd" stroke-width="3"/>' +
+      DIE_PIPS[v].map(function(p){
+        return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(p[2]*.725)+'" fill="none" stroke="'+c+'" stroke-width="'+(p[2]*.55)+'"/>';
+      }).join('') + '</g></svg></span>';
   }
   // 回傳的是包好牌面SVG的HTML字串，所以用到這個函式的地方要用
   // innerHTML塞進畫面，不能用textContent（textContent會把<svg>原封
@@ -5963,6 +5993,11 @@
   function formatDiceFaces(values){
     return values.map(function(v){ return DICE_FACES[v] + v; }).join("　");
   }
+  // 存起來、同步到其他裝置的一直是上面的文字格式（資料小，舊版也看得懂），
+  // 要顯示的那一刻才把「⚀1」換成畫好的骰子。回傳HTML，要用innerHTML塞。
+  function diceTextToHtml(text){
+    return text.replace(/[⚀⚁⚂⚃⚄⚅]([1-6])　?/g, function(m, v){ return dieGlyph(+v); });
+  }
   var diceRolling = false;
   // 骰骰子結果的畫面內容（骰子面／總點數／開門）存進 ui.diceResultHtml，
   // 不是只直接操作DOM——這樣其他裝置即時同步收到遠端的骰骰子結果時，
@@ -5978,7 +6013,7 @@
     resultEl.style.display = "block";
     resultEl.classList.remove("rolling");
     resultEl.classList.toggle("leopard-hit", !!ui.diceLeopardHit);
-    resultEl.innerHTML = ui.diceResultHtml;
+    resultEl.innerHTML = diceTextToHtml(ui.diceResultHtml);
   }
   // 三顆骰子排序後剛好是連續三個數字（例如1,2,3或2,3,4），就是骰規，
   // 自動幫忙勾上「骰規」台型——跟莊家/連莊自動加一樣，使用者還是可以
@@ -6074,7 +6109,7 @@
         return;
       }
       var flashValues = [1,2,3].map(function(){ return 1 + Math.floor(Math.random()*6); });
-      resultEl.innerHTML = flashValues.map(function(v){ return DICE_FACES[v] + v; }).join("　");
+      resultEl.innerHTML = flashValues.map(dieGlyph).join("");
     }, 70);
   });
   document.getElementById("diceInputToggleBtn").addEventListener("click", function(){
@@ -6093,8 +6128,8 @@
     if(manualDiceValues.length === 0){
       hintEl.textContent = "依序點選骰出的三顆點數";
     }else{
-      var picked = manualDiceValues.map(function(v){ return DICE_FACES[v]+v; }).join("　");
-      hintEl.textContent = "已選："+picked+"（還要選"+(3-manualDiceValues.length)+"顆，點錯可以按下面「清除重選」）";
+      var picked = manualDiceValues.map(dieGlyph).join("");
+      hintEl.innerHTML = "已選："+picked+"　還要選 "+(3-manualDiceValues.length)+" 顆";
     }
   }
   function addManualDiceValue(v){
@@ -6127,11 +6162,12 @@
   // 這排按鈕內容固定不變（1~6），開局前就先建好一次，不用每次重繪整個
   // 畫面都重新產生。預設就展開顯示，不用先點「自己輸入」才看得到。
   (function(){
+    document.getElementById("diceRollBtn").innerHTML = dieGlyph(5) + " 骰骰子";
     var row = document.getElementById("diceInputChipsRow");
     for(var n=1;n<=6;n++){
       (function(n){
         var b = document.createElement("button");
-        b.type = "button"; b.className = "chip"; b.textContent = DICE_FACES[n]+n;
+        b.type = "button"; b.className = "chip chip-tile"; b.innerHTML = dieGlyph(n);
         b.addEventListener("click", function(){ addManualDiceValue(n); });
         row.appendChild(b);
       })(n);
@@ -6199,7 +6235,7 @@
     // 分開存，但豹子台數加成本來就只有骰到豹子才會開），拿來補推斷。
     var diceWasLeopard = h.diceLeopardHit || !!h.leopard;
     var diceChip = (h.doorSeat && typeof h.diceSum === "number") ?
-      ('<span class="log-dice-chip">🎲 共'+h.diceSum+'點'+(diceWasLeopard ? "・🐆豹子" : "")+'・開門：'+escapeHtml(h.doorSeat)+'</span>') : '';
+      ('<span class="log-dice-chip">'+dieGlyph(5)+' 共'+h.diceSum+'點'+(diceWasLeopard ? "・🐆豹子" : "")+'・開門：'+escapeHtml(h.doorSeat)+'</span>') : '';
     var dealerChip = '<span class="log-dealer-chip'+(h.streak>0?' streak':'')+'">'+
       (h.streak > 0 ? ('莊家 '+escapeHtml(h.dealerName)+'（'+streakLabel(h.streak)+'）') : ('莊家 '+escapeHtml(h.dealerName))) +
       '</span>';
