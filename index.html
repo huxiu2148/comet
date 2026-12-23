@@ -599,10 +599,10 @@
         <p class="hint-text">想自己指派也可以：點名字指派，再點一次可以取消。</p>
         <div class="section-label">📝 記錄</div>
         <div class="chip-row" id="ngDutyRecordChips"></div>
-        <div class="section-label">🎵 播音樂</div>
-        <div class="chip-row" id="ngDutyMusicChips"></div>
         <div class="section-label">📷 拍照</div>
         <div class="chip-row" id="ngDutyPhotoChips"></div>
+        <div class="section-label">🎵 播音樂</div>
+        <div class="chip-row" id="ngDutyMusicChips"></div>
       </div>
 
       <button class="btn btn-primary btn-block submit-btn" id="startGameBtn" style="margin-top:14px;">🎬 開局</button>
@@ -821,11 +821,11 @@
           <p class="hint-text">點名字指派，再點一次可以取消。</p>
           <div class="section-label">📝 記錄</div>
           <div class="chip-row" id="dutyRecordChips"></div>
-          <div class="section-label">🎵 播音樂</div>
-          <div class="chip-row" id="dutyMusicChips"></div>
           <div class="section-label">📷 拍照</div>
           <div class="chip-row" id="dutyPhotoChips"></div>
-          <p class="hint-text" id="dutiesLockedHint" style="display:none;">播音樂、拍照只能在桌1那邊指派，這裡只能跟著顯示——兩桌不同手機同時搶著改同一個欄位容易互相覆蓋掉，所以固定只有一個地方能改。</p>
+          <div class="section-label">🎵 播音樂</div>
+          <div class="chip-row" id="dutyMusicChips"></div>
+          <p class="hint-text" id="dutiesLockedHint" style="display:none;">拍照、播音樂只能在桌1那邊指派，這裡只能跟著顯示——兩桌不同手機同時搶著改同一個欄位容易互相覆蓋掉，所以固定只有一個地方能改。</p>
         </div>
       </div>
 
@@ -1095,8 +1095,8 @@
     <h3>🎬 開新牌局</h3>
     <ul>
       <li>先到「名單」分頁標好誰是「我」（只是固定記錄身份用，不一定要真的在場上）。</li>
-      <li>自由選 4 位玩家、填地點、設定底／台，就能按「開局」。地點一定要填，沒填的話按「開局」會被擋下來；選滿4人之後，開局按鈕上面也會先預告這場按下去會自動指派誰記錄、音樂、拍照（還沒按就看得到，不用等開完局才知道）。不想用自動指派的人選也可以，下面就有分工的名字chip，直接點名字就能自己改，再點一次可以取消。</li>
-      <li>還沒按下「開局」之前，整張開局表單——地點、已經選的人員、排好的座位（點兩人互換、▲▼調整）、日期時間、底/台、自摸算法、請飲料開關、延續金額開關、今天的分工（拍照/音樂人員指定）——都會即時同步到雲端，不同裝置打開都看得到一樣的進度、也都能接著填；按下「開局」之後這份草稿就會清掉。開局中途的「🔁 換位」調整中的狀態也會即時同步，跟還沒確認的那手一樣，任何裝置都能接著調整。多桌（例如8人分兩桌）的時候，看哪一桌是各裝置自己選的、不會被強制帶著走，切到哪一桌就即時看到那一桌目前的狀態。</li>
+      <li>自由選 4 位玩家、填地點、設定底／台，就能按「開局」。地點一定要填，沒填的話按「開局」會被擋下來；選滿4人之後，開局按鈕上面也會先預告這場按下去會自動指派誰記錄、拍照、音樂（還沒按就看得到，不用等開完局才知道）。不想用自動指派的人選也可以，下面就有分工的名字chip，直接點名字就能自己改，再點一次可以取消。</li>
+      <li>還沒按下「開局」之前，整張開局表單——地點、已經選的人員、排好的座位（點兩人互換、▲▼調整）、日期時間、底/台、自摸算法、請飲料開關、延續金額開關、今天的分工（記錄/拍照/音樂人員指定）——都會即時同步到雲端，不同裝置打開都看得到一樣的進度、也都能接著填；按下「開局」之後這份草稿就會清掉。開局中途的「🔁 換位」調整中的狀態也會即時同步，跟還沒確認的那手一樣，任何裝置都能接著調整。多桌（例如8人分兩桌）的時候，看哪一桌是各裝置自己選的、不會被強制帶著走，切到哪一桌就即時看到那一桌目前的狀態。</li>
       <li>座位預設照選人的順序排，第一個選的坐東、當第一位莊家；想要隨機排就按「重新抓位」。開局前也能用清單的 ▲▼ 或「點兩人互換」手動調整。</li>
       <li>開局之後如果發現地點填錯或忘記填（舊資料、補記過去的牌局），可以在「本局」卡片點「📍 改地點」（沒填的話會顯示「📍 補填地點」）隨時回來補上或修改，不用整場取消重開。日期時間也一樣，旁邊有「📅 改日期時間」可以改。就算已經結算完的場次也補得到：到「戰績」的「歷史牌局」點開那一場，展開之後一樣有「📍 改地點／補填地點」跟「📅 改日期時間」可以點。</li>
       <li>沒有逐手紀錄的舊牌局，可以用「補記過去的牌局」，只填最終每人輸贏多少錢即可，一樣算進戰績（但門風、分析這類逐手統計不會算到）。</li>
@@ -1107,10 +1107,10 @@
 
     <h3>🎬 今天的分工</h3>
     <ul>
-      <li>每次按「開局」都會自動指派這場的記錄、播音樂、拍照負責人：記錄、拍照都照固定順序輪流（彗→綺→儒→榕→彗…）；播音樂也照固定順序輪流（綺→儒→彗→綺…，榕不會輪到）。記錄跟播音樂都要用手機，如果這場自動算出來的記錄人選剛好跟播音樂的人是同一位（撞期），記錄會自動改指派給榕——榕不在播音樂的輪值名單裡，一定不會撞。撞期這一輪只是暫時找榕頂替，原本排到的那位沒有被跳過：下一次還是接著輪到他，不會因為這次撞期就少排一次。如果實際指派到的人跟這個順序對不起來，可以到「設定」分頁的「🎬 記錄／拍照／播音樂輪值校正」直接指定下一次該輪到誰。開局前在表單上手動改指派、或是本局中途用「今天的分工」改掉，這場結算之後，下一場就接在實際負責的人後面往下輪。</li>
+      <li>每次按「開局」都會自動指派這場的記錄、拍照、播音樂負責人：記錄、拍照都照固定順序輪流（彗→綺→儒→榕→彗…）；播音樂也照固定順序輪流（綺→儒→彗→綺…，榕不會輪到）。記錄跟播音樂都要用手機，如果這場自動算出來的記錄人選剛好跟播音樂的人是同一位（撞期），記錄會自動改指派給榕——榕不在播音樂的輪值名單裡，一定不會撞。撞期這一輪只是暫時找榕頂替，原本排到的那位沒有被跳過：下一次還是接著輪到他，不會因為這次撞期就少排一次。如果實際指派到的人跟這個順序對不起來，可以到「設定」分頁的「🎬 記錄／拍照／播音樂輪值校正」直接指定下一次該輪到誰。開局前在表單上手動改指派、或是本局中途用「今天的分工」改掉，這場結算之後，下一場就接在實際負責的人後面往下輪。</li>
       <li>記錄、拍照、播音樂的輪值都只認「彗、綺、儒、榕」這固定四人班底：這場的4位玩家剛好就是這四人（不管誰坐哪、不管順序）才會自動指派、順序才會往前推一格；只要有任何一位換成別人（代打的客人），這場就整個不自動指派記錄、拍照跟播音樂、順序也完全不動，等下次真的是這四人原班再繼續接著輪，不會因為中間混了代打就被打亂或跳過。</li>
       <li>本局卡片下面的「🎬 今天的分工」可以展開手動改指派，點名字指定、再點一次取消。這場結算之後，下一場會接在你改成的這個人後面往下輪。點「收起」可以把這塊收起來省畫面空間，收起的狀態會記在這台裝置上，重新整理或重開都還是收著，不用每次都要再收一次。</li>
-      <li>播音樂、拍照算整個空間共用的工作，候選名單會列出所有進行中牌桌的人：但只有最早開的那桌（桌1）能實際點選指派，其他桌只能跟著顯示桌1目前選的人、按鈕反灰點不動，避免兩支手機同時搶著改同一個欄位互相蓋過去。記錄則是每桌各自獨立，只能從這桌4人裡面選，畢竟記的是這桌自己的牌。</li>
+      <li>拍照、播音樂算整個空間共用的工作，候選名單會列出所有進行中牌桌的人：但只有最早開的那桌（桌1）能實際點選指派，其他桌只能跟著顯示桌1目前選的人、按鈕反灰點不動，避免兩支手機同時搶著改同一個欄位互相蓋過去。記錄則是每桌各自獨立，只能從這桌4人裡面選，畢竟記的是這桌自己的牌。</li>
       <li>輪值一律接著上一場「有結算」的牌局往下排。用「🗑️ 取消牌局」取消、或是在戰績裡刪除的牌局都不算，下次開局照樣輪到原本該輪到的人。</li>
     </ul>
 
@@ -1230,7 +1230,7 @@
     var a = players.slice().sort(), b = PHOTO_ROTATION_NAMES.slice().sort();
     return a.every(function(n,i){ return n === b[i]; });
   }
-  // 算出記錄／音樂／拍照「下一位」輪到誰：依開局時間把已結算的牌局順過
+  // 算出記錄／拍照／音樂「下一位」輪到誰：依開局時間把已結算的牌局順過
   // 一遍，每場實際負責的人的下一位就是接下來輪到的人。沒指派、或指派給
   // 輪值名單以外的人，那場就跳過不影響順序。
   // st.dutyRotation 是起點：在設定分頁手動校正時會記下 xxxAt（校正時間），
@@ -1730,7 +1730,7 @@
     (ns.games || []).forEach(function(g){
       swapArr(g.players);
       if(g.duties){
-        ["record","music","photo"].forEach(function(k){
+        ["record","photo","music"].forEach(function(k){
           if(g.duties[k] === oldName) g.duties[k] = newName;
         });
       }
@@ -1940,7 +1940,7 @@
     });
     var rawDuties = (g.duties && typeof g.duties === "object") ? g.duties : {};
     var duties = {};
-    ["record","music","photo"].forEach(function(key){
+    ["record","photo","music"].forEach(function(key){
       var v = rawDuties[key];
       duties[key] = (typeof v === "string" && players.indexOf(v) !== -1) ? v : null;
     });
@@ -3187,8 +3187,8 @@
       document.getElementById("ngDutyBlock").style.display = "block";
       document.getElementById("ngDutyPreview").innerHTML = dutyPreviewText
         ? "📋 按下開局後這場會指派："+dutyPreviewText
-        : "📋 按下開局後這場不會指派記錄／音樂／拍照。";
-      var dutyChipRowIds = { record: "ngDutyRecordChips", music: "ngDutyMusicChips", photo: "ngDutyPhotoChips" };
+        : "📋 按下開局後這場不會指派記錄／拍照／音樂。";
+      var dutyChipRowIds = { record: "ngDutyRecordChips", photo: "ngDutyPhotoChips", music: "ngDutyMusicChips" };
       Object.keys(dutyChipRowIds).forEach(function(key){
         renderChipRow(dutyChipRowIds[key], ui.newGame.selectedPlayers, function(name){
           dutyOverride[key] = (effectiveDuties[key] === name) ? null : name;
@@ -3400,7 +3400,7 @@
       var isRotationCore = isDutyRotationCore(players);
       var photoPlaying = isRotationCore && players.indexOf(photoCandidate) !== -1;
       var musicPlaying = isRotationCore && players.indexOf(musicCandidate) !== -1;
-      // 已經有別桌在進行中的話，播音樂/拍照是整個空間共用、只認桌1，這
+      // 已經有別桌在進行中的話，拍照/播音樂是整個空間共用、只認桌1，這
       // 桌一開局就直接套用桌1現在的人選，不要自己另外跑輪值——不然會
       // 選出跟桌1不一樣的人，又要靠鏡像顯示硬蓋過去，資料跟畫面對不起來。
       var primaryActive = alreadyActive.length
@@ -3432,7 +3432,7 @@
       // 使用者在開局前可以直接在表單上點名字蓋過下面這套自動指派；
       // dutyOverrideSnapshot 裡有某個角色的 key，就直接採用使用者選的值
       // （可能是某個人，也可能是 null＝不指派），沒有 key 才照自動規則。
-      // 播音樂/拍照是整個空間共用的，先算出這場實際會套用的播音樂人選
+      // 拍照/播音樂是整個空間共用的，先算出這場實際會套用的播音樂人選
       // （鏡射桌1、或自己輪值算出來的候選人），記錄要用這個「實際」的
       // 播音樂人選去判斷撞期，不能只看輪值表面上算出來的候選人——鏡射
       // 桌1的情況，表面候選人跟實際指派的人本來就可能不一樣。
@@ -3448,7 +3448,7 @@
       var finalDuties = {
         record: dutyOverrideSnapshot.hasOwnProperty("record") ? dutyOverrideSnapshot.record : autoRecord,
         // primaryActiveDuties 是桌1原始、沒整理過的雲端資料——Firebase 不會
-        // 存 null 欄位，桌1的播音樂/拍照如果當時還沒指派人，這裡讀回來會
+        // 存 null 欄位，桌1的拍照/播音樂如果當時還沒指派人，這裡讀回來會
         // 直接是 undefined（不是 null）。Firebase transaction 不接受回傳的
         // 物件裡有 undefined，一定要轉成 null，不然整個開局會直接失敗。
         music: effectiveMusic,
@@ -6284,7 +6284,7 @@
     renderHandListInto(document.getElementById("setLogList"), set);
   }
 
-  var DUTY_LABELS = { record: "📝 記錄", music: "🎵 音樂", photo: "📷 拍照" };
+  var DUTY_LABELS = { record: "📝 記錄", photo: "📷 拍照", music: "🎵 音樂" };
   function dutiesSummaryText(duties){
     if(!duties) return "";
     var parts = [];
@@ -6293,8 +6293,8 @@
     });
     return parts.join('　');
   }
-  var DUTY_CHIP_IDS = { record: "dutyRecordChips", music: "dutyMusicChips", photo: "dutyPhotoChips" };
-  // 播音樂、拍照是整個空間共用的工作，不是只有「這一桌」的事——同時開
+  var DUTY_CHIP_IDS = { record: "dutyRecordChips", photo: "dutyPhotoChips", music: "dutyMusicChips" };
+  // 拍照、播音樂是整個空間共用的工作，不是只有「這一桌」的事——同時開
   // 兩桌的時候，音控/攝影可能是另一桌的人（甚至整場只有一個人兼兩個
   // 工作），所以候選名單要包含所有目前進行中的桌子，不能只列這桌4人。
   // 記錄則一定要是這桌自己的人（總不能叫另一桌的人幫忙記這桌的牌），
@@ -6311,7 +6311,7 @@
   function dutyCandidates(game, key){
     return DUTY_CANDIDATE_SCOPE[key] === "room" ? allActiveTablePlayers() : game.players;
   }
-  // 播音樂、拍照開了不只一桌時只讓「桌1」（最早開的那桌）能改，其他桌
+  // 拍照、播音樂開了不只一桌時只讓「桌1」（最早開的那桌）能改，其他桌
   // 只能跟著顯示——每個操作都是整包資料直接覆寫雲端，兩支手機同時搶著
   // 改同一個欄位很容易互相蓋掉對方剛選的人；固定只有一個源頭在寫，就
   // 不會撞。只開一桌的時候那桌自己就是「桌1」，行為跟以前一樣。
@@ -6321,8 +6321,8 @@
     actives.sort(function(a,b){ return (a.createdAt||0) - (b.createdAt||0); });
     return actives[0];
   }
-  // 開局前（還在選人／填表單的時候）就先預告按下去會指派誰記錄、音樂、
-  // 拍照——跟 buildStartedState 裡開局當下真正決定的邏輯算法一致（鏡像
+  // 開局前（還在選人／填表單的時候）就先預告按下去會指派誰記錄、拍照、
+  // 音樂——跟 buildStartedState 裡開局當下真正決定的邏輯算法一致（鏡像
   // 現有主桌，或四人原班才跑輪值），只是這裡是唯讀的預覽，不會真的寫
   // 入任何資料。
   function previewDutyAssignment(players){
@@ -6341,7 +6341,7 @@
       photo = (isCore && players.indexOf(photoCandidate) !== -1) ? photoCandidate : null;
       music = (isCore && players.indexOf(musicCandidate) !== -1) ? musicCandidate : null;
     }
-    // 記錄每桌各自獨立輪（不像播音樂/拍照要鏡射桌1），只要是這四人原班
+    // 記錄每桌各自獨立輪（不像拍照/播音樂要鏡射桌1），只要是這四人原班
     // 就照自己的輪值算；跟 buildStartedState 一樣，候選人剛好跟這場實際
     // 的播音樂撞期就改給榕（榕不在播音樂輪值名單裡，不會撞）。
     var recordCandidate = RECORD_ROTATION_NAMES[rotation.recordIdx % RECORD_ROTATION_NAMES.length];
@@ -6354,7 +6354,7 @@
     if(!ng) return;
     if(!ng.duties) ng.duties = {record:null, music:null, photo:null};
     ng.duties[key] = (ng.duties[key] === name) ? null : name;
-    // 播音樂/拍照是整個空間共用的，桌1（唯一能改的那桌）改了之後，直接
+    // 拍照/播音樂是整個空間共用的，桌1（唯一能改的那桌）改了之後，直接
     // 把同一個人寫回其他每桌自己的資料裡，不要只靠畫面上鏡像顯示——不然
     // 這場結束後，別桌自己存的分工紀錄會是空的，跟實際情況不一致。
     if(DUTY_CANDIDATE_SCOPE[key] === "room"){
@@ -7017,7 +7017,7 @@
     document.getElementById("suitsModalOverlay").style.display = (suitsIncomplete && !suitsDismissed) ? "flex" : "none";
     if(suitsIncomplete){
       renderSuitAssignRowsInto(document.getElementById("suitsModalRows"), game);
-      // 開局當下這個視窗會直接擋住整個畫面，分工是誰（記錄/音樂/拍照）
+      // 開局當下這個視窗會直接擋住整個畫面，分工是誰（記錄/拍照/音樂）
       // 這時候也一起顯示在上面，不用先關掉視窗、再捲到下面的「今天的
       // 分工」才看得到。
       var dutiesLine = document.getElementById("suitsModalDutiesLine");
