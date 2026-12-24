@@ -301,6 +301,21 @@
   .pb-money .minus, .pb-who .lose-name{ color: var(--lose); }
   .has-pending-bar .toast{ bottom:160px; }
 
+  .setup-text{ font-size:.82rem; line-height:1.55; color: var(--ink-soft); min-width:0; padding:6px 0; }
+  .nw{ white-space:nowrap; }
+  .setup-text b{ color: var(--ink); }
+  .fold-body{ padding:4px 0 10px; border-bottom:1px solid var(--border); }
+  .link-row{ display:flex; justify-content:space-between; margin:-2px 0 6px; }
+  .game-head{ display:flex; align-items:center; gap:8px; }
+  .game-set{ font-size:1rem; font-weight:700; white-space:nowrap; }
+  .game-round{ font-size:.86rem; font-weight:700; white-space:nowrap; }
+  .game-round .mj-glyph{ font-size:.72rem; vertical-align:middle; margin-right:3px; }
+  .game-hands{ font-size:.78rem; color: var(--ink-soft); }
+  .game-head .link-btn{ margin-left:auto; flex:none; }
+  #gameSettings{ border-top:1px solid var(--border); margin-top:6px; padding-top:4px; }
+  .settings-block{ border-top:1px solid var(--border); margin-top:14px; padding-top:12px; }
+  .settings-block h2{ font-size:.88rem; margin-bottom:4px; }
+
   /* 記一手的步驟 */
   #recordCard{ scroll-margin-top: calc(8px + env(safe-area-inset-top)); }
   .record-head{ display:flex; justify-content:space-between; align-items:center; }
@@ -325,7 +340,7 @@
   .winners-row{ display:flex; align-items:center; justify-content:space-between; }
   #falseWinHint{ margin-top:-2px; }
   #whoLine + #stepWho + #stepDetail .stepper-row{ margin-top:12px; }
-  #lastHandRow .btn{ font-size:.82rem; padding:8px 4px; }
+  #lastHandRow .btn{ font-size:clamp(.74rem, 3.6vw, .82rem); padding:8px 2px; white-space:nowrap; }
   .tai-head{ margin:0 0 8px; min-height:44px; }
   .more-btn{ display:block; width:100%; text-align:center; padding:12px 4px; color: var(--ink-soft); }
 
@@ -501,7 +516,7 @@
   .wind-chip .mj-glyph{ vertical-align:0; }
   .wind-chip .mj-tile-svg{ width:1.22em; height:1.8em; }
   .wind-dealer{ background: var(--accent); border-color: var(--accent); color:#fff; }
-  .wind-chip:disabled{ opacity:.35; cursor:not-allowed; }
+  .wind-chip:disabled{ cursor:default; } /* 只是不能改莊家，門風還是要看清楚 */
 
   /* gesture cards — arranged in a diamond around an empty center (the
      table), matching real seating: 我 always at the bottom. */
@@ -510,7 +525,7 @@
     gap:10px; align-items:stretch;
   }
   .gesture-card{
-    border-radius:14px; padding:10px 8px; text-align:center; background: var(--bg);
+    border-radius:14px; padding:8px 4px; text-align:center; background: var(--bg);
     border:1px solid var(--border); position:relative; touch-action:none; cursor:grab; -webkit-user-select:none; user-select:none;
     transition: box-shadow .15s ease;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -519,12 +534,16 @@
   .gesture-card.slot-right{ grid-column:3; grid-row:2; }
   .gesture-card.slot-bottom{ grid-column:2; grid-row:3; }
   .gesture-card.slot-left{ grid-column:1; grid-row:2; }
-  .gesture-card .name{ font-size:.83rem; font-weight:700; color: var(--ink-soft); margin-top:4px; display:flex; align-items:center; justify-content:center; gap:4px; }
-  .gesture-card .amt{ font-size:1.1rem; font-weight:800; margin-top:2px; font-variant-numeric: tabular-nums; }
+  .gesture-card .name{ font-size:.86rem; font-weight:700; color: var(--ink); margin-top:4px; display:flex; align-items:center; justify-content:center; gap:4px; }
+  .gesture-card .amt{ font-size:clamp(1.2rem, 6.2vw, 1.6rem); line-height:1.25; font-weight:800; margin-top:2px; font-variant-numeric: tabular-nums; white-space:nowrap; }
+  .gesture-card .amt.long{ font-size:clamp(.95rem, 4.8vw, 1.25rem); line-height:1.6; }
+  .gesture-card.is-dealer{ border-color: var(--accent); }
+  .card-top{ display:flex; align-items:center; justify-content:center; gap:5px; }
+  .dealer-badge{ font-size:.68rem; font-weight:700; line-height:1.2; color:#fff; background: var(--accent); border-radius:6px; padding:3px 5px; white-space:nowrap; }
   .gesture-card .amt.win{ color: var(--win); }
   .gesture-card .amt.lose{ color: var(--lose); }
-  .gesture-card .amt.zero{ color: var(--ink-faint); }
-  .gesture-card .mini-stats{ font-size:.6rem; color: var(--ink-soft); margin-top:4px; }
+  .gesture-card .amt.zero{ color: var(--ink-soft); }
+  .gesture-card .mini-stats{ font-size:.6rem; color: var(--ink-soft); margin-top:2px; }
   .gesture-card .game-amt{ font-size:.65rem; color: var(--ink-soft); margin-top:2px; font-variant-numeric: tabular-nums; }
   .gesture-card .game-amt.win{ color: var(--win); }
   .gesture-card .game-amt.lose{ color: var(--lose); }
@@ -624,14 +643,18 @@
     <div id="newGamePanel" class="card">
       <h2>🀄 開新牌局</h2>
       <button type="button" class="link-btn" id="ngReturnToActiveBtn" style="display:none; margin-bottom:10px;">← 回去看進行中的牌桌</button>
+      <!-- 時間、底台、算法、請飲料平常不用動，縮成一行，按「更改」才展開；
+           地點每次都要選，選好也縮成一行（見 renderNgSetup）。 -->
+      <div class="step-line">
+        <div class="setup-text" id="ngSetupText"></div>
+        <button type="button" class="link-btn" id="ngSetupBtn">更改</button>
+      </div>
+      <div id="ngSetupBody" class="fold-body" style="display:none;">
       <div class="section-label">日期與時間</div>
       <div class="grid2 dt-row">
         <input type="date" id="ngDate">
         <input type="time" id="ngTime">
       </div>
-      <div class="section-label">場地</div>
-      <input type="text" id="ngVenue" placeholder="家裡客廳、雀莊名稱…">
-      <div class="chip-row" id="ngVenueChips"></div>
       <div class="grid2">
         <div><label class="field">底（元）</label><input type="number" id="ngBase" min="0" step="10"></div>
         <div><label class="field">每台（元）</label><input type="number" id="ngTai" min="0" step="10"></div>
@@ -643,6 +666,16 @@
       </div>
 
       <button type="button" class="btn btn-outline btn-block" id="ngDrinkBtn" style="margin-top:14px;">🍹 這場最輸的請飲料</button>
+      </div>
+      <div class="step-line" id="ngVenueLine" style="display:none;">
+        <div class="step-text" id="ngVenueText"></div>
+        <button type="button" class="link-btn" id="ngVenueBtn">更換</button>
+      </div>
+      <div id="ngVenueBody">
+      <div class="section-label">場地</div>
+      <input type="text" id="ngVenue" placeholder="家裡客廳、雀莊名稱…">
+      <div class="chip-row" id="ngVenueChips"></div>
+      </div>
 
       <div id="ngNoMeWarning" class="hint-text" style="display:none;color:var(--lose);margin-top:12px;">請先到「名單」分頁設定「我」，才能開新牌局。</div>
 
@@ -650,11 +683,14 @@
         <div class="section-label" id="ngOppLabel">選 <span id="ngOppNeedCount">4</span> 位玩家 <span id="ngOppCount" class="badge">0/4</span></div>
         <p class="hint-text tip" data-tip="ngOppLabel" id="ngOppPickHint">自由選 4 位，不一定要含「我」（如果同時開了另一桌，這桌可以完全是別人在打）。已經在別的進行中牌桌的人不能重複選。要新增牌友可以用下面的輸入框。</p>
         <div class="chip-row" id="ngOpponentChips"></div>
-        <div class="add-row">
+        <div class="link-row">
+          <button type="button" class="link-btn" id="ngAddToggleBtn">＋ 新增牌友</button>
+          <button type="button" class="link-btn" id="ngSplitModeBtn">🎲 隨機分2桌</button>
+        </div>
+        <div class="add-row" id="ngAddRow" style="display:none;">
           <input type="text" id="ngNewOpponentInput" placeholder="新增牌友名字" maxlength="8">
           <button class="btn btn-outline" id="ngNewOpponentBtn">新增</button>
         </div>
-        <button type="button" class="btn btn-outline btn-block" id="ngSplitModeBtn" style="margin-top:10px;">🎲 隨機分2桌（先選8位）</button>
         <button type="button" class="btn btn-primary btn-block" id="ngSplitConfirmBtn" style="display:none; margin-top:8px;" disabled>🎲 隨機分組（拆成4+4）</button>
         <button type="button" class="btn btn-outline btn-block" id="ngSplitManualModeBtn" style="display:none; margin-top:8px;">✋ 手動分組</button>
         <p class="hint-text" id="ngSplitHint" style="display:none;">選滿8位之後按「隨機分組」直接隨機拆成兩組各4人，或按「手動分組」自己指定哪4人這桌：這組4人先直接帶進下面抓位，按「開局」確認；另外4人會先記住，等你按「開新桌」的時候自動帶出來，再按一次「開局」確認就好。</p>
@@ -667,9 +703,11 @@
 
       <div id="ngSeatBlock" style="display:none;">
         <div class="section-label" id="ngSeatLabel">抓位門風</div>
-        <button type="button" class="btn btn-outline btn-block" id="ngReshuffleBtn" style="margin-bottom:8px;">🔀 隨機排座位（重新抓東南西北）</button>
-        <p class="hint-text tip" data-tip="ngSeatLabel">已照選人順序排好座位，坐東的那位是第一位莊家（開局後還能改）。想重新隨機排可以再按一次上面的按鈕；也可以點 ▲▼ 一格一格換，或開啟「點兩人互換」直接對調。</p>
-        <button type="button" class="btn btn-outline btn-block" id="ngSwapModeBtn" style="margin-bottom:8px;">🔁 點兩人互換：關閉</button>
+        <p class="hint-text tip" data-tip="ngSeatLabel">已照選人順序排好座位，坐東的那位是第一位莊家（開局後還能改）。想重新隨機排可以按「隨機排座位」；也可以點 ▲▼ 一格一格換，或開啟「點兩人互換」直接對調。</p>
+        <div class="toggle-row" style="margin:0 0 4px;">
+          <button type="button" class="btn btn-outline" id="ngReshuffleBtn">🔀 隨機排座位</button>
+          <button type="button" class="btn btn-outline" id="ngSwapModeBtn">🔁 點兩人互換</button>
+        </div>
         <div id="ngSeatList"></div>
       </div>
 
@@ -679,7 +717,11 @@
       </div>
 
       <div id="ngDutyBlock" style="display:none; margin-top:10px;">
-        <div id="ngDutyPreview" class="hint-text" style="margin:0 0 6px;"></div>
+        <div class="step-line">
+          <div class="setup-text" id="ngDutyPreview"></div>
+          <button type="button" class="link-btn" id="ngDutyEditBtn">更改</button>
+        </div>
+        <div id="ngDutyBody" class="fold-body" style="display:none;">
         <div class="section-label" id="ngDutyLabel">📝 記錄</div>
         <p class="hint-text tip" data-tip="ngDutyLabel">想自己指派也可以：點名字指派，再點一次可以取消。</p>
         <div class="chip-row" id="ngDutyRecordChips"></div>
@@ -687,10 +729,11 @@
         <div class="chip-row" id="ngDutyPhotoChips"></div>
         <div class="section-label">🎵 播音樂</div>
         <div class="chip-row" id="ngDutyMusicChips"></div>
+        </div>
       </div>
 
       <button class="btn btn-primary btn-block submit-btn" id="startGameBtn" style="margin-top:14px;">🎬 開局</button>
-      <button type="button" class="btn btn-outline btn-block" id="openBackfillBtn" style="margin-top:10px;">📝 補記過去的牌局（只有最終輸贏）</button>
+      <button type="button" class="btn btn-outline btn-block" id="openBackfillBtn" style="margin-top:10px;">📝 補記過去的牌局</button>
     </div>
 
     <div id="backfillPanel" class="card" style="display:none;">
@@ -734,7 +777,15 @@
       </div>
       <div id="activeGamePanelContent">
       <div class="card">
-        <h2>🀄 本局 <span class="badge" id="setBadge">第1將</span><button type="button" class="link-btn danger" id="cancelGameBtn">🗑️ 取消牌局</button></h2>
+        <div class="game-head">
+          <span class="game-set" id="setBadge">第1將</span>
+          <span class="game-round" id="roundWindText"></span>
+          <span class="game-hands" id="gameMetaLine2"></span>
+          <button type="button" class="link-btn" id="gameSettingsBtn">⚙️ 牌局設定</button>
+        </div>
+        <div class="setup-text" id="dutiesHeadLine"></div>
+        <!-- 開局後很少動的都收在這裡：地點、時間、圈風、請飲料、花色、分工、取消牌局 -->
+        <div id="gameSettings" style="display:none;">
         <div class="game-meta" id="gameMetaLine1"></div>
         <button type="button" class="link-btn" id="editVenueBtn" style="margin:2px 0 0;">📍 改地點</button>
         <div id="editVenuePanel" style="display:none; margin-top:6px;">
@@ -761,8 +812,30 @@
           <p class="hint-text" style="margin:0 0 6px;">點一個門風，直接套用這場的圈風。</p>
           <div class="chip-row" id="editRoundWindChips"></div>
         </div>
-        <div class="game-meta" id="gameMetaLine2"></div>
         <button type="button" class="btn btn-outline btn-block" id="drinkToggleBtn" style="margin-top:10px;">🍹 最輸請飲料</button>
+        <div class="settings-block">
+        <h2 id="suitsHead">🃏 撲克牌花色 <button type="button" class="link-btn" id="toggleSuitsBtn" style="margin-left:auto;">展開</button></h2>
+        <div id="suitsSummaryLine" class="hint-text" style="margin:0;"></div>
+        <div id="suitsBody" style="display:none;">
+          <p class="hint-text tip" data-tip="suitsHead">拿撲克牌代替算點數的話，可以記一下每個人拿到的花色，之後在「分析」可以看帶哪個花色比較容易贏/輸。點一下指定，再點一次取消；整場都算同一份花色，開新的一將不用重新指定，直到這場結束才會重新開始。</p>
+          <div id="suitAssignRows"></div>
+        </div>
+      </div>
+        <div class="settings-block">
+        <h2>🎬 今天的分工 <button type="button" class="link-btn" id="toggleDutiesBtn" style="margin-left:auto;">展開</button></h2>
+        <div id="dutiesSummaryLine" class="hint-text" style="margin:0;"></div>
+        <div id="dutiesBody" style="display:none;">
+          <div class="section-label">📝 記錄</div>
+          <div class="chip-row" id="dutyRecordChips"></div>
+          <div class="section-label">📷 拍照</div>
+          <div class="chip-row" id="dutyPhotoChips"></div>
+          <div class="section-label">🎵 播音樂</div>
+          <div class="chip-row" id="dutyMusicChips"></div>
+          <p class="hint-text" id="dutiesLockedHint" style="display:none;">拍照、播音樂只能在桌1那邊指派，這裡只能跟著顯示——兩桌不同手機同時搶著改同一個欄位容易互相覆蓋掉，所以固定只有一個地方能改。</p>
+        </div>
+      </div>
+        <div class="settings-block"><button type="button" class="btn btn-danger-outline btn-block" id="cancelGameBtn">🗑️ 取消牌局</button></div>
+        </div>
       </div>
 
       <div class="card" id="recordCard">
@@ -911,29 +984,6 @@
 
         <button type="button" class="link-btn" id="toggleSetLogBtn" style="margin-top:8px;">顯示本手・還沒記</button>
         <div id="setLogList" style="display:none; margin-top:8px;"></div>
-      </div>
-
-      <div class="card">
-        <h2 id="suitsHead">🃏 撲克牌花色 <button type="button" class="link-btn" id="toggleSuitsBtn" style="margin-left:auto;">展開</button></h2>
-        <div id="suitsSummaryLine" class="hint-text" style="margin:0;"></div>
-        <div id="suitsBody" style="display:none;">
-          <p class="hint-text tip" data-tip="suitsHead">拿撲克牌代替算點數的話，可以記一下每個人拿到的花色，之後在「分析」可以看帶哪個花色比較容易贏/輸。點一下指定，再點一次取消；整場都算同一份花色，開新的一將不用重新指定，直到這場結束才會重新開始。</p>
-          <div id="suitAssignRows"></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>🎬 今天的分工 <button type="button" class="link-btn" id="toggleDutiesBtn" style="margin-left:auto;">展開</button></h2>
-        <div id="dutiesSummaryLine" class="hint-text" style="margin:0;"></div>
-        <div id="dutiesBody" style="display:none;">
-          <div class="section-label">📝 記錄</div>
-          <div class="chip-row" id="dutyRecordChips"></div>
-          <div class="section-label">📷 拍照</div>
-          <div class="chip-row" id="dutyPhotoChips"></div>
-          <div class="section-label">🎵 播音樂</div>
-          <div class="chip-row" id="dutyMusicChips"></div>
-          <p class="hint-text" id="dutiesLockedHint" style="display:none;">拍照、播音樂只能在桌1那邊指派，這裡只能跟著顯示——兩桌不同手機同時搶著改同一個欄位容易互相覆蓋掉，所以固定只有一個地方能改。</p>
-        </div>
       </div>
 
       <div id="pastSetsCard" class="card" style="display:none;">
@@ -1208,10 +1258,10 @@
     <h3>🎬 開新牌局</h3>
     <ul>
       <li>先到「名單」分頁標好誰是「我」（只是固定記錄身份用，不一定要真的在場上）。</li>
-      <li>自由選 4 位玩家、填地點、設定底／台，就能按「開局」。地點一定要填，沒填的話按「開局」會被擋下來；選滿4人之後，開局按鈕上面也會先預告這場按下去會自動指派誰記錄、拍照、音樂（還沒按就看得到，不用等開完局才知道）。不想用自動指派的人選也可以，下面就有分工的名字chip，直接點名字就能自己改，再點一次可以取消。</li>
+      <li>自由選 4 位玩家、填地點、設定底／台，就能按「開局」。地點選好會縮成一行，日期時間、底／台、自摸算法、請飲料也縮成一行，要改再按「更改」。地點一定要填，沒填的話按「開局」會被擋下來；選滿4人之後，開局按鈕上面會先列出這場的分工。想自己指派就按旁邊的「更改」，點名字指定、再點一次取消。</li>
       <li>還沒按下「開局」之前，整張開局表單——地點、已經選的人員、排好的座位（點兩人互換、▲▼調整）、日期時間、底/台、自摸算法、請飲料開關、延續金額開關、今天的分工（記錄/拍照/音樂人員指定）——都會即時同步到雲端，不同裝置打開都看得到一樣的進度、也都能接著填；按下「開局」之後這份草稿就會清掉。開局中途的「🔁 換位」調整中的狀態也會即時同步，跟還沒確認的那手一樣，任何裝置都能接著調整。多桌（例如8人分兩桌）的時候，看哪一桌是各裝置自己選的、不會被強制帶著走，切到哪一桌就即時看到那一桌目前的狀態。</li>
-      <li>座位預設照選人的順序排，第一個選的坐東、當第一位莊家；想要隨機排就按「重新抓位」。開局前也能用清單的 ▲▼ 或「點兩人互換」手動調整。</li>
-      <li>開局之後如果發現地點填錯或忘記填（舊資料、補記過去的牌局），可以在「本局」卡片點「📍 改地點」（沒填的話會顯示「📍 補填地點」）隨時回來補上或修改，不用整場取消重開。日期時間也一樣，旁邊有「📅 改日期時間」可以改。就算已經結算完的場次也補得到：到「戰績」的「歷史牌局」點開那一場，展開之後一樣有「📍 改地點／補填地點」跟「📅 改日期時間」可以點。</li>
+      <li>座位預設照選人的順序排，第一個選的坐東、當第一位莊家；想要隨機排就按「隨機排座位」。開局前也能用清單的 ▲▼ 或「點兩人互換」手動調整。</li>
+      <li>開局之後如果發現地點填錯或忘記填（舊資料、補記過去的牌局），可以在本局最上面點「⚙️ 牌局設定」，按「📍 改地點」（沒填的話會顯示「📍 補填地點」）隨時回來補上或修改，不用整場取消重開。日期時間也一樣，旁邊有「📅 改日期時間」可以改。就算已經結算完的場次也補得到：到「戰績」的「歷史牌局」點開那一場，展開之後一樣有「📍 改地點／補填地點」跟「📅 改日期時間」可以點。</li>
       <li>沒有逐手紀錄的舊牌局，可以用「補記過去的牌局」，只填最終每人輸贏多少錢即可，一樣算進戰績（但門風、分析這類逐手統計不會算到）。</li>
       <li><b>同時開兩桌</b>：只要兩桌的玩家完全不重疊，可以同時各自有一桌在「進行中」。只要有任何一桌在進行，「本局」最上面會出現「進行中的牌桌」切換列，點 chip 切換目前要看、要記錄的是哪一桌；點「➕ 開新桌」可以在別桌還在打的時候開新的一桌。已經在其他進行中牌桌的人，選人時會標「・進行中」且不能重複選。每台裝置（手機）各自記住自己正在看哪一桌，互不影響，適合兩個人各拿自己的手機分別記錄兩桌。</li>
       <li><b>分兩桌（隨機或手動）</b>：8個人要一次分成兩桌的話，選人畫面按「隨機分2桌」，先勾滿8位，接著按「隨機分組」直接自動拆成4+4，或是按「✋ 手動分組」自己勾要在這桌的4人（勾滿4人才能按「確認分組」）；不管是哪一種，第一組都會直接進到抓位畫面可以按「開局」，第二組等之後按「開新桌」時會自動幫你把名單選好，不用再重新勾一次。</li>
@@ -1222,7 +1272,7 @@
     <ul>
       <li>每次按「開局」都會自動指派這場的記錄、拍照、播音樂負責人：記錄、拍照都照固定順序輪流（彗→綺→儒→榕→彗…）；播音樂也照固定順序輪流（綺→儒→彗→綺…，榕不會輪到）。記錄跟播音樂都要用手機，如果這場自動算出來的記錄人選剛好跟播音樂的人是同一位（撞期），記錄會自動改指派給榕——榕不在播音樂的輪值名單裡，一定不會撞。撞期這一輪只是暫時找榕頂替，原本排到的那位沒有被跳過：下一次還是接著輪到他，不會因為這次撞期就少排一次。如果實際指派到的人跟這個順序對不起來，可以到「設定」分頁的「🎬 記錄／拍照／播音樂輪值校正」直接指定下一次該輪到誰。開局前在表單上手動改指派、或是本局中途用「今天的分工」改掉，這場結算之後，下一場就接在實際負責的人後面往下輪。</li>
       <li>記錄、拍照、播音樂的輪值都只認「彗、綺、儒、榕」這固定四人班底：這場的4位玩家剛好就是這四人（不管誰坐哪、不管順序）才會自動指派、順序才會往前推一格；只要有任何一位換成別人（代打的客人），這場就整個不自動指派記錄、拍照跟播音樂、順序也完全不動，等下次真的是這四人原班再繼續接著輪，不會因為中間混了代打就被打亂或跳過。</li>
-      <li>本局卡片下面的「🎬 今天的分工」可以展開手動改指派，點名字指定、再點一次取消。這場結算之後，下一場會接在你改成的這個人後面往下輪。點「收起」可以把這塊收起來省畫面空間，收起的狀態會記在這台裝置上，重新整理或重開都還是收著，不用每次都要再收一次。</li>
+      <li>本局最上面會列出這場的分工；要改的話點「⚙️ 牌局設定」，展開「🎬 今天的分工」，點名字指定、再點一次取消。這場結算之後，下一場會接在你改成的這個人後面往下輪。點「收起」可以把這塊收起來省畫面空間，收起的狀態會記在這台裝置上，重新整理或重開都還是收著，不用每次都要再收一次。</li>
       <li>拍照、播音樂算整個空間共用的工作，候選名單會列出所有進行中牌桌的人：但只有最早開的那桌（桌1）能實際點選指派，其他桌只能跟著顯示桌1目前選的人、按鈕反灰點不動，避免兩支手機同時搶著改同一個欄位互相蓋過去。記錄則是每桌各自獨立，只能從這桌4人裡面選，畢竟記的是這桌自己的牌。</li>
       <li>輪值一律接著上一場「有結算」的牌局往下排。用「🗑️ 取消牌局」取消、或是在戰績裡刪除的牌局都不算，下次開局照樣輪到原本該輪到的人。</li>
     </ul>
@@ -1241,7 +1291,7 @@
       <li><b>八仙過海（花胡）</b>：拿滿8張花牌的額外結算，固定8台，跟底無關。點「⋯ 其他」裡的「🎐 八仙過海」，選是誰拿滿花、再選「自摸式」（其他三家都付）或「點胡式」（指定一人付），確認後這手照常繼續摸，不算一手、不影響莊家／連莊；之後誰真的胡牌還是要另外記一手。</li>
       <li>選好人之後不會馬上記上，可以慢慢調整台數（點台型自動加總，或用「其他台」±手動加減），按「確認」才會真的存進去；按「取消」可以放棄這手重選，已經點好的台型、記錄胡的牌、花牌、豹子都會一起清掉，不會帶到下一手。這手還沒確認記錄前的狀態（骰出來的點數、點了哪些台型、花牌、記錄的牌）會即時同步到雲端，不同裝置打開同一桌都會看到一模一樣的畫面、也都能接著點，不用等按下「確認」才看得到變化；確認或取消之後，這份暫存狀態也會跟著清掉。</li>
       <li>「自摸莊家台」開關（在「⋯ 其他」裡）：開著的話，自摸會自動算莊家台／拉莊台，這時候「莊家」「連莊」台型會反灰鎖住（避免手動又點一次重複算）。莊家自己自摸贏，這是贏家多贏的台數，三家一起多付；換成別人自摸打斷莊家連莊，這其實是莊家單獨要多付的錢，不會算進贏家的台數裡，畫面上會分開寫「含拉莊台」跟「莊家多付拉莊台」。放槍的話沒有這個開關，但如果胡牌的人、或是放槍的人剛好是莊家，「莊家」「連莊」台型會自動先幫忙勾好（連莊的話兩個都勾），不用自己再手動點；不想算的話可以自己點掉取消。</li>
-      <li>中、發、白跟自風、圈風都拆成各自獨立的台型，同一手如果中了不只一種（例如中跟發都碰到、或自風跟圈風剛好都命中），把對應的每個都點下去就會自動加總，不用擔心只能算一種。自風、圈風這兩個按鈕會直接顯示實際是哪個風（例如「自風(南)」「圈風(東)」），不用自己換算；圈風預設東風圈，而且會自動輪：莊家真的輪完一圈（不算連莊）、繞回這將一開始的第一位莊家時，圈風會自動跳下一個（東→南→西→北→中→發→白，跳到白之後不會再自動跳，固定住）；想自己手動改，可以到「本局」畫面點「🀄 圈風」直接選，手動改只會改這個標籤，不會影響莊家或連莊，莊家還是照原本的輪替繼續，之後輪完一圈也還是會接著從手動改的那個風繼續自動跳下去；按「再開一將」（就算延續座位）則是重新開始一圈，莊家跟圈風都會重設回東家、東風，不會把上一將結束時已經跳到的圈風帶過來。花牌則因為同一手可能不只一張（最多2張），改用專門的「花牌」加減鈕記錄實際張數，張數要自己點+/-記，不會自動幫你帶入；加減鈕旁邊會順便顯示這手自風對應的號碼（自風東=1花、南=2花、西=3花、北=4花）純粹給你對照用。記上去之後，台型會顯示成「4花+2」這種「自風對應號碼花+對應台數」的寫法——前面的號碼是這手自風算出來的，不是張數；後面的台數才是照張數算出來的（2張就是+2）。</li>
+      <li>中、發、白跟自風、圈風都拆成各自獨立的台型，同一手如果中了不只一種（例如中跟發都碰到、或自風跟圈風剛好都命中），把對應的每個都點下去就會自動加總，不用擔心只能算一種。自風、圈風這兩個按鈕會直接顯示實際是哪個風（例如「自風(南)」「圈風(東)」），不用自己換算；圈風預設東風圈，而且會自動輪：莊家真的輪完一圈（不算連莊）、繞回這將一開始的第一位莊家時，圈風會自動跳下一個（東→南→西→北→中→發→白，跳到白之後不會再自動跳，固定住）；想自己手動改，可以在「⚙️ 牌局設定」裡點「🀄 圈風」直接選，手動改只會改這個標籤，不會影響莊家或連莊，莊家還是照原本的輪替繼續，之後輪完一圈也還是會接著從手動改的那個風繼續自動跳下去；按「再開一將」（就算延續座位）則是重新開始一圈，莊家跟圈風都會重設回東家、東風，不會把上一將結束時已經跳到的圈風帶過來。花牌則因為同一手可能不只一張（最多2張），改用專門的「花牌」加減鈕記錄實際張數，張數要自己點+/-記，不會自動幫你帶入；加減鈕旁邊會順便顯示這手自風對應的號碼（自風東=1花、南=2花、西=3花、北=4花）純粹給你對照用。記上去之後，台型會顯示成「4花+2」這種「自風對應號碼花+對應台數」的寫法——前面的號碼是這手自風算出來的，不是張數；後面的台數才是照張數算出來的（2張就是+2）。</li>
       <li><b>自風怎麼算</b>：自風不是看座位固定的門風，是照「開門」算的——骰骰子（或自己輸入點數）骰出來的點數，從莊家開始、逆時針數到第幾個人就是開門，開門那位這手就變成「虛擬東」，自風照這個重新算（開門自己是自風東，往下接著南西北）。骰的結果只對「這一手」有效，畫面會順便顯示「開門：某某」；這手一記上去（或流局、換莊家、開新的一將）就會失效，下一手要重新骰過才有新的開門，不然自風會先退回用固定座位當預設。圈風不受開門影響，照本局設定的圈風算，兩者沒關係。</li>
       <li>記錯了可以按「刪上一手」，只會刪掉最新那一手；如果是台型/贏家/放槍者/記錄的牌點錯，按「✏️ 改上一手」（或單場紀錄裡每一手下面的「✏️ 編輯這一手」，任何一手都可以點，不限最新那手）更快——會把原本點好的內容（贏家、方法、台數、台型標籤、記錄的牌、骰過的點數跟開門）重新載回記錄表單，不用重新骰骰子，調整好直接按「確認」就會改回去，不用整手重點（骰過的點數也會記在這手的紀錄上，單場紀錄裡每一手下面都會看到「🎲 共X點・開門：Y」）。中間其他手也能編輯：如果改完之後「連莊／換莊」的結果跟原來一樣（例如原本是莊家自摸連莊，改完還是連莊），後面每一手完全不受影響；如果真的改變了連莊／換莊的結果（例如發現贏家/放槍者原本記反了，正確答案本來就該換莊），按確認記錄的時候會自動把後面每一手的莊家／連莊／圈風都往後重新算一次，如果因此有哪幾手的金額真的跟著變動（不是只是莊家標籤換人），會先跳出來請你確認要不要套用，沒有變動的話直接套用不會多問。這套自動重算目前還不支援後面剛好有一炮多響那組的情況，遇到的話會提示改用「刪上一手」一路刪回那一手、調整好之後重新往後補記。補記的總輸贏、流局、詐胡、一炮多響那組目前還沒有結構化資料可以編輯，點了會提示改用「刪上一手」。</li>
       <li><b>🎲 骰骰子</b>：按「骰骰子」會用網站隨機骰三顆；拿真的骰子骰的話，直接在下面依序點三顆的點數就好（按「✏️ 自己輸入」可以收起/展開）。兩種都會自動判斷豹子（三顆一樣）和骰規（三顆連號），也會拿去算這手的開門。</li>
@@ -1250,7 +1300,7 @@
 
     <h3>🃏 撲克牌花色</h3>
     <ul>
-      <li>如果這家是拿撲克牌代替麻將牌算點數，可以展開「撲克牌花色」，幫每個人指定一張花色（♠♥♦♣）；整場只要指定一次，開新的一將不用重新指定，直到這場結束才會重新開始。</li>
+      <li>如果這家是拿撲克牌代替麻將牌算點數，可以在「⚙️ 牌局設定」裡展開「撲克牌花色」，幫每個人指定一張花色（♠♥♦♣）；整場只要指定一次，開新的一將不用重新指定，直到這場結束才會重新開始。</li>
       <li>花色還沒指派完的時候，一開局會直接跳出視窗擋住整個畫面，逼著先指派好才能開始記錄；如果這時候想先去忙別的事（調分工、骰骰子），可以點「先處理別的事」暫時關掉視窗，但真的要記一手確認的時候視窗還是會再跳出來，不能跳過。</li>
       <li>「戰績」的「分析」子分頁可以看依撲克牌花色分的總輸贏，看帶哪個花色比較容易贏／輸。</li>
     </ul>
@@ -1268,7 +1318,7 @@
       <li><b>再開一將（沿用座位）</b>：座位延續上一將結束時的樣子，莊家從東家重新算起。</li>
       <li><b>結束整場並結算</b>：整場牌局結束，之後只能查看不能再記錄，會算進戰績與請客紀錄。</li>
     </ul>
-    <p class="hint-text">如果是不小心點到「開局」或只是想測試，可以按牌局卡片右上角的「🗑️ 取消牌局」，會直接把這場牌局刪掉、不會列入戰績（跟「結束整場並結算」不一樣，那個會保留紀錄）。</p>
+    <p class="hint-text">如果是不小心點到「開局」或只是想測試，可以在「⚙️ 牌局設定」最下面按「🗑️ 取消牌局」，會直接把這場牌局刪掉、不會列入戰績（跟「結束整場並結算」不一樣，那個會保留紀錄）。</p>
 
     <h3>📊 戰績</h3>
     <ul>
@@ -1664,10 +1714,7 @@
   // 這樣收起的狀態才會跨重新整理、跨重開都還留著。
   var SHOW_DUTIES_KEY = "twmj_show_duties_v1";
   function loadShowDuties(){
-    try{
-      var v = localStorage.getItem(SHOW_DUTIES_KEY);
-      return v === "0" ? false : true;
-    }catch(e){ return true; }
+    try{ return localStorage.getItem(SHOW_DUTIES_KEY) === "1"; }catch(e){ return false; } // 分工已經列在本局最上面，這裡預設收著
   }
   function saveShowDuties(show){
     try{ localStorage.setItem(SHOW_DUTIES_KEY, show ? "1" : "0"); }catch(e){}
@@ -3116,6 +3163,8 @@
     titleView: loadTitleView(),
     inputMode: loadInputMode(),
     tapPending: null,
+    ngSetupOpen: false, ngVenueOpen: false, ngDutyOpen: false, ngAddOpen: false, // 開局表單各區塊的展開狀態，只在這台裝置
+    gameSettingsOpen: false,
     diceOpen: false, whoOpen: false, moreOpen: false, hadPending: false, // 記一手各步驟的展開狀態，只在這台裝置
     pendingHand: null,
     // 不是null代表目前pendingHand其實是「原地編輯set.hands[editingHandIdx]
@@ -3188,15 +3237,19 @@
         ui.newGame.seatOrder = ui.pendingSplitGroup.slice();
         ui.pendingSplitGroup = null;
       }
+      ui.ngSetupOpen = false; ui.ngVenueOpen = false; ui.ngDutyOpen = false; ui.ngAddOpen = false;
       ui.newGameFormReady = true;
     }
     reconcileNewGameDraftWithCloud();
-    renderChipRow("ngVenueChips", state.venues, function(v){ document.getElementById("ngVenue").value = v; renderGameTab(); }, document.getElementById("ngVenue").value);
+    renderChipRow("ngVenueChips", state.venues, function(v){ document.getElementById("ngVenue").value = v; ui.ngVenueOpen = false; document.getElementById("ngVenue").blur(); renderGameTab(); }, document.getElementById("ngVenue").value);
     document.getElementById("ngModeFull").classList.toggle("selected", ui.newGameSelfDrawMode !== "split");
     document.getElementById("ngModeSplit").classList.toggle("selected", ui.newGameSelfDrawMode === "split");
     var ngDrinkBtn = document.getElementById("ngDrinkBtn");
     ngDrinkBtn.classList.toggle("selected", ui.newGame.drinkEnabled);
     ngDrinkBtn.textContent = "🍹 這場最輸的請飲料 " + (ui.newGame.drinkEnabled ? "✓" : "✕");
+
+    renderNgSetup();
+    document.getElementById("ngAddRow").style.display = ui.ngAddOpen ? "flex" : "none";
 
     if(!me){ document.getElementById("ngSeatBlock").style.display = "none"; return; }
 
@@ -3224,8 +3277,7 @@
     document.getElementById("ngOppCount").textContent = ui.newGame.selectedPlayers.length + "/" + needCount;
     if(ui.splitMode) document.getElementById("ngOppPickHint").classList.remove("open");
     document.getElementById("ngSplitHint").style.display = ui.splitMode ? "block" : "none";
-    document.getElementById("ngSplitModeBtn").textContent = ui.splitMode ? "🎲 取消隨機分2桌" : "🎲 隨機分2桌（先選8位）";
-    document.getElementById("ngSplitModeBtn").classList.toggle("selected", ui.splitMode);
+    document.getElementById("ngSplitModeBtn").textContent = ui.splitMode ? "✕ 取消分2桌" : "🎲 隨機分2桌";
     var splitConfirmBtn = document.getElementById("ngSplitConfirmBtn");
     splitConfirmBtn.style.display = ui.splitMode ? "block" : "none";
     splitConfirmBtn.disabled = ui.newGame.selectedPlayers.length !== 8;
@@ -3320,8 +3372,10 @@
       var dutyPreviewText = dutiesSummaryText(effectiveDuties);
       document.getElementById("ngDutyBlock").style.display = "block";
       document.getElementById("ngDutyPreview").innerHTML = dutyPreviewText
-        ? "📋 按下開局後這場會指派："+dutyPreviewText
-        : "📋 按下開局後這場不會指派記錄／拍照／音樂。";
+        ? "<b>分工</b>　"+dutyPreviewText
+        : "<b>分工</b>　這場不指派";
+      document.getElementById("ngDutyBody").style.display = ui.ngDutyOpen ? "block" : "none";
+      document.getElementById("ngDutyEditBtn").textContent = ui.ngDutyOpen ? "收起" : "更改";
       var dutyChipRowIds = { record: "ngDutyRecordChips", photo: "ngDutyPhotoChips", music: "ngDutyMusicChips" };
       Object.keys(dutyChipRowIds).forEach(function(key){
         renderChipRow(dutyChipRowIds[key], ui.newGame.selectedPlayers, function(name){
@@ -3336,6 +3390,31 @@
       if(!ui.splitMode) ui.newGame.seatOrder = null;
     }
   }
+
+  function renderNgSetup(){
+    var val = function(id){ return document.getElementById(id).value; };
+    var d = val("ngDate"), dp = d.split("-");
+    var dateText = (!d || d === todayISO()) ? "今天" : (Number(dp[1]) + "/" + Number(dp[2]));
+    document.getElementById("ngSetupText").innerHTML =
+      "<b>" + escapeHtml(dateText + " " + val("ngTime")) + "・底" + escapeHtml(val("ngBase") || "0") + "／台" + escapeHtml(val("ngTai") || "0") + "</b><br>" +
+      "自摸" + (ui.newGameSelfDrawMode === "split" ? "三家均攤" : "各付全額") + "・" + (ui.newGame.drinkEnabled ? "最輸請飲料" : "不請飲料");
+    document.getElementById("ngSetupBody").style.display = ui.ngSetupOpen ? "block" : "none";
+    document.getElementById("ngSetupBtn").textContent = ui.ngSetupOpen ? "收起" : "更改";
+    // 正在打字的時候不能收，不然輸入框會在手底下消失。
+    var venueEl = document.getElementById("ngVenue"), venue = venueEl.value.trim();
+    var venueOpen = !venue || ui.ngVenueOpen || document.activeElement === venueEl;
+    document.getElementById("ngVenueBody").style.display = venueOpen ? "block" : "none";
+    document.getElementById("ngVenueLine").style.display = venueOpen ? "none" : "flex";
+    document.getElementById("ngVenueText").textContent = "📍 " + venue;
+  }
+  document.getElementById("ngSetupBtn").addEventListener("click", function(){ ui.ngSetupOpen = !ui.ngSetupOpen; renderGameTab(); });
+  document.getElementById("ngVenueBtn").addEventListener("click", function(){ ui.ngVenueOpen = true; renderGameTab(); });
+  document.getElementById("ngDutyEditBtn").addEventListener("click", function(){ ui.ngDutyOpen = !ui.ngDutyOpen; renderGameTab(); });
+  document.getElementById("ngAddToggleBtn").addEventListener("click", function(){
+    ui.ngAddOpen = !ui.ngAddOpen;
+    renderGameTab();
+    if(ui.ngAddOpen) document.getElementById("ngNewOpponentInput").focus();
+  });
 
   function toggleSelectedPlayer(name){
     var cap = ui.splitMode ? 8 : 4;
@@ -3423,7 +3502,7 @@
   function renderNgSeatList(){
     var el = document.getElementById("ngSeatList");
     el.innerHTML = "";
-    document.getElementById("ngSwapModeBtn").textContent = "🔁 點兩人互換：" + (ui.newGame.swapMode ? "開啟" : "關閉");
+    document.getElementById("ngSwapModeBtn").textContent = ui.newGame.swapMode ? "🔁 互換中，點完再按" : "🔁 點兩人互換";
     document.getElementById("ngSwapModeBtn").classList.toggle("selected", ui.newGame.swapMode);
     var me = meRoster();
     ui.newGame.seatOrder.forEach(function(name, idx){
@@ -3482,6 +3561,7 @@
   // 同樣的理由只呼叫 reconcile 本身，不整個重繪表單。
   ["ngDate","ngTime","ngBase","ngTai"].forEach(function(id){
     document.getElementById(id).addEventListener("input", function(){
+      renderNgSetup();
       reconcileNewGameDraftWithCloud();
     });
   });
@@ -3497,7 +3577,11 @@
     var date = document.getElementById("ngDate").value || todayISO();
     var time = document.getElementById("ngTime").value || nowTimeStr();
     var venue = document.getElementById("ngVenue").value.trim();
-    if(!venue){ showToast("請填地點才能開局"); return; }
+    if(!venue){
+      showToast("請填地點才能開局");
+      document.getElementById("newGamePanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     var base = parseInt(document.getElementById("ngBase").value, 10);
     var tai = parseInt(document.getElementById("ngTai").value, 10);
     var players = ui.newGame.selectedPlayers.slice();
@@ -3627,7 +3711,7 @@
       ui.wantNewGame = false;
       ui.doorSeat = null; // 新開一桌，舊的開門（如果還留著）不再適用
       ui.diceResultHtml = null; ui.diceLeopardHit = false; ui.diceSum = null; ui.diceValues = null; ui.diceSequential = false;
-      ui.showSuits = true; // 一開局就先展開撲克牌花色，不用自己點「展開」找
+      ui.showSuits = false; ui.gameSettingsOpen = false; // 花色有開局後跳出來的視窗負責，牌局設定裡不用先展開
       // 要切去的是全新開的桌子，不會有殘留的「正在記錄中」暫存，但同步
       // 用的 bookkeeping 還是要重置，不然可能帶著舊桌（切桌前正在看的
       // 那桌）的比對基準，誤判成本機剛改過，把東西寫錯桌。
@@ -6114,6 +6198,7 @@
   // 地點現在開局前就強制要填，但已經開了局卻忘記填（例如舊資料、或補記
   // 過去的牌局）還是有機會留空，這裡讓使用者可以隨時回來補上或改掉，
   // 不用整場取消重開。
+  document.getElementById("gameSettingsBtn").addEventListener("click", function(){ ui.gameSettingsOpen = !ui.gameSettingsOpen; renderGameTab(); });
   document.getElementById("editVenueBtn").addEventListener("click", function(){
     var game = activeGame(); if(!game) return;
     ui.editVenueOpen = true;
@@ -6525,7 +6610,7 @@
     if(!duties) return "";
     var parts = [];
     Object.keys(DUTY_LABELS).forEach(function(key){
-      if(duties[key]) parts.push(DUTY_LABELS[key]+' '+escapeHtml(duties[key]));
+      if(duties[key]) parts.push('<span class="nw">'+DUTY_LABELS[key]+' '+escapeHtml(duties[key])+'</span>');
     });
     return parts.join('　');
   }
@@ -6929,7 +7014,13 @@
     }
     var setHandCount = set.hands.length;
     var gameHandCount = allHandsOf(game).length;
-    document.getElementById("gameMetaLine2").textContent = "這將 "+setHandCount+" 手・全場 "+gameHandCount+" 手";
+    document.getElementById("gameMetaLine2").textContent = "已記 "+setHandCount+" 手" + (gameHandCount !== setHandCount ? "（全場 "+gameHandCount+"）" : "");
+    document.getElementById("roundWindText").innerHTML = tileGlyph(currentRoundWind) + "圈";
+    var dutiesHead = dutiesSummaryText(game.duties);
+    document.getElementById("dutiesHeadLine").innerHTML = dutiesHead;
+    document.getElementById("dutiesHeadLine").style.display = dutiesHead ? "block" : "none";
+    document.getElementById("gameSettings").style.display = ui.gameSettingsOpen ? "block" : "none";
+    document.getElementById("gameSettingsBtn").textContent = ui.gameSettingsOpen ? "收起設定" : "⚙️ 牌局設定";
 
     renderDuties(game);
     renderSuits(game);
@@ -7009,7 +7100,8 @@
       if(ui.tapPending && ui.tapPending.type === "discard" && ui.tapPending.winner === name){
         cardCls += " pending-winner";
       }
-      card.className = cardCls;
+      var isDealer = idx === set.dealerIndex;
+      card.className = cardCls + (isDealer ? " is-dealer" : "");
       card.setAttribute("data-player", name);
 
       var dealerLocked = set.hands.length > 0;
@@ -7021,7 +7113,16 @@
       if(dealerLocked) badge.title = "這將已經開始記錄了，莊家不能再手動改。";
       badge.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
       badge.addEventListener("click", function(e){ e.stopPropagation(); setDealerGesture(name); });
-      card.appendChild(badge);
+      var topRow = document.createElement("div");
+      topRow.className = "card-top";
+      topRow.appendChild(badge);
+      if(isDealer){
+        var dealerEl = document.createElement("span");
+        dealerEl.className = "dealer-badge";
+        dealerEl.textContent = "莊" + (set.streak > 0 ? "・連" + set.streak : "");
+        topRow.appendChild(dealerEl);
+      }
+      card.appendChild(topRow);
 
       var nameEl = document.createElement("div");
       nameEl.className = "name";
@@ -7040,8 +7141,8 @@
 
       var amt = setTotals[name] || 0;
       var amtEl = document.createElement("div");
-      amtEl.className = "amt " + (amt>0?"win":(amt<0?"lose":"zero"));
       amtEl.textContent = (amt>0?"+":"")+amt;
+      amtEl.className = "amt " + (amt>0?"win":(amt<0?"lose":"zero")) + (amtEl.textContent.length > 5 ? " long" : "");
       card.appendChild(amtEl);
 
       var stats = computePlayerHandStats(set, name);
