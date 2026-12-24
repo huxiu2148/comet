@@ -263,9 +263,10 @@
 
   .tab-page{ display:none; }
   .tab-page.active{ display:block; }
-  .tabbar{
+  /* 導覽列跟上面的「確認記錄」列包在同一塊一起黏在畫面最下面。 */
+  .bottom-dock{
     left:0; right:0; bottom:0; z-index:50;
-    display:flex; background: var(--surface); border-top:1px solid var(--border); box-shadow: 0 -2px 10px rgba(0,0,0,.04);
+    background: var(--surface); box-shadow: 0 -2px 10px rgba(0,0,0,.06);
     padding-bottom: env(safe-area-inset-bottom);
     /* 「加到主畫面」（apple-mobile-web-app-capable）這種舊式iOS全螢幕
        模式下，position:fixed是WebKit多年的已知老毛病：頁面長到需要
@@ -287,6 +288,66 @@
     transform: translateZ(0);
     will-change: transform;
   }
+  .tabbar{ display:flex; border-top:1px solid var(--border); }
+  .pending-bar{
+    display:flex; align-items:center; gap:8px; max-width:560px; margin:0 auto; padding:8px 12px;
+    border-top:2px solid var(--accent);
+  }
+  .pending-bar .btn{ flex:none; min-height:44px; padding:8px 14px; font-size:.86rem; }
+  .pending-bar-text{ flex:1; min-width:0; line-height:1.35; }
+  .pb-who{ font-size:.86rem; font-weight:700; }
+  .pb-money{ font-size:.8rem; font-weight:700; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .pb-money .plus, .pb-who .win-name{ color: var(--win); }
+  .pb-money .minus, .pb-who .lose-name{ color: var(--lose); }
+  .has-pending-bar .refresh-fab{ display:none; }
+  .has-pending-bar .toast{ bottom:160px; }
+
+  /* 記一手的步驟 */
+  #recordCard{ scroll-margin-top: calc(8px + env(safe-area-inset-top)); }
+  .record-head{ display:flex; justify-content:space-between; align-items:center; }
+  .record-head h2{ margin:0; }
+  .step{ padding:6px 0 4px; }
+  .step-head{ display:flex; align-items:center; gap:8px; font-size:.88rem; font-weight:700; margin:4px 0 8px; }
+  .step-no{
+    flex:none; width:22px; height:22px; border-radius:50%; background: var(--accent); color:#fff;
+    font-size:.74rem; font-weight:700; line-height:22px; text-align:center;
+  }
+  .step-no.done{ background: var(--win); }
+  .step-line{ display:flex; align-items:center; gap:8px; min-height:44px; border-bottom:1px solid var(--border); }
+  .step-line .link-btn{ margin-left:auto; flex:none; }
+  .step-text{ font-size:.88rem; font-weight:700; color: var(--ink); min-width:0; }
+  .step-text .win-name{ color: var(--win); } .step-text .lose-name{ color: var(--lose); }
+  .step-text .mj-glyph{ margin:0 4px; vertical-align:middle; }
+  .step-hint{ margin:0 0 10px; font-size:.84rem; font-weight:700; text-align:center; }
+  .result-row{ margin:0 0 10px; gap:6px; }
+  .result-row .btn{ padding:10px 2px; white-space:nowrap; font-size:.86rem; }
+  .result-row .btn span{ margin-left:3px; }
+  .result-row .btn.selected{ background: var(--accent); border-color: var(--accent); color:#fff; }
+  .winners-row{ display:flex; align-items:center; justify-content:space-between; }
+  #falseWinHint{ margin-top:-2px; }
+  #whoLine + #stepWho + #stepDetail .stepper-row{ margin-top:12px; }
+  #lastHandRow .btn{ font-size:.82rem; padding:8px 4px; }
+  .tai-head{ margin:0 0 8px; min-height:44px; }
+  .more-btn{ display:block; width:100%; text-align:center; padding:12px 4px; color: var(--ink-soft); }
+
+  /* 說明預設收起來，點標題旁邊的「？」才展開 */
+  .tip{ display:none; background: var(--accent-soft); border-radius:10px; padding:9px 12px; }
+  .tip.open{ display:block; }
+  .tip-btn{
+    flex:none; width:20px; height:20px; padding:0; border-radius:50%; border:1px solid var(--border); background: var(--bg);
+    color: var(--ink-soft); font-size:.7rem; font-weight:700; line-height:18px; text-align:center; cursor:pointer; position:relative;
+  }
+  .tip-btn::after{ content:""; position:absolute; inset:-10px; }
+  .tip-btn.open{ background: var(--accent); border-color: var(--accent); color:#fff; }
+  .step-text .tip-btn{ margin-left:8px; }
+
+  /* 選牌固定一排九張，同一門花色不會掉到下一行 */
+  .tile-row9{ display:grid; grid-template-columns:repeat(9, minmax(0,1fr)); gap:3px; margin:0 0 6px; }
+  .tile-row9 .chip-tile{ width:100%; padding:4px 3px; display:flex; flex-direction:column; align-items:center; }
+  .tile-row9 .mj-glyph{ width:100%; max-width:36px; }
+  .tile-row9 .mj-tile-svg{ width:100%; height:auto; }
+  .tile-row9 .tile-count{ font-size:.66rem; line-height:1.3; min-height:1.3em; }
+
   .tab-btn{
     flex:1; border:none; background:none; cursor:pointer;
     display:flex; flex-direction:column; align-items:center; gap:2px;
@@ -350,8 +411,8 @@
   .chip-tile .mj-tile-svg{ box-shadow:none; }
   .chip-tile.chip-selected .mj-tile-svg{ box-shadow: 0 0 0 2px var(--accent); }
   button.chip-tile{ border-radius:9px; padding:5px 4px; }
-  .chip-row:not(#tingpaiHandRow) > button.chip-tile.chip-selected{ background: var(--accent); color:#fff; }
-  .chip-row:not(#tingpaiHandRow) > button.chip-tile.chip-selected .mj-tile-svg{ box-shadow:none; }
+  .tile-row9 > button.chip-tile.chip-selected, .chip-row:not(#tingpaiHandRow) > button.chip-tile.chip-selected{ background: var(--accent); color:#fff; }
+  .tile-row9 > button.chip-tile.chip-selected .mj-tile-svg, .chip-row:not(#tingpaiHandRow) > button.chip-tile.chip-selected .mj-tile-svg{ box-shadow:none; }
 
   .add-row{ display:flex; gap:8px; margin-bottom:12px; }
   .add-row input{ flex:1; }
@@ -406,6 +467,13 @@
   .mj-die{ display:inline-block; vertical-align:middle; line-height:1; letter-spacing:0; }
   .mj-die svg{ display:block; width:1.5em; height:auto; }
   .dice-result .mj-die{ font-size:1.9rem; margin:0 5px; }
+  /* 骰完縮成一行 */
+  #diceLine .dice-result{ margin:0; }
+  #diceLine .dice-result.rolling{ margin:6px auto; }
+  #diceLine .dice-result:not(.rolling){ display:flex; align-items:center; gap:3px; }
+  .dice-info{ display:flex; flex-wrap:wrap; column-gap:10px; margin-left:8px; line-height:1.4; letter-spacing:0; }
+  #diceLine .dice-result:not(.rolling) .mj-die{ font-size:1.15rem; margin:0; }
+  #diceLine .dice-result .dice-sum{ margin:0; white-space:nowrap; font-size:.82rem; color: var(--ink); }
   .hint-text .mj-die{ font-size:1rem; margin:0 2px; }
   .btn .mj-die, .log-dice-chip .mj-die{ vertical-align:-.16em; margin:-.3em 0; }
   .btn .mj-die svg, .log-dice-chip .mj-die svg{ width:1.35em; }
@@ -578,13 +646,12 @@
       </div>
 
       <button type="button" class="btn btn-outline btn-block" id="ngDrinkBtn" style="margin-top:14px;">🍹 這場最輸的請飲料</button>
-      <p class="hint-text">開局的時候先決定，之後在「本局」畫面或「歷史牌局」都還可以再改。</p>
 
       <div id="ngNoMeWarning" class="hint-text" style="display:none;color:var(--lose);margin-top:12px;">請先到「名單」分頁設定「我」，才能開新牌局。</div>
 
       <div id="ngOpponentPickBlock">
-        <div class="section-label">選 <span id="ngOppNeedCount">4</span> 位玩家 <span id="ngOppCount" class="badge">0/4</span></div>
-        <p class="hint-text" id="ngOppPickHint">自由選 4 位，不一定要含「我」（如果同時開了另一桌，這桌可以完全是別人在打）。已經在別的進行中牌桌的人不能重複選。要新增牌友可以用下面的輸入框。</p>
+        <div class="section-label" id="ngOppLabel">選 <span id="ngOppNeedCount">4</span> 位玩家 <span id="ngOppCount" class="badge">0/4</span></div>
+        <p class="hint-text tip" data-tip="ngOppLabel" id="ngOppPickHint">自由選 4 位，不一定要含「我」（如果同時開了另一桌，這桌可以完全是別人在打）。已經在別的進行中牌桌的人不能重複選。要新增牌友可以用下面的輸入框。</p>
         <div class="chip-row" id="ngOpponentChips"></div>
         <div class="add-row">
           <input type="text" id="ngNewOpponentInput" placeholder="新增牌友名字" maxlength="8">
@@ -602,9 +669,9 @@
       </div>
 
       <div id="ngSeatBlock" style="display:none;">
-        <div class="section-label">抓位門風</div>
+        <div class="section-label" id="ngSeatLabel">抓位門風</div>
         <button type="button" class="btn btn-outline btn-block" id="ngReshuffleBtn" style="margin-bottom:8px;">🔀 隨機排座位（重新抓東南西北）</button>
-        <p class="hint-text">已照選人順序排好座位，坐東的那位是第一位莊家（開局後還能改）。想重新隨機排可以再按一次上面的按鈕；也可以點 ▲▼ 一格一格換，或開啟「點兩人互換」直接對調。</p>
+        <p class="hint-text tip" data-tip="ngSeatLabel">已照選人順序排好座位，坐東的那位是第一位莊家（開局後還能改）。想重新隨機排可以再按一次上面的按鈕；也可以點 ▲▼ 一格一格換，或開啟「點兩人互換」直接對調。</p>
         <button type="button" class="btn btn-outline btn-block" id="ngSwapModeBtn" style="margin-bottom:8px;">🔁 點兩人互換：關閉</button>
         <div id="ngSeatList"></div>
       </div>
@@ -616,8 +683,8 @@
 
       <div id="ngDutyBlock" style="display:none; margin-top:10px;">
         <div id="ngDutyPreview" class="hint-text" style="margin:0 0 6px;"></div>
-        <p class="hint-text">想自己指派也可以：點名字指派，再點一次可以取消。</p>
-        <div class="section-label">📝 記錄</div>
+        <div class="section-label" id="ngDutyLabel">📝 記錄</div>
+        <p class="hint-text tip" data-tip="ngDutyLabel">想自己指派也可以：點名字指派，再點一次可以取消。</p>
         <div class="chip-row" id="ngDutyRecordChips"></div>
         <div class="section-label">📷 拍照</div>
         <div class="chip-row" id="ngDutyPhotoChips"></div>
@@ -630,8 +697,8 @@
     </div>
 
     <div id="backfillPanel" class="card" style="display:none;">
-      <h2>📝 補記過去的牌局</h2>
-      <p class="hint-text">沒有逐手紀錄也沒關係，只要輸入這場最後每個人輸贏多少錢，一樣會算進戰績與歷史牌局（門風、分析等逐手統計不會計入這場，因為沒有逐手資料）。</p>
+      <h2 id="bfHead">📝 補記過去的牌局</h2>
+      <p class="hint-text tip" data-tip="bfHead">沒有逐手紀錄也沒關係，只要輸入這場最後每個人輸贏多少錢，一樣會算進戰績與歷史牌局（門風、分析等逐手統計不會計入這場，因為沒有逐手資料）。</p>
       <div class="section-label">日期與時間</div>
       <div class="grid2 dt-row">
         <input type="date" id="bfDate">
@@ -698,81 +765,76 @@
           <div class="chip-row" id="editRoundWindChips"></div>
         </div>
         <div class="game-meta" id="gameMetaLine2"></div>
-        <div class="dice-row">
-          <button type="button" class="btn btn-outline" id="diceRollBtn">🎲 骰骰子</button>
-          <button type="button" class="btn btn-outline" id="diceInputToggleBtn">✏️ 自己輸入</button>
-          <div id="diceResult" class="dice-result" style="display:none;"></div>
-        </div>
-        <div id="diceInputPanel" style="display:block; margin-top:8px;">
-          <p class="hint-text" style="margin:0 0 6px; text-align:center;" id="diceInputHint">依序點選骰出的三顆點數</p>
-          <div class="chip-row" id="diceInputChipsRow" style="justify-content:center;"></div>
-          <div style="text-align:center; margin-top:4px;"><button type="button" class="link-btn" id="diceInputClearBtn">清除重選</button></div>
-        </div>
         <button type="button" class="btn btn-outline btn-block" id="drinkToggleBtn" style="margin-top:10px;">🍹 最輸請飲料</button>
       </div>
 
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span class="section-label" style="margin:0;">記錄一手</span>
+      <div class="card" id="recordCard">
+        <!-- 記一手分三步：骰骰子 → 誰胡 → 牌跟台數。做完的步驟縮成一行，
+             還沒輪到的先不顯示（見 renderSteps）；確認／取消固定在畫面
+             下方的 #pendingBar，不用捲到底才找得到。 -->
+        <div class="record-head">
+          <h2>✍️ 記錄一手</h2>
           <button type="button" class="link-btn" id="inputModeToggleBtn">🖱️ 改用點選</button>
         </div>
-        <div id="tapInputRow" class="toggle-row" style="display:none; margin-bottom:10px;">
-          <button type="button" class="btn btn-outline" id="tapSelfBtn">🎯 自摸</button>
-          <button type="button" class="btn btn-outline" id="tapDiscardBtn">💥 放槍</button>
-          <button type="button" class="btn btn-outline" id="tapFalseWinBtn">🙅 詐胡</button>
-        </div>
-        <p class="hint-text" id="tapInputHint" style="display:none;"></p>
-        <div class="gesture-grid" id="gestureGrid"></div>
 
-        <!-- 「記錄胡的牌」放在豹子／台數上面，引導先記牌面再算台數，但
-             不強制——這塊收起來（或根本不選）一樣能正常確認記錄。 -->
-        <div class="toggle-row" id="tilesToggleRow" style="margin-top:14px;">
-          <button type="button" class="btn btn-outline" id="tilesToggleBtn">🀄 記錄胡的牌</button>
+        <div id="stepDice" class="step">
+          <div class="step-head" id="diceHead"><span class="step-no">1</span>骰骰子</div>
+        <div class="dice-row">
+          <button type="button" class="btn btn-outline" id="diceRollBtn">🎲 骰骰子</button>
+          <button type="button" class="btn btn-outline" id="diceInputToggleBtn">✏️ 自己輸入</button>
         </div>
-        <div id="tilesPickerBlock" style="display:none; margin-top:8px;">
-          <div class="section-label" style="margin-top:0;">目前選的牌<button type="button" class="link-btn" id="tilesClearBtn" style="margin-left:auto;">清空</button></div>
-          <p class="hint-text" id="tilesSummary">還沒選牌</p>
-          <div id="tilesGrid"></div>
-          <p class="hint-text">胡牌的牌只會有一張，點一張牌記錄，點別的牌會換成那張；要取消選取請按上面的「清空」，點同一張不會取消（避免多裝置同時點到同一張時互相取消對方選好的牌）。這只是記錄用，不會影響台數或金額計算。</p>
-        </div>
-
-        <div class="toggle-row" id="leopardToggleRow" style="margin-top:10px;">
-          <button type="button" class="btn btn-outline" id="leopardBtn">🐆 豹子</button>
-        </div>
-        <div class="stepper-row" id="leopardInputs" style="display:none; margin-top:8px;">
-          <div class="stepper">
-            <button type="button" id="leopardMultMinus">－</button>
-            <div class="val" id="leopardMultVal">2<small>倍數</small></div>
-            <button type="button" id="leopardMultPlus">＋</button>
+        <div id="diceInputWrap"><div id="diceInputPanel" style="display:block; margin-top:8px;">
+          <p class="hint-text" style="margin:0 0 6px; text-align:center;" id="diceInputHint">依序點選骰出的三顆點數</p>
+          <div class="chip-row" id="diceInputChipsRow" style="justify-content:center;"></div>
+          <div style="text-align:center; margin-top:4px; display:none;"><button type="button" class="link-btn" id="diceInputClearBtn">清除重選</button></div>
+        </div></div>
+          <div class="step-line" id="diceLine" style="display:none;">
+            <span class="step-no done" id="diceDoneMark">✓</span>
+            <div id="diceResult" class="dice-result" style="display:none;"></div>
+            <button type="button" class="link-btn" id="diceRedoBtn">重骰</button>
           </div>
         </div>
-        <p class="hint-text" id="leopardHint" style="display:none;">開豹子的時候，這手最後的台數會變成「倍數×台數+底」（含莊家台、連莊台全部一起算進去再乘）。底不用另外輸入，直接用開局設定的「底」換算成台數（底÷每台）。</p>
 
-        <button type="button" class="btn btn-outline btn-block" id="drawBtn" style="margin-top:10px;">🌊 流局（沒人胡牌，莊家連莊）</button>
-
-        <button type="button" class="btn btn-outline btn-block" id="baxianToggleBtn" style="margin-top:10px;">🎐 八仙過海（花胡）</button>
-        <div id="baxianPanelBlock" style="display:none; margin-top:8px;">
-          <div class="section-label" style="margin-top:0;">是誰八仙過海（拿滿8張花）？</div>
-          <div class="chip-row" id="baxianAchieverChips"></div>
-          <div class="section-label" style="margin-top:8px;">怎麼算錢？</div>
-          <div class="toggle-row">
-            <button type="button" class="btn btn-outline" id="baxianStyleSelfBtn">自摸式（其他三家都付）</button>
-            <button type="button" class="btn btn-outline" id="baxianStyleDiscardBtn">點胡式（指定一人付）</button>
+        <div class="step-line" id="whoLine" style="display:none;">
+          <span class="step-no done">✓</span>
+          <div class="step-text" id="whoText"></div>
+          <button type="button" class="link-btn" id="whoRedoBtn">改人</button>
+        </div>
+        <div id="stepWho" class="step">
+          <div class="step-head" id="whoHead"><span class="step-no">2</span>這手結果</div>
+          <p class="hint-text tip" data-tip="whoHead">先按結果，再點卡片選人。也可以直接在卡片上操作：長按胡牌的人拖到放槍的人＝放槍；點三下＝自摸；按住不放＝詐胡。每將開始前，點門風圈圈可以換莊家。</p>
+          <div id="tapInputRow" class="toggle-row result-row">
+            <button type="button" class="btn btn-outline" id="tapSelfBtn">🎯<span>自摸</span></button>
+            <button type="button" class="btn btn-outline" id="tapDiscardBtn">💥<span>放槍</span></button>
+            <button type="button" class="btn btn-outline" id="drawBtn">🌊<span>流局</span></button>
+            <button type="button" class="btn btn-outline" id="tapFalseWinBtn">🙅<span>詐胡</span></button>
           </div>
-          <div id="baxianPayerRow" style="display:none; margin-top:8px;">
-            <div class="section-label" style="margin-top:0;">誰付錢？</div>
-            <div class="chip-row" id="baxianPayerChips"></div>
-          </div>
-          <p class="hint-text" style="margin-top:8px;">拿滿8張花牌的額外結算，固定8台（不含底）。確認之後這手照常繼續摸，莊家／連莊都不受影響，也不算一手；之後誰真的胡牌還是要另外正常記一手。</p>
-          <button type="button" class="btn btn-primary btn-block" id="baxianConfirmBtn" style="margin-top:8px;" disabled>✅ 確認八仙過海</button>
+          <p class="step-hint" id="tapInputHint" style="display:none;"></p>
+          <div class="gesture-grid" id="gestureGrid"></div>
         </div>
 
-        <!-- 台數選擇放在豹子／流局／記錄胡的牌下面，這樣點台型標籤讓這
-             區塊變高（選到長名字的台型換行、或選了很多種）時，不會把
-             上面那幾顆常用按鈕的位置往下擠，點起來比較穩定。 -->
+        <div id="stepDetail" style="display:none;">
+          <!-- 一炮多響才出現：下面的牌跟台數是哪一位的，點名字切換。 -->
+          <div id="winnersBar" style="display:none;">
+            <div class="section-label">正在記誰的牌和台數</div>
+            <div class="winners-row"><div class="chip-row" id="winnersListRow"></div>
+            <button type="button" class="link-btn danger" id="removeActiveWinnerBtn">移除這位</button></div>
+          </div>
+          <!-- 牌面不強制記，按「不記牌」收起來一樣能確認。 -->
+          <div class="step-line" id="tilesToggleRow">
+            <span class="step-no" id="tilesNo">3</span>
+            <div class="step-text" id="tilesHead">胡哪張</div>
+            <button type="button" class="link-btn" id="tilesToggleBtn">不記牌</button>
+          </div>
+          <div id="tilesPickerBlock" style="display:none;">
+                    <div id="tilesGrid"></div>
+          <button type="button" class="link-btn" id="tilesClearBtn">清空這張</button>
+          <p class="hint-text tip" data-tip="tilesHead">胡牌的牌只會有一張，點一張牌記錄，點別的牌會換成那張；要取消選取請按上面的「清空」，點同一張不會取消（避免多裝置同時點到同一張時互相取消對方選好的牌）。這只是記錄用，不會影響台數或金額計算。</p>
+        </div>
+
         <div id="taiTagSection">
-          <div class="section-label" style="margin-top:14px;">台數・共 <b id="taiTotalText">0</b> 台 <button type="button" class="link-btn" id="taiSortToggleBtn" style="margin-left:auto;">排序：台數小到大</button></div>
-          <p class="hint-text">點選台型會自動加總，也可以用下面的「其他台」手動加減沒列出來的台數。中、發、白跟自風、圈風都分開列成單獨的台型，同一手中好幾種就分別點選，會自動加總不會漏算。台型分成「常用／字牌／牌型結構／聽牌／特殊」幾組方便找，也可以直接打字篩選。</p>
+          <div class="section-label tai-head" id="taiHead"><span class="step-no">4</span><span class="step-text">台數・共 <b id="taiTotalText">0</b> 台</span><button type="button" class="link-btn" id="taiSortToggleBtn" style="margin-left:auto;">排序：台數小到大</button></div>
+          <p class="hint-text tip" data-tip="taiHead">點選台型會自動加總，也可以用下面的「其他台」手動加減沒列出來的台數。中、發、白跟自風、圈風都分開列成單獨的台型，同一手中好幾種就分別點選，會自動加總不會漏算。台型分成「常用／字牌／牌型結構／聽牌／特殊」幾組方便找，也可以直接打字篩選。</p>
           <input type="text" id="taiFilterInput" placeholder="🔍 搜尋台型（例如：清一色）" style="margin-bottom:8px;">
           <div id="taiTagGroups"></div>
         </div>
@@ -788,36 +850,65 @@
             <button type="button" id="huaPlus">＋</button>
           </div>
         </div>
-        <p class="hint-text" id="falseWinHint" style="display:none;">🙅 詐胡＝明明沒真的胡牌卻喊「胡」，不算贏牌，不計入胡牌／自摸／放槍次數統計。這裡的「詐胡罰台」純粹決定要賠多少錢，金額照正常公式算（底+罰台×每台），確認記錄之後詐胡的人要直接賠這個金額給其他三家；莊家自己詐胡要直接下莊換人，不是莊家詐胡的話莊家繼續連莊。</p>
+        <p class="hint-text" id="falseWinHint" style="display:none;">詐胡不算胡牌，賠三家「罰台」的金額；用上面的加減調整罰幾台。</p>
 
-        <div id="pendingPreview" class="pending-preview" style="display:none;">
-          <div class="section-label" style="margin-top:0;">👆 本手預覽（還沒記上，確認後才算）</div>
-          <div id="pendingPreviewDetail"></div>
-          <div id="multiWinnerBlock" style="display:none; margin-top:10px;">
-            <div class="section-label" style="margin-top:0;">胡牌的人（點名字切換要編輯台數的人）</div>
-            <div class="chip-row" id="winnersListRow"></div>
-            <button type="button" class="link-btn" id="removeActiveWinnerBtn" style="display:none;">移除目前這位胡牌者</button>
-            <div class="section-label" style="margin-top:8px;">🎯 一炮多響：加入其他也胡牌的人（各自輸入自己的台數；只列出還沒加入的人，加錯人可以在上面名單點名字切過去再按「移除目前這位胡牌者」）</div>
-            <div class="chip-row" id="addWinnerChips"></div>
-            <div class="section-label" style="margin-top:8px;">🚫 攔胡：標記誰本來也胡得到、但被攔下沒拿到錢（純記錄，不影響金額）</div>
-            <div class="chip-row" id="interceptedChips"></div>
-          </div>
-          <div class="undo-row" style="margin-top:10px; margin-bottom:0;">
-            <button type="button" class="btn btn-outline" id="cancelPendingBtn">↩️ 取消</button>
-            <button type="button" class="btn btn-primary" id="confirmPendingBtn">✅ 確認記錄</button>
-          </div>
         </div>
 
-        <div class="toggle-row">
+        <button type="button" class="link-btn more-btn" id="moreBtn"></button>
+        <div id="leopardBlock">
+        <div class="toggle-row" id="leopardToggleRow" style="margin-top:10px;">
+          <button type="button" class="btn btn-outline" id="leopardBtn">🐆 豹子</button>
+        </div>
+        <div class="stepper-row" id="leopardInputs" style="display:none; margin-top:8px;">
+          <div class="stepper">
+            <button type="button" id="leopardMultMinus">－</button>
+            <div class="val" id="leopardMultVal">2<small>倍數</small></div>
+            <button type="button" id="leopardMultPlus">＋</button>
+          </div>
+        </div>
+        <p class="hint-text" id="leopardHint" style="display:none;">開豹子的時候，這手最後的台數會變成「倍數×台數+底」（含莊家台、連莊台全部一起算進去再乘）。底不用另外輸入，直接用開局設定的「底」換算成台數（底÷每台）。</p>
+
+        </div>
+          <div id="multiWinnerBlock" style="display:none; margin-top:10px;">
+            <div class="section-label" id="multiLabel" style="margin-top:8px;">🎯 一炮多響：還有誰也胡</div>
+            <p class="hint-text tip" data-tip="multiLabel">加入之後各自輸入自己的台數；最上面會出現胡牌的人，點名字切換正在記誰；加錯人就切到他再按「移除這位」。</p>
+            <div class="chip-row" id="addWinnerChips"></div>
+            <div class="section-label" style="margin-top:8px;">🚫 攔胡：誰被攔下（只記錄，不影響金額）</div>
+            <div class="chip-row" id="interceptedChips"></div>
+          </div>
+        <div class="toggle-row" id="tableToolsRow">
           <button type="button" class="btn btn-outline" id="swapModeBtn">🔁 換位</button>
           <button type="button" class="btn btn-outline" id="dealerBonusBtn">自摸莊家台 ✓</button>
         </div>
         <div id="activeSeatList" style="display:none; margin-top:8px;"></div>
-        <p class="hint-text" style="margin-top:10px;">長按胡牌者拖曳到放槍者卡片＝放槍　卡片點三下＝自摸　點門風圈圈＝換莊家。換位時可以直接點兩張卡片互換，或用下面清單的 ▲▼ 指定東南西北分別是誰。選好後可以再調整台數，畫面上會先預覽金額，按「確認記錄」才會真的記上。</p>
+        <div id="baxianBlock">
+        <button type="button" class="btn btn-outline btn-block" id="baxianToggleBtn" style="margin-top:10px;">🎐 八仙過海（花胡）</button>
+        <div id="baxianPanelBlock" style="display:none; margin-top:8px;">
+          <div class="section-label" id="baxianLabel" style="margin-top:0;">是誰八仙過海（拿滿8張花）？</div>
+          <div class="chip-row" id="baxianAchieverChips"></div>
+          <div class="section-label" style="margin-top:8px;">怎麼算錢？</div>
+          <div class="toggle-row">
+            <button type="button" class="btn btn-outline" id="baxianStyleSelfBtn">自摸式（其他三家都付）</button>
+            <button type="button" class="btn btn-outline" id="baxianStyleDiscardBtn">點胡式（指定一人付）</button>
+          </div>
+          <div id="baxianPayerRow" style="display:none; margin-top:8px;">
+            <div class="section-label" style="margin-top:0;">誰付錢？</div>
+            <div class="chip-row" id="baxianPayerChips"></div>
+          </div>
+          <p class="hint-text tip" data-tip="baxianLabel" style="margin-top:8px;">拿滿8張花牌的額外結算，固定8台（不含底）。確認之後這手照常繼續摸，莊家／連莊都不受影響，也不算一手；之後誰真的胡牌還是要另外正常記一手。</p>
+          <button type="button" class="btn btn-primary btn-block" id="baxianConfirmBtn" style="margin-top:8px;" disabled>✅ 確認八仙過海</button>
+        </div>
 
-        <div class="undo-row" style="margin-top:6px;">
-          <button class="btn btn-outline" id="editLastHandBtn">✏️ 編輯上一筆</button>
-          <button class="btn btn-outline" id="undoBtn">↩️ 刪除上一筆</button>
+        </div>
+
+        <div id="pendingPreview" class="pending-preview" style="display:none;">
+          <div class="section-label" style="margin-top:0;">這手明細（還沒記上，按下方「確認」才算）</div>
+          <div id="pendingPreviewDetail"></div>
+        </div>
+
+        <div class="undo-row" id="lastHandRow" style="margin-top:12px;">
+          <button class="btn btn-outline" id="editLastHandBtn">✏️ 改上一手</button>
+          <button class="btn btn-outline" id="undoBtn">↩️ 刪上一手</button>
           <button class="btn btn-danger-outline" id="endSetBtn">🏁 這將打完</button>
         </div>
 
@@ -826,10 +917,10 @@
       </div>
 
       <div class="card">
-        <h2>🃏 撲克牌花色 <button type="button" class="link-btn" id="toggleSuitsBtn" style="margin-left:auto;">展開</button></h2>
+        <h2 id="suitsHead">🃏 撲克牌花色 <button type="button" class="link-btn" id="toggleSuitsBtn" style="margin-left:auto;">展開</button></h2>
         <div id="suitsSummaryLine" class="hint-text" style="margin:0;"></div>
         <div id="suitsBody" style="display:none;">
-          <p class="hint-text">拿撲克牌代替算點數的話，可以記一下每個人拿到的花色，之後在「分析」可以看帶哪個花色比較容易贏/輸。點一下指定，再點一次取消；整場都算同一份花色，開新的一將不用重新指定，直到這場結束才會重新開始。</p>
+          <p class="hint-text tip" data-tip="suitsHead">拿撲克牌代替算點數的話，可以記一下每個人拿到的花色，之後在「分析」可以看帶哪個花色比較容易贏/輸。點一下指定，再點一次取消；整場都算同一份花色，開新的一將不用重新指定，直到這場結束才會重新開始。</p>
           <div id="suitAssignRows"></div>
         </div>
       </div>
@@ -838,7 +929,6 @@
         <h2>🎬 今天的分工 <button type="button" class="link-btn" id="toggleDutiesBtn" style="margin-left:auto;">展開</button></h2>
         <div id="dutiesSummaryLine" class="hint-text" style="margin:0;"></div>
         <div id="dutiesBody" style="display:none;">
-          <p class="hint-text">點名字指派，再點一次可以取消。</p>
           <div class="section-label">📝 記錄</div>
           <div class="chip-row" id="dutyRecordChips"></div>
           <div class="section-label">📷 拍照</div>
@@ -850,8 +940,8 @@
       </div>
 
       <div id="pastSetsCard" class="card" style="display:none;">
-        <h2>📜 本局已結束的將</h2>
-        <p class="hint-text">記錯的整將可以在這裡整將刪除；目前正在記錄的這將請用上面的「刪除上一筆」。</p>
+        <h2 id="pastSetsHead">📜 本局已結束的將</h2>
+        <p class="hint-text tip" data-tip="pastSetsHead">記錯的整將可以在這裡整將刪除；目前正在記錄的這將請用上面的「刪除上一筆」。</p>
         <div id="pastSetsList"></div>
       </div>
       </div>
@@ -903,8 +993,8 @@
   <!-- ============ 聽牌計算機 ============ -->
   <section id="tab-tingpai" class="tab-page">
     <div class="card">
-      <h2>🀄 目前手上的牌</h2>
-      <p class="hint-text">在下面「選牌」點牌加進來（不含花牌）。湊到16張直接列出聽哪些牌；湊到17張（已經摸/胡到第17張還沒捨牌）會列出每種捨牌選擇各自聽什麼。點手上這排的牌可以移除。</p>
+      <h2 id="tingpaiHead">🀄 目前手上的牌</h2>
+      <p class="hint-text tip" data-tip="tingpaiHead">在下面「選牌」點牌加進來（不含花牌）。湊到16張直接列出聽哪些牌；湊到17張（已經摸/胡到第17張還沒捨牌）會列出每種捨牌選擇各自聽什麼。點手上這排的牌可以移除。</p>
       <div class="chip-row" id="tingpaiHandRow"></div>
       <div class="hint-text" id="tingpaiHandSummary" style="margin-top:6px;"></div>
       <button type="button" class="btn btn-outline btn-block" id="tingpaiClearBtn" style="margin-top:8px;">🗑️ 清空重選</button>
@@ -1005,6 +1095,12 @@
   <div class="footer-note">祝手氣旺旺</div>
 </div>
 
+<div class="bottom-dock">
+<div id="pendingBar" class="pending-bar" style="display:none;">
+  <div class="pending-bar-text" id="pendingBarText"></div>
+  <button type="button" class="btn btn-outline" id="cancelPendingBtn">取消</button>
+  <button type="button" class="btn btn-primary" id="confirmPendingBtn">✅ 確認</button>
+</div>
 <nav class="tabbar">
   <button type="button" class="tab-btn active" data-tab="game"><span class="tab-icon">🀄</span><span>本局</span></button>
   <button type="button" class="tab-btn" data-tab="stats"><span class="tab-icon">📊</span><span>戰績</span></button>
@@ -1012,6 +1108,7 @@
   <button type="button" class="tab-btn" data-tab="roster"><span class="tab-icon">👥</span><span>名單</span></button>
   <button type="button" class="tab-btn" data-tab="settings"><span class="tab-icon">⚙️</span><span>設定</span></button>
 </nav>
+</div>
 
 <button type="button" class="refresh-fab" id="refreshFab" title="懷疑其他裝置的畫面沒有同步過來？按這裡強制重新整理">🔄</button>
 
@@ -2311,7 +2408,8 @@
     // 胡牌，本來就沒有「記錄胡的牌」這塊（整個按鈕都被renderFalseWinModeUi
     // 收起來），這裡如果還是強制展開，會變成唯讀跟播的裝置多桌/多裝置
     // 同開一桌時，看到詐胡的本手預覽卻莫名其妙多跳出一塊選牌的面板。
-    ui.tilesPickerOpen = (snap.pendingHand && snap.pendingHand.method === "falsewin") ? false : true;
+    // 已經選好牌的就維持收成一行，不要每收到一次同步又彈開。
+    ui.tilesPickerOpen = !(snap.pendingHand && snap.pendingHand.method === "falsewin") && !Object.keys(ui.winningTiles).length;
   }
   function pushPendingSnapshotToCloud(gameId, setId){
     var newState = deepClone(state);
@@ -3021,6 +3119,7 @@
     titleView: loadTitleView(),
     inputMode: loadInputMode(),
     tapPending: null,
+    diceOpen: false, whoOpen: false, moreOpen: false, hadPending: false, // 記一手各步驟的展開狀態，只在這台裝置
     pendingHand: null,
     // 不是null代表目前pendingHand其實是「原地編輯set.hands[editingHandIdx]
     // 這一手」，不是「正在記一手全新的」——commitPendingHand() 靠這個欄位
@@ -3056,6 +3155,7 @@
     for(var i=0;i<btns.length;i++){
       btns[i].classList.toggle("active", btns[i].getAttribute("data-tab") === ui.tab);
     }
+    renderPendingBar();
   }
   var tabButtons = document.querySelectorAll(".tab-btn");
   for(var tbi=0; tbi<tabButtons.length; tbi++){
@@ -3125,7 +3225,7 @@
     });
     document.getElementById("ngOppNeedCount").textContent = needCount;
     document.getElementById("ngOppCount").textContent = ui.newGame.selectedPlayers.length + "/" + needCount;
-    document.getElementById("ngOppPickHint").style.display = ui.splitMode ? "none" : "block";
+    if(ui.splitMode) document.getElementById("ngOppPickHint").classList.remove("open");
     document.getElementById("ngSplitHint").style.display = ui.splitMode ? "block" : "none";
     document.getElementById("ngSplitModeBtn").textContent = ui.splitMode ? "🎲 取消隨機分2桌" : "🎲 隨機分2桌（先選8位）";
     document.getElementById("ngSplitModeBtn").classList.toggle("selected", ui.splitMode);
@@ -4452,7 +4552,13 @@
     showToast("已記錄流局，莊家連莊。");
     scrollToDiceRow();
   }
-  document.getElementById("drawBtn").addEventListener("click", function(){ commitDraw(); });
+  // 流局跟自摸／放槍排在一起，手滑很容易按錯，所以一樣先出現在下方的
+  // 確認列，按了確認才記上。只在這台裝置武裝，不會同步出去。
+  document.getElementById("drawBtn").addEventListener("click", function(){
+    if(ui.pendingHand){ showToast("有一手還沒確認，請先確認或取消。"); return; }
+    ui.tapPending = { type: "draw" };
+    renderGameTab();
+  });
 
   document.getElementById("inputModeToggleBtn").addEventListener("click", function(){
     ui.inputMode = ui.inputMode === "tap" ? "gesture" : "tap";
@@ -4471,10 +4577,12 @@
     renderStatsTab();
   });
   document.getElementById("tapSelfBtn").addEventListener("click", function(){
+    if(blockIfDiceNotReady()) return;
     ui.tapPending = { type: "self" };
     renderGameTab();
   });
   document.getElementById("tapDiscardBtn").addEventListener("click", function(){
+    if(blockIfDiceNotReady()) return;
     ui.tapPending = { type: "discard", winner: null };
     renderGameTab();
   });
@@ -4589,17 +4697,12 @@
   // 畫面最下面的分頁列會蓋住捲動位置剛好落在最下面的內容，所以要留一點
   // 淨空。這裡用瞬間捲動（不用 smooth 動畫），避免使用者剛做完手勢時畫面
   // 還在跳動。
-  function ensureTilesPickerVisible(){
-    var block = document.getElementById("tilesPickerBlock");
-    var btn = document.getElementById("tilesToggleBtn");
-    var target = (block && block.style.display !== "none") ? block : btn;
-    if(!target) return;
-    var rect = target.getBoundingClientRect();
-    var tabbar = document.querySelector(".tabbar");
-    var clearance = (tabbar ? tabbar.getBoundingClientRect().height : 60) + 16;
-    var overflow = rect.bottom - (window.innerHeight - clearance);
-    if(overflow > 0) window.scrollBy({ top: overflow, behavior: "auto" });
-    else if(rect.top < 0) window.scrollBy({ top: rect.top - 8, behavior: "auto" });
+  // 選完人之後前兩步都縮成一行，把整張記錄卡片對齊畫面上緣，牌跟台型
+  // 就都在眼前。
+  function ensureTilesPickerVisible(){ scrollToRecordCard("auto"); }
+  function scrollToRecordCard(behavior){
+    var card = document.getElementById("recordCard");
+    if(card) card.scrollIntoView({ behavior: behavior || "smooth", block: "start" });
   }
   // 胡牌的人剛好是莊家、或是放槍的人剛好是莊家時（莊家放槍一樣要算莊家
   // 台），「莊家」（連莊的話再加「連莊」）台型標籤直接幫他勾好，不用每次
@@ -4628,20 +4731,12 @@
   // 時都會被清掉（見resetDoorSeat），所以「這手還沒骰過」就是看它是
   // 不是null。
   function scrollToDiceRow(){
-    var diceRow = document.querySelector(".dice-row");
-    if(diceRow) diceRow.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-  // 骰完（真的骰／手動輸入都算，見renderDiceResult）之後，直接把畫面
-  // 捲到選贏家的手勢區，接著記這一手不用自己往下滑找。
-  function scrollToGestureGrid(){
-    var grid = document.getElementById("gestureGrid");
-    if(grid) grid.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollToRecordCard();
   }
   // 點了「記錄胡的牌」裡的某張牌之後，直接把畫面捲到點台型的地方，
   // 接著選台型不用自己往下滑找。
   function scrollToTaiTagSection(){
-    var el = document.getElementById("taiFilterInput");
-    if(el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollToRecordCard();
   }
   function blockIfDiceNotReady(){
     if(ui.doorSeat) return false;
@@ -4654,6 +4749,7 @@
     if(blockIfDiceNotReady()) return;
     pushTaiTagExclusive("zimo"); // 自摸一定+1台，點三下時自動算，不用再手動點（跟門清自摸互斥）
     applyDealerAutoTags(name);
+    ui.tapPending = null; ui.whoOpen = false;
     ui.pendingHand = { method: "self", winnerName: name, loserName: null };
     ui.tilesPickerOpen = true; // 手勢一做完就直接展開「記錄胡的牌」，不用再多點一下
     renderGameTab();
@@ -4668,6 +4764,7 @@
   function recordFalseWinGesture(name){
     if(blockIfLockedByOther(activeGame())) return;
     ui.tai = 0; ui.taiTags = []; ui.huaCount = 0; ui.leopard = { enabled: false, multiplier: 2 }; ui.tilesPickerOpen = false; ui.winningTiles = {};
+    ui.tapPending = null; ui.whoOpen = false;
     ui.pendingHand = { method: "falsewin", declarerName: name };
     renderGameTab();
     scrollToTaiTagSection(); // 借用「其他台」的位置輸入詐胡罰台，一樣捲過去看得到
@@ -4689,6 +4786,7 @@
     // 這裡重設會把先調好的台數洗掉。第一位胡牌者的 winners[0] 會在接下來
     // 第一次重繪時透過 renderPendingPreview 的 snapshotActiveWinner()
     // 正確同步到當下的 ui.tai，不用在這裡強制歸零。
+    ui.tapPending = null; ui.whoOpen = false;
     ui.pendingHand = {
       method: "discard", loserName: loserName,
       winners: [ makeWinnerEntry(winnerName) ],
@@ -4719,7 +4817,7 @@
     ui.tai = w.tai; ui.taiTags = w.tags.slice(); ui.huaCount = w.huaCount;
     ui.leopard = { enabled: w.leopard.enabled, multiplier: w.leopard.multiplier };
     ui.winningTiles = deepClone(w.tiles);
-    ui.tilesPickerOpen = true; // 換到哪一位胡牌者，就直接展開那位的「記錄胡的牌」
+    ui.tilesPickerOpen = !Object.keys(ui.winningTiles).length; // 換到哪一位胡牌者，那位還沒選牌就直接展開
   }
   function switchActiveWinner(idx){
     var p = ui.pendingHand;
@@ -4775,8 +4873,7 @@
     // 真的胡牌，沒有任何台型用得到自風，不用先骰過骰子。
     if(p.method !== "falsewin" && !ui.doorSeat){
       showToast("這手還沒骰骰子，請先骰骰子或輸入點數才能確認記錄。");
-      var diceRow = document.querySelector(".dice-row");
-      if(diceRow) diceRow.scrollIntoView({ behavior: "smooth", block: "center" });
+      scrollToDiceRow();
       return;
     }
     // 「記錄胡的牌」展開了卻一張都還沒選，大多是忘記選、不是真的不想記，
@@ -4876,7 +4973,7 @@
   // recordDiscardGesture，記錄邏輯完全一樣，只是觸發方式不同。
   function handleTapSelect(name){
     var p = ui.tapPending;
-    if(!p) return;
+    if(!p || p.type === "draw") return;
     if(p.type === "self"){
       ui.tapPending = null;
       recordSelfDrawGesture(name);
@@ -4981,7 +5078,7 @@
       try{ cardEl.setPointerCapture(e.pointerId); }catch(err){}
       // 點選模式改用「🙅 詐胡」按鈕武裝，不認長按；換位模式長按也不該
       // 誤觸詐胡，維持單純點兩張卡片互換位置的操作。
-      if(ui.inputMode !== "tap" && !ui.swapMode){
+      if(ui.inputMode !== "tap" && !ui.swapMode && !ui.tapPending){
         longPressTimer = setTimeout(function(){
           if(!drag || drag.pointerId !== e.pointerId || drag.moved) return;
           if(ui.inputMode === "tap" || ui.swapMode) return;
@@ -5034,7 +5131,7 @@
       // pointermove那邊已經整個關掉了（moved永遠是false，不會走進上面
       // 那個if(moved)分支），下面連點三下自摸的判斷也不會跑到，兩種
       // 手勢在點選模式下完全不會誤觸。
-      if(ui.inputMode === "tap"){ handleTapSelect(playerName); return; }
+      if(ui.inputMode === "tap" || ui.tapPending){ handleTapSelect(playerName); return; }
       var now = Date.now();
       var arr = tapState[playerName] || [];
       arr.push(now);
@@ -5084,13 +5181,87 @@
   function isFalseWinPending(){
     return !!(ui.pendingHand && ui.pendingHand.method === "falsewin");
   }
-  function renderFalseWinModeUi(){
-    var fw = isFalseWinPending();
-    document.getElementById("tilesToggleRow").style.display = fw ? "none" : "flex";
-    document.getElementById("leopardToggleRow").style.display = fw ? "none" : "flex";
-    document.getElementById("taiTagSection").style.display = fw ? "none" : "block";
-    document.getElementById("huaStepperWrap").style.display = fw ? "none" : "flex";
-    document.getElementById("falseWinHint").style.display = fw ? "block" : "none";
+  function show(id, on, display){ document.getElementById(id).style.display = on ? (display || "block") : "none"; }
+  // 記一手照步驟顯示：骰子 → 這手結果 → 牌跟台數。做完的縮成一行，還沒
+  // 輪到的不顯示；少用的（豹子、一炮多響、攔胡、換位、八仙過海）收在
+  // 「其他」，但正在用的一定看得到，不會開著卻藏起來。
+  function renderSteps(){
+    var p = ui.pendingHand, fw = isFalseWinPending();
+    if(!!p !== ui.hadPending){ ui.hadPending = !!p; ui.moreOpen = false; ui.whoOpen = false; }
+    if(!ui.doorSeat) ui.diceOpen = false;
+    var diceDone = !!ui.doorSeat && !diceRolling;
+    var diceForm = !diceDone || ui.diceOpen;
+    show("stepDice", !fw);
+    show("diceHead", diceForm, "flex");
+    document.querySelector(".dice-row").style.display = diceForm ? "block" : "none";
+    document.getElementById("diceInputWrap").style.display = diceForm ? "block" : "none";
+    show("diceLine", diceDone || diceRolling, "flex");
+    show("diceDoneMark", diceDone, "block");
+    show("diceRedoBtn", diceDone, "block");
+    document.getElementById("diceRedoBtn").textContent = ui.diceOpen ? "收起" : "重骰";
+
+    show("whoLine", !!p, "flex");
+    document.getElementById("whoRedoBtn").textContent = ui.whoOpen ? "收起" : "改人";
+    if(p) document.getElementById("whoText").innerHTML = pendingWhoHtml(p);
+    show("stepWho", !p || ui.whoOpen);
+    show("whoHead", !p, "flex");
+
+    show("stepDetail", !!p);
+    show("tilesToggleRow", !fw, "flex");
+    show("taiTagSection", !fw);
+    show("huaStepperWrap", !fw, "flex");
+    show("falseWinHint", fw);
+
+    var discard = !!p && p.method === "discard";
+    var more = document.getElementById("moreBtn");
+    show("moreBtn", !fw);
+    more.textContent = (ui.moreOpen ? "▴ " : "⋯ ") + "其他（" + (!p ? "換位、八仙過海、自摸莊家台" : (discard ? "豹子、一炮多響、攔胡" : "豹子、自摸莊家台")) + "）";
+    show("leopardBlock", !!p && !fw && (ui.moreOpen || ui.leopard.enabled));
+    show("winnersBar", discard && p.winners.length > 1);
+    show("multiWinnerBlock", discard && (ui.moreOpen || (p.intercepted || []).length > 0));
+    show("tableToolsRow", ui.swapMode || (ui.moreOpen && !discard && !fw), "flex");
+    show("swapModeBtn", !p);
+    show("baxianBlock", !p && (ui.moreOpen || ui.baxianPanelOpen));
+    show("lastHandRow", !p, "flex");
+    renderPendingBar();
+  }
+  function namesHtml(list, cls){
+    return list.map(function(n){ return '<span class="'+cls+'">'+escapeHtml(n)+'</span>'; }).join("、");
+  }
+  function pendingWhoHtml(p){
+    if(p.method === "falsewin") return namesHtml([p.declarerName], "lose-name") + " 詐胡";
+    if(p.method === "discard"){
+      return namesHtml([p.loserName], "lose-name") + " 放槍 → " + namesHtml(p.winners.map(function(w){ return w.name; }), "win-name") + " 胡";
+    }
+    return namesHtml([p.winnerName], "win-name") + " 自摸";
+  }
+  // 這手的重點（誰、幾台、多少錢）加確認／取消，固定在導覽列上面。
+  function renderPendingBar(){
+    var game = activeGame(), set = game && activeSet(game), p = ui.pendingHand;
+    var draw = !p && ui.tapPending && ui.tapPending.type === "draw";
+    var on = ui.tab === "game" && !!set && (!!p || draw);
+    show("pendingBar", on, "flex");
+    document.body.classList.toggle("has-pending-bar", on);
+    if(!on) return;
+    var who, money;
+    if(draw){
+      who = "🌊 流局"; money = "沒人胡牌，莊家連莊";
+    }else{
+      who = (ui.editingHandIdx !== null ? "✏️ " : "") + pendingWhoHtml(p);
+      if(p.method === "falsewin"){
+        var f = buildFalseWinRecord(game, set, p.declarerName, ui.tai);
+        money = f.tai + "台　<span class=\"minus\">" + f.deltas[p.declarerName] + "</span>";
+      }else if(p.method === "discard"){
+        money = p.winners.map(function(w){
+          var r = buildHandRecord(game, set, w.name, "discard", p.loserName, computeTotalTaiFor(w), taiTagLabelsFor(w), w.leopard);
+          return (p.winners.length > 1 ? escapeHtml(w.name) + " " : "") + r.effectiveTai + "台　<span class=\"plus\">+" + r.amount + "</span>";
+        }).join("<br>");
+      }else{
+        var r = buildHandRecord(game, set, p.winnerName, p.method, p.loserName, computeTotalTai(), taiTagLabels(p.winnerName), ui.leopard);
+        money = r.effectiveTai + "台　<span class=\"plus\">+" + r.deltas[p.winnerName] + "</span>";
+      }
+    }
+    document.getElementById("pendingBarText").innerHTML = '<div class="pb-who">'+who+'</div><div class="pb-money">'+money+'</div>';
   }
   function renderTaiVal(){
     var label = isFalseWinPending() ? "詐胡罰台" : "其他台";
@@ -5100,7 +5271,7 @@
   function renderHuaVal(){
     var winnerName = currentEditingWinnerName();
     var wind = winnerName ? seatWindFor(winnerName) : null;
-    var hint = wind ? ("（"+WIND_FLOWER_NUMBER[wind]+"花）") : "";
+    var hint = wind ? ("・"+WIND_FLOWER_NUMBER[wind]+"花") : "";
     // 平胡定義上不能有花牌，選了平胡就鎖住「花＋」，順便把可能殘留的
     // 花牌數清掉（跟 renderTaiTags 鎖其他台型是同一套道理）。
     var pinghuOn = pinghuSelected();
@@ -5120,7 +5291,7 @@
     if(ui.leopard.enabled && game){
       var baseTai = Math.round((game.base / game.tai) * 100) / 100;
       document.getElementById("leopardHint").textContent =
-        "開豹子的時候，這手最後的台數會變成「倍數×台數+底」（含莊家台、連莊台全部一起算進去再乘）。底不用另外輸入，直接用開局設定的底÷每台換算，這場是 "+game.base+"÷"+game.tai+" = "+baseTai+" 台。";
+        "這手＝倍數 × 台數（含莊家、連莊台）＋ 底 "+baseTai+" 台（"+game.base+"÷"+game.tai+"）";
     }
   }
 
@@ -5129,8 +5300,17 @@
     var open = ui.tilesPickerOpen;
     var total = 0;
     Object.keys(ui.winningTiles).forEach(function(k){ total += ui.winningTiles[k]; });
-    btn.classList.toggle("selected", open);
-    btn.textContent = "🀄 記錄胡的牌" + (total ? (" ("+total+")") : "");
+    btn.textContent = open ? (total ? "收起" : "不記牌") : (total ? "更換" : "選牌");
+    var tilesNo = document.getElementById("tilesNo");
+    tilesNo.textContent = total ? "✓" : "3";
+    tilesNo.classList.toggle("done", !!total);
+    var tilesHead = document.getElementById("tilesHead");
+    if(tilesHead.firstChild && tilesHead.firstChild.className !== "tiles-head-text"){
+      var headText = document.createElement("span"); headText.className = "tiles-head-text";
+      tilesHead.replaceChild(headText, tilesHead.firstChild);
+    }
+    tilesHead.firstChild.innerHTML = total ? ("胡" + tilesSummaryText(ui.winningTiles)) : "胡哪張";
+    document.getElementById("tilesClearBtn").style.display = total ? "" : "none";
     document.getElementById("tilesPickerBlock").style.display = open ? "block" : "none";
     if(!open) return;
     var grid = document.getElementById("tilesGrid");
@@ -5150,12 +5330,8 @@
     });
     TILE_GROUP_ORDER.forEach(function(g){
       if(!byGroup[g]) return;
-      var label = document.createElement("div");
-      label.className = "tai-tag-group-label";
-      label.textContent = g;
-      grid.appendChild(label);
       var row = document.createElement("div");
-      row.className = "chip-row";
+      row.className = "tile-row9";
       byGroup[g].forEach(function(t){
         var count = ui.winningTiles[t.code] || 0;
         var b = document.createElement("button");
@@ -5177,6 +5353,7 @@
           if(dragonKey && !pinghuSelected() && ui.taiTags.indexOf(dragonKey) === -1){
             ui.taiTags.push(dragonKey);
           }
+          ui.tilesPickerOpen = false; // 牌只會有一張，選好就收成一行，直接接著選台型
           renderGameTab();
           scrollToTaiTagSection();
         });
@@ -5184,7 +5361,6 @@
       });
       grid.appendChild(row);
     });
-    document.getElementById("tilesSummary").innerHTML = tilesSummaryText(ui.winningTiles) || "還沒選牌";
   }
   // 自摸的時候，「自摸莊家台」開關已經自動把莊家台／拉莊台算進 effectiveTai
   // 了（見 buildHandRecord），這時候如果使用者又手動點「莊家」「連莊」
@@ -5677,8 +5853,30 @@
   document.getElementById("toggleSetLogBtn").addEventListener("click", function(){ ui.showSetLog = !ui.showSetLog; renderGameTab(); });
   document.getElementById("toggleDutiesBtn").addEventListener("click", function(){ ui.showDuties = !ui.showDuties; saveShowDuties(ui.showDuties); renderGameTab(); });
 
-  document.getElementById("confirmPendingBtn").addEventListener("click", function(){ commitPendingHand(); });
-  document.getElementById("cancelPendingBtn").addEventListener("click", function(){ cancelPendingHand(); });
+  document.getElementById("confirmPendingBtn").addEventListener("click", function(){
+    if(!ui.pendingHand && ui.tapPending && ui.tapPending.type === "draw"){ commitDraw(); return; }
+    commitPendingHand();
+  });
+  document.getElementById("cancelPendingBtn").addEventListener("click", function(){
+    if(!ui.pendingHand){ ui.tapPending = null; renderGameTab(); return; } // 只是還沒確認的流局，骰子不用重來
+    cancelPendingHand();
+  });
+  document.getElementById("moreBtn").addEventListener("click", function(){ ui.moreOpen = !ui.moreOpen; renderSteps(); });
+  document.getElementById("diceRedoBtn").addEventListener("click", function(){ ui.diceOpen = !ui.diceOpen; renderSteps(); });
+  document.getElementById("whoRedoBtn").addEventListener("click", function(){ ui.whoOpen = !ui.whoOpen; renderSteps(); });
+  Array.prototype.forEach.call(document.querySelectorAll(".tip[data-tip]"), function(tip){
+    var host = document.getElementById(tip.getAttribute("data-tip"));
+    if(!host) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "tip-btn"; b.textContent = "？"; b.setAttribute("aria-label", "說明");
+    b.addEventListener("click", function(e){
+      e.stopPropagation();
+      var open = tip.classList.toggle("open");
+      b.classList.toggle("open", open);
+    });
+    var tail = host.querySelector(".link-btn"); // 標題右邊有「展開」之類的按鈕時，「？」排在它前面
+    if(tail) host.insertBefore(b, tail); else host.appendChild(b);
+  });
   document.getElementById("removeActiveWinnerBtn").addEventListener("click", function(){ removeActiveWinner(); });
 
   // 把set.hands[idx]所在的這一手（或這一組一炮多響，見
@@ -5755,7 +5953,7 @@
       ui.tai = winners[0].tai; ui.taiTags = winners[0].tags.slice(); ui.huaCount = winners[0].huaCount;
       ui.leopard = winners[0].leopard; ui.winningTiles = winners[0].tiles;
     }
-    ui.tilesPickerOpen = true;
+    ui.tilesPickerOpen = !Object.keys(ui.winningTiles).length;
     renderGameTab();
     ensureTilesPickerVisible();
     if(toastMsg) showToast(toastMsg);
@@ -6006,14 +6204,16 @@
   function renderDiceResultDisplay(){
     var resultEl = document.getElementById("diceResult");
     if(!resultEl) return;
-    if(!ui.doorSeat || !ui.diceResultHtml){
+    if(!ui.doorSeat){
       resultEl.style.display = "none";
       return;
     }
-    resultEl.style.display = "block";
+    resultEl.style.display = "";
+    if(!ui.diceResultHtml){ resultEl.textContent = "開門：" + ui.doorSeat; return; }
     resultEl.classList.remove("rolling");
     resultEl.classList.toggle("leopard-hit", !!ui.diceLeopardHit);
-    resultEl.innerHTML = diceTextToHtml(ui.diceResultHtml);
+    resultEl.innerHTML = diceTextToHtml(ui.diceResultHtml).replace("（這手自風照這家算）", "")
+      .replace("<small", '<span class="dice-info"><small') + "</span>";
   }
   // 三顆骰子排序後剛好是連續三個數字（例如1,2,3或2,3,4），就是骰規，
   // 自動幫忙勾上「骰規」台型——跟莊家/連莊自動加一樣，使用者還是可以
@@ -6072,12 +6272,11 @@
     renderTaiTags();
     renderHuaVal();
     renderLeopardUi(game);
-    // 這裡故意不自動捲到選贏家的手勢區：真的骰骰子（網站隨機骰）的話，
-    // 使用者要先看清楚畫面上骰出來的點數是多少，捲走反而讓人找不到剛
-    // 骰出來的結果；手動輸入點數的情境，人是真的拿著實體骰子骰，點數
-    // 早就知道了（畫面上的數字只是順便記錄，不是靠這個才知道骰出
-    // 什麼），捲到記錄一手不會有問題，那段捲動留在addManualDiceValue
-    // 自己的呼叫端做，不要兩個入口共用這裡統一捲。
+    ui.diceOpen = false;
+    renderSteps();
+    // 骰完結果縮成卡片最上面的一行，把卡片對齊畫面上緣，點數、開門跟四家
+    // 卡片就同時看得到，不用自己捲。
+    scrollToRecordCard();
   }
   document.getElementById("diceRollBtn").addEventListener("click", function(){
     if(diceRolling) return;
@@ -6093,15 +6292,16 @@
     resultEl.style.display = "block";
     resultEl.classList.remove("leopard-hit");
     resultEl.classList.add("rolling");
+    renderSteps();
     var finalValues = [1,2,3].map(function(){ return 1 + Math.floor(Math.random()*6); });
     var ticks = 0, maxTicks = 10;
     var timer = setInterval(function(){
       ticks++;
       if(ticks >= maxTicks){
         clearInterval(timer);
+        diceRolling = false;
         renderDiceResult(finalValues);
         btn.disabled = false;
-        diceRolling = false;
         // 骰完就把「自己輸入」的點數按鈕收起來，避免真的骰完之後手滑
         // 點到下面殘留顯示的數字按鈕，把剛骰好的結果悄悄蓋掉。要手動
         // 輸入的話再點一次「✏️ 自己輸入」展開就好。
@@ -6125,6 +6325,7 @@
   var manualDiceValues = [];
   function renderManualDiceInputUi(){
     var hintEl = document.getElementById("diceInputHint");
+    document.getElementById("diceInputClearBtn").parentNode.style.display = manualDiceValues.length ? "" : "none"; // 還沒點就沒東西好清
     if(manualDiceValues.length === 0){
       hintEl.textContent = "依序點選骰出的三顆點數";
     }else{
@@ -6146,11 +6347,6 @@
       // 情境；手動輸入完直接收起來反而不方便——可能想繼續用手動輸入記
       // 下一手、或是想確認一下剛剛點的三顆點數對不對，收起來還要重新點
       // 「自己輸入」才能再打開。
-      // 手動輸入點完三顆才捲到選贏家的手勢區：這是真的拿實體骰子骰的
-      // 情境，點數早就知道了，不用靠畫面上顯示的數字，捲過去直接接著
-      // 記這一手沒問題——跟網站隨機骰（diceRollBtn那邊）不一樣，那邊
-      // 要留在原地讓人看清楚剛骰出來的點數，不會自動捲走。
-      scrollToGestureGrid();
       return;
     }
     renderManualDiceInputUi();
@@ -6557,7 +6753,6 @@
   function renderMultiWinnerBlock(p, game){
     var block = document.getElementById("multiWinnerBlock");
     if(!p || p.method !== "discard"){ block.style.display = "none"; return; }
-    block.style.display = "block";
     var listRow = document.getElementById("winnersListRow");
     listRow.innerHTML = "";
     p.winners.forEach(function(w, idx){
@@ -6565,12 +6760,10 @@
       b.type = "button";
       var isActive = idx === p.activeWinnerIdx;
       b.className = "chip" + (isActive ? " chip-selected" : "");
-      b.textContent = w.name + (p.winners.length > 1 && isActive ? "（編輯中）" : "");
+      b.textContent = w.name;
       b.addEventListener("click", function(){ switchActiveWinner(idx); });
       listRow.appendChild(b);
     });
-    var removeBtn = document.getElementById("removeActiveWinnerBtn");
-    removeBtn.style.display = p.winners.length > 1 ? "block" : "none";
 
     var addRow = document.getElementById("addWinnerChips");
     addRow.innerHTML = "";
@@ -6743,7 +6936,6 @@
 
     renderDuties(game);
     renderSuits(game);
-    renderFalseWinModeUi();
     renderTaiVal();
     renderHuaVal();
     renderLeopardUi(game);
@@ -6765,10 +6957,11 @@
     var gameTotals = (hasCarryIn || game.sets.length > 1) ? computeGameTotals(game) : null;
 
     document.getElementById("inputModeToggleBtn").textContent = ui.inputMode === "tap" ? "👆 改用手勢" : "🖱️ 改用點選";
-    var tapRow = document.getElementById("tapInputRow");
     var tapHint = document.getElementById("tapInputHint");
-    tapRow.style.display = ui.inputMode === "tap" ? "flex" : "none";
-    if(ui.inputMode === "tap"){
+    if(ui.swapMode){
+      tapHint.textContent = "點兩張卡片互換位置，好了再按「換位中」。";
+      tapHint.style.display = "block";
+    }else{
       var tp = ui.tapPending;
       var tapSelfBtnEl = document.getElementById("tapSelfBtn");
       var tapDiscardBtnEl = document.getElementById("tapDiscardBtn");
@@ -6776,23 +6969,22 @@
       tapSelfBtnEl.classList.toggle("selected", !!(tp && tp.type === "self"));
       tapDiscardBtnEl.classList.toggle("selected", !!(tp && tp.type === "discard"));
       tapFalseWinBtnEl.classList.toggle("selected", !!(tp && tp.type === "falsewin"));
+      document.getElementById("drawBtn").classList.toggle("selected", !!(tp && tp.type === "draw"));
       if(tp && tp.type === "self"){
-        tapHint.textContent = "點任何一位的卡片，記他自摸。";
+        tapHint.textContent = "👇 點自摸的人";
         tapHint.style.display = "block";
       }else if(tp && tp.type === "falsewin"){
-        tapHint.textContent = "點任何一位的卡片，記他詐胡（不是真的胡牌，要賠三家）。";
+        tapHint.textContent = "👇 點詐胡的人";
         tapHint.style.display = "block";
       }else if(tp && tp.type === "discard" && !tp.winner){
-        tapHint.textContent = "先點誰胡牌。";
+        tapHint.textContent = "👇 先點胡牌的人";
         tapHint.style.display = "block";
       }else if(tp && tp.type === "discard" && tp.winner){
-        tapHint.textContent = "再點誰放槍給「"+tp.winner+"」（再點一次「"+tp.winner+"」可以取消重選）。";
+        tapHint.textContent = "👇 "+tp.winner+" 胡，再點放槍的人";
         tapHint.style.display = "block";
       }else{
         tapHint.style.display = "none";
       }
-    }else{
-      tapHint.style.display = "none";
     }
 
     var grid = document.getElementById("gestureGrid");
@@ -6817,7 +7009,7 @@
           if(pending.loserName === name) cardCls += " pending-loser";
         }
       }
-      if(ui.inputMode === "tap" && ui.tapPending && ui.tapPending.type === "discard" && ui.tapPending.winner === name){
+      if(ui.tapPending && ui.tapPending.type === "discard" && ui.tapPending.winner === name){
         cardCls += " pending-winner";
       }
       card.className = cardCls;
@@ -6875,6 +7067,7 @@
     });
 
     renderPendingPreview(game, set);
+    renderSteps();
 
     document.getElementById("swapModeBtn").classList.toggle("selected", ui.swapMode);
     document.getElementById("swapModeBtn").textContent = ui.swapMode ? "🔁 換位中" : "🔁 換位";
@@ -7050,6 +7243,7 @@
   function renderGameTab(){
     renderTableSwitcher();
     var game = activeGame();
+    if(!game){ ui.tapPending = null; renderPendingBar(); }
     // 這個彈出視窗獨立掛在畫面最外層（不是本局卡片的子元素），這樣才能蓋住
     // 整個畫面而不是被卡進捲動內容裡；因此開關狀態要在這裡統一同步，
     // 不能只靠 renderActiveSet（沒有進行中的牌局時它根本不會被呼叫，
@@ -9034,18 +9228,14 @@
     });
     TILE_GROUP_ORDER.forEach(function(g){
       if(!byGroup[g]) return;
-      var label = document.createElement("div");
-      label.className = "tai-tag-group-label";
-      label.textContent = g;
-      grid.appendChild(label);
       var row = document.createElement("div");
-      row.className = "chip-row";
+      row.className = "tile-row9";
       byGroup[g].forEach(function(t){
         var count = ui.tingpaiTiles[t.code] || 0;
         var b = document.createElement("button");
         b.type = "button";
         b.className = "chip chip-tile" + (count > 0 ? " chip-selected" : "");
-        b.innerHTML = tileGlyph(t.code) + (count > 0 ? ("×"+count) : "");
+        b.innerHTML = tileGlyph(t.code) + '<span class="tile-count">' + (count > 0 ? ("×"+count) : "") + '</span>';
         b.disabled = count >= 4 || atMax;
         b.addEventListener("click", function(){ addTingpaiTile(t.code); });
         row.appendChild(b);
