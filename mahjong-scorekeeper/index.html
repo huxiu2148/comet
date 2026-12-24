@@ -345,8 +345,11 @@
   .more-btn{ display:block; width:100%; text-align:center; padding:12px 4px; color: var(--ink-soft); }
 
   #leopardPick{ padding:10px 0 12px; border-bottom:1px solid var(--border); }
-  .mult-row{ display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:6px; }
-  .mult-row .btn{ min-height:44px; padding:6px 0; font-size:.86rem; white-space:nowrap; }
+  .mult-row{ display:flex; align-items:center; gap:8px; }
+  .mult-row input[type=text]{ width:96px; min-height:48px; text-align:center; font-size:1.4rem; font-weight:700; padding:4px 8px; }
+  .mult-row.off input, .mult-row.off .mult-unit{ opacity:.4; }
+  .mult-unit{ font-size:1rem; font-weight:700; }
+  .mult-row .btn{ margin-left:auto; min-height:48px; padding:6px 22px; }
   .mult-row .btn.selected{ background: var(--accent); border-color: var(--accent); color:#fff; }
 
   /* 說明預設收起來，點標題旁邊的「？」才展開 */
@@ -870,7 +873,11 @@
           <!-- 骰到豹子當下就喊倍數，所以在這一步選，不用等選完人。 -->
           <div id="leopardPick" style="display:none;">
             <div class="step-head">🐆 骰到豹子，這手幾倍？</div>
-            <div class="mult-row" id="leopardPickRow"></div>
+            <div class="mult-row" id="leopardPickRow">
+              <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" id="leopardMultInput" aria-label="豹子倍數" autocomplete="off">
+              <span class="mult-unit">倍</span>
+              <button type="button" class="btn btn-outline" id="leopardOffBtn">不算</button>
+            </div>
           </div>
         </div>
 
@@ -1303,7 +1310,7 @@
       <li>中、發、白跟自風、圈風都拆成各自獨立的台型，同一手如果中了不只一種（例如中跟發都碰到、或自風跟圈風剛好都命中），把對應的每個都點下去就會自動加總，不用擔心只能算一種。自風、圈風這兩個按鈕會直接顯示實際是哪個風（例如「自風(南)」「圈風(東)」），不用自己換算；圈風預設東風圈，而且會自動輪：莊家真的輪完一圈（不算連莊）、繞回這將一開始的第一位莊家時，圈風會自動跳下一個（東→南→西→北→中→發→白，跳到白之後不會再自動跳，固定住）；想自己手動改，可以在「⚙️ 牌局設定」裡點「🀄 圈風」直接選，手動改只會改這個標籤，不會影響莊家或連莊，莊家還是照原本的輪替繼續，之後輪完一圈也還是會接著從手動改的那個風繼續自動跳下去；按「再開一將」（就算延續座位）則是重新開始一圈，莊家跟圈風都會重設回東家、東風，不會把上一將結束時已經跳到的圈風帶過來。花牌則因為同一手可能不只一張（最多2張），改用專門的「花牌」加減鈕記錄實際張數，張數要自己點+/-記，不會自動幫你帶入；加減鈕旁邊會順便顯示這手自風對應的號碼（自風東=1花、南=2花、西=3花、北=4花）純粹給你對照用。記上去之後，台型會顯示成「4花+2」這種「自風對應號碼花+對應台數」的寫法——前面的號碼是這手自風算出來的，不是張數；後面的台數才是照張數算出來的（2張就是+2）。</li>
       <li><b>自風怎麼算</b>：自風不是看座位固定的門風，是照「開門」算的——骰骰子（或自己輸入點數）骰出來的點數，從莊家開始、逆時針數到第幾個人就是開門，開門那位這手就變成「虛擬東」，自風照這個重新算（開門自己是自風東，往下接著南西北）。骰的結果只對「這一手」有效，畫面會順便顯示「開門：某某」；這手一記上去（或流局、換莊家、開新的一將）就會失效，下一手要重新骰過才有新的開門，不然自風會先退回用固定座位當預設。圈風不受開門影響，照本局設定的圈風算，兩者沒關係。</li>
       <li>記錯了可以按「刪上一手」，只會刪掉最新那一手；如果是台型/贏家/放槍者/記錄的牌點錯，按「✏️ 改上一手」（或單場紀錄裡每一手下面的「✏️ 編輯這一手」，任何一手都可以點，不限最新那手）更快——會把原本點好的內容（贏家、方法、台數、台型標籤、記錄的牌、骰過的點數跟開門）重新載回記錄表單，不用重新骰骰子，調整好直接按「確認」就會改回去，不用整手重點（骰過的點數也會記在這手的紀錄上，單場紀錄裡每一手下面都會看到「🎲 共X點・開門：Y」）。中間其他手也能編輯：如果改完之後「連莊／換莊」的結果跟原來一樣（例如原本是莊家自摸連莊，改完還是連莊），後面每一手完全不受影響；如果真的改變了連莊／換莊的結果（例如發現贏家/放槍者原本記反了，正確答案本來就該換莊），按確認記錄的時候會自動把後面每一手的莊家／連莊／圈風都往後重新算一次，如果因此有哪幾手的金額真的跟著變動（不是只是莊家標籤換人），會先跳出來請你確認要不要套用，沒有變動的話直接套用不會多問。這套自動重算目前還不支援後面剛好有一炮多響那組的情況，遇到的話會提示改用「刪上一手」一路刪回那一手、調整好之後重新往後補記。補記的總輸贏、流局、詐胡、一炮多響那組目前還沒有結構化資料可以編輯，點了會提示改用「刪上一手」。</li>
-      <li><b>🎲 骰骰子</b>：依序點三顆骰子的點數就好；手邊沒有骰子的話，按右邊的「網站骰」會隨機骰三顆。兩種都會自動判斷豹子（三顆一樣）和骰規（三顆連號），也會拿去算這手的開門。骰到豹子時，下面會直接出現倍數讓你選（預設2倍，不想算就按「不算」）；選完人之後要改，按骰子那行的「重骰」或「⋯ 其他」，要更高的倍數也在「其他」裡調。</li>
+      <li><b>🎲 骰骰子</b>：依序點三顆骰子的點數就好；手邊沒有骰子的話，按右邊的「網站骰」會隨機骰三顆。兩種都會自動判斷豹子（三顆一樣）和骰規（三顆連號），也會拿去算這手的開門。骰到豹子時，下面會直接出現倍數，點一下輸入數字就好（預設2倍，不想算就按「不算」，再按一次恢復）；選完人之後要改，按骰子那行的「重骰」就會再出現。</li>
       <li><b>🀄 胡哪張</b>：萬／筒／條／字牌各一排，點一張就會收起來；點錯按「更換」，不想記就按「不記牌」。</li>
     </ul>
 
@@ -5383,17 +5390,11 @@
     }
   }
   function renderLeopardUi(game){
-    var pickRow = document.getElementById("leopardPickRow");
-    pickRow.innerHTML = "";
-    [0, 2, 3, 4, 5, 6].forEach(function(m){
-      var b = document.createElement("button");
-      b.type = "button";
-      var on = m ? (ui.leopard.enabled && ui.leopard.multiplier === m) : !ui.leopard.enabled;
-      b.className = "btn btn-outline" + (on ? " selected" : "");
-      b.textContent = m ? (m + "倍") : "不算";
-      b.addEventListener("click", function(){ setLeopard(!!m, m || 2); renderGameTab(); });
-      pickRow.appendChild(b);
-    });
+    // 正在打字的時候不要改輸入框的內容，不然打到一半會被蓋掉。
+    var multInput = document.getElementById("leopardMultInput");
+    if(document.activeElement !== multInput) multInput.value = ui.leopard.multiplier;
+    document.getElementById("leopardPickRow").classList.toggle("off", !ui.leopard.enabled);
+    document.getElementById("leopardOffBtn").classList.toggle("selected", !ui.leopard.enabled);
     var btn = document.getElementById("leopardBtn");
     btn.classList.toggle("selected", ui.leopard.enabled);
     btn.textContent = "🐆 豹子 " + (ui.leopard.enabled ? "✓" : "✕");
@@ -5772,7 +5773,7 @@
   });
   document.getElementById("editTagsLeopardMultPlus").addEventListener("click", function(){
     if(!ui.tagEditTarget) return;
-    ui.tagEditTarget.leopard.multiplier = Math.min(20, ui.tagEditTarget.leopard.multiplier + 1);
+    ui.tagEditTarget.leopard.multiplier = ui.tagEditTarget.leopard.multiplier + 1;
     renderTagEditModal();
   });
   document.getElementById("editTagsHuaMinus").addEventListener("click", function(){
@@ -5902,8 +5903,25 @@
   document.getElementById("huaMinus").addEventListener("click", function(){ ui.huaCount = Math.max(0, ui.huaCount-1); renderGameTab(); });
   document.getElementById("huaPlus").addEventListener("click", function(){ ui.huaCount = Math.min(2, ui.huaCount+1); renderGameTab(); });
   document.getElementById("leopardBtn").addEventListener("click", function(){ setLeopard(!ui.leopard.enabled, ui.leopard.multiplier); renderGameTab(); });
+  (function(){
+    var input = document.getElementById("leopardMultInput");
+    input.addEventListener("focus", function(){ input.select(); }); // 點進去直接打新的數字，不用先刪掉舊的
+    input.addEventListener("input", function(){
+      var v = input.value.replace(/[^0-9]/g, "");
+      if(v !== input.value) input.value = v;
+      var n = parseInt(v, 10);
+      if(n >= 1){ setLeopard(true, n); renderGameTab(); }
+    });
+    // 清空或打 0 就離開的話，倍數維持原本的，把數字放回去。
+    input.addEventListener("blur", function(){ input.value = ui.leopard.multiplier; });
+    input.addEventListener("keydown", function(e){ if(e.key === "Enter") input.blur(); });
+    document.getElementById("leopardOffBtn").addEventListener("click", function(){
+      setLeopard(!ui.leopard.enabled, ui.leopard.multiplier);
+      renderGameTab();
+    });
+  })();
   document.getElementById("leopardMultMinus").addEventListener("click", function(){ setLeopard(true, Math.max(1, ui.leopard.multiplier-1)); renderGameTab(); });
-  document.getElementById("leopardMultPlus").addEventListener("click", function(){ setLeopard(true, Math.min(20, ui.leopard.multiplier+1)); renderGameTab(); });
+  document.getElementById("leopardMultPlus").addEventListener("click", function(){ setLeopard(true, ui.leopard.multiplier+1); renderGameTab(); });
   document.getElementById("tilesToggleBtn").addEventListener("click", function(){ ui.tilesPickerOpen = !ui.tilesPickerOpen; renderGameTab(); });
   document.getElementById("tilesClearBtn").addEventListener("click", function(){ ui.winningTiles = {}; renderGameTab(); });
   document.getElementById("taiSortToggleBtn").addEventListener("click", function(){
