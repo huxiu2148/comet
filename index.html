@@ -635,7 +635,10 @@
   /* 多裝置同桌時，先動作的裝置鎖住這桌，其他裝置唯讀——避免兩台裝置
      同時操作同一桌互相干擾（例如A剛確認的那手，B還留著舊畫面繼續動
      作，導致重複記一次）。唯讀只擋互動，畫面內容照常顯示、照常同步。 */
-  #activeGamePanelContent.locked-readonly{ pointer-events:none; opacity:.55; }
+  /* 別人正在記的時候：畫面跟對方一模一樣，只是點不動 */
+  #activeGamePanelContent.locked-readonly{ pointer-events:none; }
+  .lock-line{ display:flex; align-items:center; gap:10px; max-width:560px; margin:0 auto; padding:6px 14px; background:#fff3cd; color:#6b5a1e; font-size:.8rem; font-weight:700; }
+  .lock-line .link-btn{ margin-left:auto; flex:none; color:#6b5a1e; text-decoration:underline; }
 </style>
 </head>
 <body>
@@ -788,10 +791,6 @@
     </div>
 
     <div id="activeGamePanel" style="display:none;">
-      <div id="tableLockBanner" class="card" style="display:none; background:#fff3cd; border:1px solid #e0c36a;">
-        <p class="hint-text" id="tableLockBannerText" style="margin:0; color:#6b5a1e;"></p>
-        <button type="button" class="link-btn" id="tableLockForceBtn" style="margin-top:6px;">⚠️ 強制取得控制權</button>
-      </div>
       <div id="activeGamePanelContent">
       <div class="card">
         <div class="game-head">
@@ -1170,6 +1169,10 @@
 </div>
 
 <div class="bottom-dock">
+<div id="tableLockBanner" class="lock-line" style="display:none;">
+  <span id="tableLockBannerText">👀 另一支手機正在記，畫面會即時跟著變</span>
+  <button type="button" class="link-btn" id="tableLockForceBtn">換我記</button>
+</div>
 <div id="pendingBar" class="pending-bar" style="display:none;">
   <div class="pending-bar-text" id="pendingBarText"></div>
   <button type="button" class="btn btn-outline" id="cancelPendingBtn">取消</button>
@@ -1278,6 +1281,8 @@
     <h3>🔄 多裝置同步</h3>
     <ul>
       <li>記錄的牌局、還沒確認的這手、開局前的草稿都會即時同步到雲端，不同裝置打開同一個網址應該都會自動看到一樣的畫面，不用手動按什麼。</li>
+      <li><b>一起看、輪流記</b>：從骰第一顆骰子開始，選了誰、哪張牌、什麼台型，其他手機都會即時看到一樣的畫面，中途才打開也一樣。有人選好人、正在記的時候，其他手機下面會出現「👀 另一支手機正在記」，這時只能看；對方按確認或取消之後，誰都可以馬上接著記。要中途接手就按「換我記」，選好的內容會留著。</li>
+      <li>手機從背景切回來會自動重新連線抓最新的；最上面顯示「☁️ 重新連線中…」時，看到的可能還不是最新的，等它變回「☁️ 雲端已同步」就好。</li>
       <li>如果網路不穩、或懷疑另一台裝置的畫面卡住沒跟上，畫面最上面、雲端狀態旁邊有一顆「🔄 更新」，每個分頁都有，按一下會強制重新整理、重新接上雲端拿最新資料；「設定」分頁下面「☁️ 雲端狀態」裡也有同樣功能的按鈕，下面多了幾行小字顯示「最後收到雲端資料」「最後成功寫入雲端」的時間，如果曾經同步失敗還會多一行錯誤內容。還沒連上雲端（一直顯示「連線中…」）的時候，會多顯示「身份驗證」「開始監聽雲端」這兩步各自完成了沒，方便分辨是卡在哪一步；如果卡超過10秒還是連不上，會自動換成「☁️ 連線逾時」並提示可能原因；身份驗證跟即時資料庫是連到不同網域的兩段連線，卡在前者通常是擋了 Google 的驗證服務，卡在後者（驗證已完成、但監聽一直沒回應）通常是防火牆特別擋了即時連線這類流量，提示內容會分開講不會講錯，不用一直等著猜；重新整理都解決不了的話，這幾行可以直接回報。</li>
     </ul>
 
@@ -1319,7 +1324,7 @@
       <li>「自摸莊家台」開關（在「⋯ 其他」裡）：開著的話，自摸會自動算莊家台／拉莊台，這時候「莊家」「連莊」台型會反灰鎖住（避免手動又點一次重複算）。莊家自己自摸贏，這是贏家多贏的台數，三家一起多付；換成別人自摸打斷莊家連莊，這其實是莊家單獨要多付的錢，不會算進贏家的台數裡，畫面上會分開寫「含拉莊台」跟「莊家多付拉莊台」。放槍的話沒有這個開關，但如果胡牌的人、或是放槍的人剛好是莊家，「莊家」「連莊」台型會自動先幫忙勾好（連莊的話兩個都勾），不用自己再手動點；不想算的話可以自己點掉取消。</li>
       <li>中、發、白跟自風、圈風都拆成各自獨立的台型，同一手如果中了不只一種（例如中跟發都碰到、或自風跟圈風剛好都命中），把對應的每個都點下去就會自動加總，不用擔心只能算一種。自風、圈風這兩個按鈕會直接顯示實際是哪個風（例如「自風(南)」「圈風(東)」），不用自己換算；圈風預設東風圈，而且會自動輪：莊家真的輪完一圈（不算連莊）、繞回這將一開始的第一位莊家時，圈風會自動跳下一個（東→南→西→北→中→發→白，跳到白之後不會再自動跳，固定住）；想自己手動改，可以在「⚙️ 牌局設定」裡點「🀄 圈風」直接選，手動改只會改這個標籤，不會影響莊家或連莊，莊家還是照原本的輪替繼續，之後輪完一圈也還是會接著從手動改的那個風繼續自動跳下去；按「再開一將」（就算延續座位）則是重新開始一圈，莊家跟圈風都會重設回東家、東風，不會把上一將結束時已經跳到的圈風帶過來。花牌則因為同一手可能不只一張（最多2張），改用專門的「花牌」加減鈕記錄實際張數，張數要自己點+/-記，不會自動幫你帶入；加減鈕旁邊會順便顯示這手自風對應的號碼（自風東=1花、南=2花、西=3花、北=4花）純粹給你對照用。記上去之後，台型會顯示成「4花+2」這種「自風對應號碼花+對應台數」的寫法——前面的號碼是這手自風算出來的，不是張數；後面的台數才是照張數算出來的（2張就是+2）。</li>
       <li><b>自風怎麼算</b>：自風不是看座位固定的門風，是照「開門」算的——骰骰子（或自己輸入點數）骰出來的點數，從莊家開始、逆時針數到第幾個人就是開門，開門那位這手就變成「虛擬東」，自風照這個重新算（開門自己是自風東，往下接著南西北）。骰的結果只對「這一手」有效，畫面會順便顯示「開門：某某」；這手一記上去（或流局、換莊家、開新的一將）就會失效，下一手要重新骰過才有新的開門，不然自風會先退回用固定座位當預設。圈風不受開門影響，照本局設定的圈風算，兩者沒關係。</li>
-      <li>記錯了可以按「刪上一手」，只會刪掉最新那一手；如果是台型/贏家/放槍者/記錄的牌點錯，按「✏️ 改上一手」（或單場紀錄裡每一手下面的「✏️ 編輯這一手」，任何一手都可以點，不限最新那手）更快——會把原本點好的內容（贏家、方法、台數、台型標籤、記錄的牌、骰過的點數跟開門）重新載回記錄表單，不用重新骰骰子，調整好直接按「確認」就會改回去，不用整手重點（骰過的點數也會記在這手的紀錄上，單場紀錄裡每一手下面都會看到「🎲 共X點・開門：Y」）。中間其他手也能編輯：如果改完之後「連莊／換莊」的結果跟原來一樣（例如原本是莊家自摸連莊，改完還是連莊），後面每一手完全不受影響；如果真的改變了連莊／換莊的結果（例如發現贏家/放槍者原本記反了，正確答案本來就該換莊），按確認記錄的時候會自動把後面每一手的莊家／連莊／圈風都往後重新算一次，如果因此有哪幾手的金額真的跟著變動（不是只是莊家標籤換人），會先跳出來請你確認要不要套用，沒有變動的話直接套用不會多問。這套自動重算目前還不支援後面剛好有一炮多響那組的情況，遇到的話會提示改用「刪上一手」一路刪回那一手、調整好之後重新往後補記。補記的總輸贏、流局、詐胡、一炮多響那組目前還沒有結構化資料可以編輯，點了會提示改用「刪上一手」。</li>
+      <li>記錯了可以按「刪上一手」，只會刪掉最新那一手；如果是台型/贏家/放槍者/記錄的牌點錯，按「✏️ 改上一手」（或單場紀錄裡每一手下面的「✏️ 編輯這一手」，任何一手都可以點，不限最新那手）更快——會把原本點好的內容（贏家、方法、台數、台型標籤、記錄的牌、骰過的點數跟開門）重新載回記錄表單，不用重新骰骰子，調整好直接按「確認」就會改回去，不用整手重點（骰過的點數也會記在這手的紀錄上，單場紀錄裡每一手下面都會看到「🎲 共X點・開門：Y」）。現在這手已經骰了骰子、甚至選好人了，也可以先去改上一手，改完（或取消）這手的內容都還在；如果上一手改了之後莊家換人，開門會照同樣的點數重新算。中間其他手也能編輯：如果改完之後「連莊／換莊」的結果跟原來一樣（例如原本是莊家自摸連莊，改完還是連莊），後面每一手完全不受影響；如果真的改變了連莊／換莊的結果（例如發現贏家/放槍者原本記反了，正確答案本來就該換莊），按確認記錄的時候會自動把後面每一手的莊家／連莊／圈風都往後重新算一次，如果因此有哪幾手的金額真的跟著變動（不是只是莊家標籤換人），會先跳出來請你確認要不要套用，沒有變動的話直接套用不會多問。這套自動重算目前還不支援後面剛好有一炮多響那組的情況，遇到的話會提示改用「刪上一手」一路刪回那一手、調整好之後重新往後補記。補記的總輸贏、流局、詐胡、一炮多響那組目前還沒有結構化資料可以編輯，點了會提示改用「刪上一手」。</li>
       <li><b>已經結束的將、歷史牌局</b>要改台型或豹子：按那一手前面的「🏷️」，下面會列出每個人的金額從多少變多少，按「確認更新」就會連同總輸贏一起改。只想補標籤、不想動錢的話，把「💰 金額一起重算」關掉。</li>
       <li><b>🎲 骰骰子</b>：依序點三顆骰子的點數就好；手邊沒有骰子的話，按右邊的「網站骰」會隨機骰三顆。兩種都會自動判斷豹子（三顆一樣）和骰規（三顆連號），也會拿去算這手的開門。骰到豹子時，下面會直接出現倍數，按 －／＋ 或點中間直接輸入數字（預設2倍，不想算就按「不算」，再按一次恢復）；選完人之後要改，按骰子那行的「重骰」就會再出現。</li>
       <li><b>🀄 胡哪張</b>：萬／筒／條／字牌各一排，點一張就會收起來；點錯按「更換」，不想記就按「不記牌」。</li>
@@ -1810,9 +1815,16 @@
   // 鎖超過這個時間沒有任何裝置續約，就視為失效、自動解鎖——不然持有鎖
   // 的那台裝置如果中途關掉App、斷線、沒電，其他裝置會永遠卡在唯讀。
   var TABLE_LOCK_TTL_MS = 60000;
+  // 各手機的時鐘不一定準，鎖的時間一律用伺服器時間比。
+  var serverTimeOffset = 0;
+  function nowMs(){ return Date.now() + serverTimeOffset; }
+  // 只有對方真的正在記一手（選好人還沒確認）或正在換位時才算鎖住；記完、
+  // 取消、或只是改個分工，其他人馬上就能接著操作，不用等逾時。
   function isLockedByOther(game){
-    return !!(game && game.activeLock && game.activeLock.deviceId !== DEVICE_ID &&
-      (Date.now() - game.activeLock.at) < TABLE_LOCK_TTL_MS);
+    if(!game || !game.activeLock || game.activeLock.deviceId === DEVICE_ID) return false;
+    if(nowMs() - game.activeLock.at >= TABLE_LOCK_TTL_MS) return false;
+    var set = activeSet(game);
+    return !!(set && ((set.pending && set.pending.pendingHand) || set.swap));
   }
   // 這台裝置要對這桌做動作之前先呼叫一次：如果鎖目前握在別的裝置手上
   // （還沒過期），擋下來、跳toast提示，不實際執行動作；否則幫這台裝置
@@ -1821,7 +1833,7 @@
   function blockIfLockedByOther(game){
     if(!game) return false;
     if(isLockedByOther(game)){
-      showToast("🔒 另一台裝置正在操作這桌，目前唯讀。可以切換到別桌，或等對方動作完成、鎖定逾時後自動恢復。");
+      showToast("👀 另一支手機正在記，等對方按確認，或按下面的「換我記」。");
       return true;
     }
     claimTableLock(game);
@@ -1843,10 +1855,10 @@
   }
   function claimTableLock(game){
     if(!game) return;
-    if(game.activeLock && game.activeLock.deviceId === DEVICE_ID && (Date.now() - game.activeLock.at) < 5000){
+    if(game.activeLock && game.activeLock.deviceId === DEVICE_ID && (nowMs() - game.activeLock.at) < 5000){
       return; // 剛續約過沒多久，不用每個小動作都重新發一次雲端寫入
     }
-    var lock = { deviceId: DEVICE_ID, at: Date.now() };
+    var lock = { deviceId: DEVICE_ID, at: nowMs() };
     // 這裡只是幫鎖續約時間，不是使用者會看到變化的那種操作（唯讀橫幅
     // 只看「別人的鎖」，不看自己剛續約的時間戳），所以不要走
     // deepClone(state)+applyLocally()那套「整份換掉、觸發renderAll()
@@ -1871,7 +1883,7 @@
   // 權——不等 isLockedByOther 的判斷，直接覆蓋。
   function claimTableLockForced(game){
     if(!game) return;
-    var lock = { deviceId: DEVICE_ID, at: Date.now() };
+    var lock = { deviceId: DEVICE_ID, at: nowMs() };
     var newState = deepClone(state);
     var ng = newState.games.filter(function(g){ return g.id === game.id; })[0];
     if(!ng) return;
@@ -1880,6 +1892,8 @@
     var gi = newState.games.indexOf(ng);
     if(gi === -1) return;
     pushScopedCloudField("games/"+gi+"/activeLock", lock);
+    var set = activeSet(ng);
+    if(set && ui.pendingHand) pushPendingSnapshotToCloud(ng.id, set.id);
     renderGameTab();
   }
 
@@ -2058,7 +2072,12 @@
   function normalizePending(p){
     if(!p || typeof p !== "object") return null;
     var ph = p.pendingHand;
-    if(!ph || typeof ph !== "object") return null;
+    if(!ph || typeof ph !== "object"){
+      // 還沒選人，但已經骰了骰子、或按了自摸／放槍／流局，也要讓大家看到。
+      if(!p.doorSeat && !p.tapPending && !p.parked && !(Array.isArray(p.manualDice) && p.manualDice.length)) return null;
+      p.pendingHand = null;
+      return p;
+    }
     // 這份資料是從雲端整份覆蓋進來的，不像本機建立時一定是用
     // recordSelfDrawGesture／recordDiscardGesture 那套固定形狀——舊版本
     // 寫進去的殘留資料欄位可能不齊全，少了欄位會讓 renderPendingPreview
@@ -2206,7 +2225,12 @@
       ds.defaultTai = migratedGame.tai;
       return ds;
     }
-    if(!Array.isArray(parsed.games)) return null;
+    // 雲端不存空陣列：最後一場牌局被刪掉之後 games 會整個不見，要當成空的，
+    // 不然其他手機會一直停在刪掉之前的畫面。
+    if(!Array.isArray(parsed.games)){
+      if(parsed.games || !Array.isArray(parsed.roster)) return null;
+      parsed.games = [];
+    }
     var s = {};
     s.roster = (Array.isArray(parsed.roster) && parsed.roster.length) ? parsed.roster.map(function(r){
       return {
@@ -2294,6 +2318,7 @@
       hint="超過"+Math.round(CONNECT_TIMEOUT_MS/1000)+"秒還是連不上雲端資料庫。"+stuckReason+"不是程式本身的問題。可以試試看換成行動網路、暫時關掉廣告攔截套件，或檢查路由器/瀏覽器有沒有擋住 googleapis.com 或 firebasedatabase.app；這段期間資料仍會照常存在這台裝置本機。";
     }
     else if(!cloudReady){ text="☁️ 連線中…"; cls="syncing"; hint="正在連線雲端資料庫…"; }
+    else if(cloudConnected === false){ text="☁️ 重新連線中…"; cls="syncing"; hint="跟雲端的連線斷了，正在重新連線；這段時間看到的可能不是最新的，連上之後會自動更新。"; }
     else if(syncing){ text="☁️ 同步中…"; cls="syncing"; hint="正在把最新資料同步到雲端…"; }
     else{ text="☁️ 雲端已同步"; cls="synced"; hint="資料已同步到雲端，任何裝置打開同一個網址都會看到最新內容。"; }
     var el = document.getElementById("cloudBadge");
@@ -2328,29 +2353,158 @@
     renderAll();
   }
 
-  function commitState(newState){
-    // 如果剛好緊接在 claimTableLock 續約鎖之後呼叫（常見：確認記錄/
-    // 各種動作前都先續約一次鎖），newState 已經是從套用過續約之後的
-    // state deepClone 出來的，這次整份寫入本身就帶著最新的鎖了，那個
-    // 還沒送出的延遲鎖寫入就不用再送一次。
-    cancelLockPushTimer();
-    // 按下去要馬上有反應，不等雲端同步的網路來回——先在本機套用、立刻
-    // 重繪，雲端同步只影響右上角的同步狀態圓標；網路失敗則保留在本機，
-    // 下一步操作會再一起帶著重試。
-    applyLocally(newState);
-    if(!db || !cloudReady) return;
-    syncing = true; setCloudBadge();
-    db.ref(STATE_PATH).set(newState).then(function(){
-      syncing = false;
-      lastPushAt = Date.now();
-      lastSyncError = null;
-      setCloudBadge();
-    }).catch(function(err){
-      syncing = false;
-      lastSyncError = { message: "寫入失敗：" + ((err && err.message) ? err.message : String(err)), at: Date.now() };
-      setCloudBadge();
-      showToast("雲端同步失敗，已先儲存在本機，下一步操作會再嘗試同步一次。");
+  // ---------- 寫入雲端：把「這次改了什麼」合併進伺服器當下的資料 ----------
+  // 以前是把本機整份資料蓋過去：手機剛從背景回來、資料還是舊的，這時候
+  // 隨便改個東西，就會把別人剛記的那幾手一起蓋掉。現在每次寫入都是一個
+  // 「拿伺服器最新資料、套用這次改動」的函式，兩個人同時改不同東西都會
+  // 留下來。同一個函式可能重跑好幾次（斷線重試、別人剛好也在寫），所以
+  // 一定要「重複套用結果也一樣」。
+  var inFlightMutators = [];  // 已經在本機顯示、但伺服器還沒確認的改動
+  var queuedMutators = [];    // 還沒連上雲端時先排隊
+  function sameData(a, b){
+    // 雲端不存 null、空陣列、空物件，欄位順序也可能不同，比對時都視為一樣。
+    function empty(v){ return v === null || v === undefined || (typeof v === "object" && !Object.keys(v).some(function(k){ return !empty(v[k]); })); }
+    if(empty(a) || empty(b)) return empty(a) && empty(b);
+    if(typeof a !== "object" || typeof b !== "object") return a === b;
+    if(Array.isArray(a) !== Array.isArray(b)) return false;
+    if(Array.isArray(a) && a.length !== b.length) return false;
+    var keys = {};
+    Object.keys(a).forEach(function(k){ keys[k] = 1; });
+    Object.keys(b).forEach(function(k){ keys[k] = 1; });
+    return Object.keys(keys).every(function(k){ return sameData(a[k], b[k]); });
+  }
+  function handKey(h){ return [h.ts, h.method || h.type || "", h.winnerName || "", h.falseWinnerName || "", h.achieverName || ""].join("|"); }
+  var MERGE_LISTS = {
+    games: function(x){ return x.id; }, sets: function(x){ return x.id; }, roster: function(x){ return x.id; },
+    hands: function(x){ return x.ts ? handKey(x) : null; }, sideEvents: function(x){ return x.ts ? handKey(x) : null; },
+    venues: function(x){ return x; }
+  };
+  var MERGE_WHOLE = { pending: 1, swap: 1, activeLock: 1, newGameDraft: 1 };
+  // base＝改之前本機看到的、mine＝改完的、cur＝伺服器現在的
+  function mergeChange(base, mine, cur, name){
+    if(sameData(base, mine)) return cur;
+    if(sameData(base, cur) || MERGE_WHOLE[name]) return mine;
+    if(MERGE_LISTS[name]) return mergeList(base || [], mine || [], cur || [], name);
+    if(mine && cur && typeof mine === "object" && typeof cur === "object" && !Array.isArray(mine) && !Array.isArray(cur)){
+      var out = {}, keys = {};
+      Object.keys(cur).forEach(function(k){ keys[k] = 1; });
+      Object.keys(mine).forEach(function(k){ keys[k] = 1; });
+      Object.keys(keys).forEach(function(k){
+        var v = mergeChange(base ? base[k] : undefined, mine[k], cur[k], k);
+        if(v !== undefined) out[k] = v;
+      });
+      // 兩邊都動了這將的紀錄：莊家、連莊照合併後的最後一手重新推。
+      if(Array.isArray(out.hands) && !sameData(base && base.hands, mine.hands) && !sameData(out.hands, mine.hands)) syncDealerFromHands(out);
+      return out;
+    }
+    return mine;
+  }
+  function mergeList(base, mine, cur, name){
+    var keyOf = MERGE_LISTS[name];
+    function index(list){
+      var m = {}, ok = list.every(function(x){ var k = x && keyOf(x); if(!k || m.hasOwnProperty(k)) return false; m[k] = x; return true; });
+      return ok ? m : null;
+    }
+    var b = index(base), m = index(mine), c = index(cur);
+    if(!b || !m || !c) return mine; // 很舊的紀錄沒有辨識用的時間，沒辦法逐筆合併
+    var out = [];
+    cur.forEach(function(x){
+      var k = keyOf(x);
+      if(m.hasOwnProperty(k)) out.push(name === "hands" || name === "sideEvents" ? (sameData(b[k], m[k]) ? x : m[k]) : mergeChange(b[k], m[k], x));
+      else if(!b.hasOwnProperty(k)) out.push(x); // 別人剛加的
     });
+    mine.forEach(function(x){ var k = keyOf(x); if(!c.hasOwnProperty(k) && !b.hasOwnProperty(k)) out.push(x); }); // 我剛加的
+    var common = function(list){ return list.map(keyOf).filter(function(k){ return b.hasOwnProperty(k) && m.hasOwnProperty(k); }).join("\n"); };
+    if(common(base) !== common(mine)){ // 我調過順序
+      var order = mine.map(keyOf);
+      out.sort(function(x, y){
+        var i = order.indexOf(keyOf(x)), j = order.indexOf(keyOf(y));
+        return (i === -1 ? 1e9 : i) - (j === -1 ? 1e9 : j);
+      });
+    }
+    return out;
+  }
+  function runStateTransaction(mutate){
+    if(typeof firebase === "undefined") return;
+    if(!db || !cloudReady){ queuedMutators.push(mutate); return; }
+    inFlightMutators.push(mutate);
+    syncing = true; setCloudBadge();
+    var tries = 0;
+    function finish(){
+      var i = inFlightMutators.indexOf(mutate);
+      if(i !== -1) inFlightMutators.splice(i, 1);
+      syncing = inFlightMutators.length > 0;
+    }
+    function attempt(){
+      tries++;
+      db.ref(STATE_PATH).transaction(function(current){
+        if(!current) return current;
+        var normalized = normalizeState(current);
+        if(!normalized) return current;
+        return mutate(normalized) || normalized;
+      }, function(error, committed, snapshot){
+        if(error){
+          var msg = (error && error.message) ? error.message : String(error);
+          // 送出的瞬間剛好斷線：改動都還在，連上之後再送一次。
+          // （set／maxretry 是剛好跟別的寫入撞在一起，一樣重送就好）
+          if(/disconnect|network|maxretry|overridden|^(Error: )?set$/i.test(msg) && tries < 20){ setTimeout(attempt, /disconnect|network/i.test(msg) ? 1500 : 200); return; }
+          finish();
+          lastSyncError = { message: "寫入失敗：" + msg, at: Date.now() };
+          setCloudBadge();
+          showToast("雲端同步失敗，這次的改動沒有送出去，請檢查網路後再試一次。");
+          return;
+        }
+        finish();
+        lastPushAt = Date.now(); lastSyncError = null; setCloudBadge();
+        var normalized = snapshot && snapshot.val() ? normalizeState(snapshot.val()) : null;
+        if(normalized) receiveCloudState(normalized, !inFlightMutators.length);
+        if(!inFlightMutators.length) resendSkippedDraft();
+      }, false);
+    }
+    attempt();
+  }
+  // 收到雲端資料：自己還沒被伺服器確認的改動要疊上去，畫面才不會閃回舊的。
+  function receiveCloudState(normalized, force){
+    inFlightMutators.concat(queuedMutators).forEach(function(mutate){ normalized = mutate(normalized) || normalized; });
+    var unchanged = cloudReady && !force && sameData(withoutLockTime(state), withoutLockTime(normalized));
+    state = normalized;
+    saveLocal(state);
+    if(!unchanged) renderFromCloud(); // 多半是自己剛送出去的回音，內容一樣就不用整個重畫
+  }
+  function withoutLockTime(st){
+    var out = {};
+    Object.keys(st).forEach(function(k){ out[k] = st[k]; });
+    out.games = st.games.map(function(g){
+      var c = {};
+      Object.keys(g).forEach(function(k){ c[k] = (k === "activeLock" && g[k]) ? g[k].deviceId : g[k]; });
+      return c;
+    });
+    return out;
+  }
+  // 手指還按著（拖曳放槍、長按）的時候不要重畫，不然卡片被換掉、手勢會斷；
+  // 放開之後再補畫。
+  var pointerDownAt = 0, renderWaiting = false;
+  function renderFromCloud(){
+    if(pointerDownAt && Date.now() - pointerDownAt < 8000){ renderWaiting = true; return; }
+    renderWaiting = false;
+    renderAll();
+  }
+  function pointerReleased(){
+    pointerDownAt = 0;
+    if(renderWaiting) setTimeout(renderFromCloud, 60); // 等這次點擊先處理完
+  }
+  window.addEventListener("pointerdown", function(){ pointerDownAt = Date.now(); }, true);
+  window.addEventListener("pointerup", pointerReleased, true);
+  window.addEventListener("pointercancel", pointerReleased, true);
+  // replaceAll：還原備份、清空全部這種「就是要整份換掉」的操作才用。
+  function commitState(newState, replaceAll){
+    // newState 是從續約過鎖的 state 複製出來的，延遲中的鎖寫入不用另外再送。
+    cancelLockPushTimer();
+    var base = state;
+    // 按下去要馬上有反應，不等雲端來回。
+    applyLocally(newState);
+    var mine = deepClone(newState);
+    runStateTransaction(function(cur){ return replaceAll ? deepClone(mine) : mergeChange(base, deepClone(mine), cur); });
   }
 
   // pending／swap／newGameDraft 這幾種「正在操作中」的暫存同步，每點一下
@@ -2363,6 +2517,9 @@
   // 背景同步不可能覆蓋掉別人剛寫好的正式紀錄。
   function pushScopedCloudField(pathStr, value){
     if(!db || !cloudReady) return;
+    // 斷線時不要排隊：等連上才送出去的是舊的操作中狀態，會蓋掉別人的。
+    // 正式寫入還在路上時也先等一下：Firebase 遇到重疊路徑的 set 會中止那次寫入。
+    if(cloudConnected === false || inFlightMutators.length){ draftSyncSkipped = true; return; }
     syncing = true; setCloudBadge();
     db.ref(STATE_PATH + "/" + pathStr).set((value === undefined) ? null : value).then(function(){
       syncing = false;
@@ -2390,39 +2547,23 @@
   // 莊家連莊圈風、清空pending），不管本機快取多舊都不會蓋掉伺服器上
   // 比本機更新的資料；衝突時 Firebase 會自動重跑這個函式，不用自己處理
   // 重試。mutateFn 拿到的 ns/ng 是「伺服器當下這桌/這將」，不是本機的。
+  // mutateFn 重複套用要沒有副作用（見 addHandOnce）。
   function commitHandRecordTransaction(gameId, setId, mutateFn){
-    // 呼叫這裡之前一定已經先用 blockIfLockedByOther 確認過這桌不是鎖在
-    // 別的裝置手上，這裡順便把鎖續約一次。transaction 讀到的 current 是
-    // 伺服器當下真正的值，不是本機 state，claimTableLock 本機樂觀套用
-    // 的續約結果不會automatically跟著這次transaction送出去，要在這裡
-    // 直接改才會真的送上雲端；同時取消那個現在已經多餘的延遲鎖寫入。
     cancelLockPushTimer();
-    var lock = { deviceId: DEVICE_ID, at: Date.now() };
-    if(!db || !cloudReady) return;
-    syncing = true; setCloudBadge();
-    db.ref(STATE_PATH).transaction(function(current){
-      if(!current) return current;
-      var normalized = normalizeState(current);
-      if(!normalized) return current;
-      var ng = normalized.games.filter(function(g){ return g.id === gameId; })[0];
+    runStateTransaction(function(cur){
+      var ng = cur.games.filter(function(g){ return g.id === gameId; })[0];
       var ns = ng && ng.sets.filter(function(s){ return s.id === setId; })[0];
-      if(!ng || !ns) return current; // 極端情況（桌子不在了），放棄這次寫入，保留伺服器原值
+      if(!ng || !ns) return cur; // 桌子不在了，放棄這次寫入
       mutateFn(ns, ng);
-      ng.activeLock = lock;
-      return normalized;
-    }, function(error, committed, snapshot){
-      syncing = false;
-      if(error){
-        lastSyncError = { message: "寫入失敗：" + ((error && error.message) ? error.message : String(error)), at: Date.now() };
-        setCloudBadge();
-        showToast("雲端同步失敗，已先儲存在本機，下一步操作會再嘗試同步一次。");
-        return;
-      }
-      lastPushAt = Date.now(); lastSyncError = null; setCloudBadge();
-      var finalVal = snapshot ? snapshot.val() : null;
-      var normalized = finalVal ? normalizeState(finalVal) : null;
-      if(normalized){ state = normalized; saveLocal(state); renderAll(); }
-    }, false);
+      ng.activeLock = null; // 記完就放開，誰都可以接著記下一手
+      return cur;
+    });
+  }
+  function addHandOnce(ns, record){
+    var key = handKey(record);
+    if(ns.hands.some(function(h){ return h.ts && handKey(h) === key; })) return false;
+    ns.hands.push(record);
+    return true;
   }
 
   // ---------- 這手正在記錄中的狀態也即時同步上雲端 ----------
@@ -2434,13 +2575,20 @@
   // 寫的為準」同步模式，不是另外設計一套權限/鎖定機制。
   var lastPendingSyncJSON = JSON.stringify(null);
   var pendingSyncTimer = null;
+  var lastDraftPushAt = 0;
+  var draftSyncSkipped = false; // 斷線期間有操作沒送出去，連上之後要補送
+  var cloudConnected = null;    // Firebase 回報的實際連線狀態；null＝還不知道
   function cancelPendingSyncTimer(){
     if(pendingSyncTimer){ clearTimeout(pendingSyncTimer); pendingSyncTimer = null; }
   }
+  // 正在記的這一手，從骰第一顆骰子開始就同步，大家看到的才會一樣。
   function buildPendingSnapshotFromUi(){
-    if(!ui.pendingHand) return null;
+    var tp = ui.tapPending;
+    if(!ui.pendingHand && !ui.doorSeat && !tp && !manualDiceValues.length && !ui.parkedDraft) return null;
     return {
-      pendingHand: deepClone(ui.pendingHand),
+      pendingHand: ui.pendingHand ? deepClone(ui.pendingHand) : null,
+      tapPending: tp ? { type: tp.type, winner: tp.winner || null } : null,
+      manualDice: manualDiceValues.slice(),
       tai: ui.tai,
       taiTags: ui.taiTags.slice(),
       huaCount: ui.huaCount,
@@ -2450,19 +2598,17 @@
       diceResultHtml: ui.diceResultHtml,
       diceLeopardHit: !!ui.diceLeopardHit,
       diceSum: ui.diceSum,
+      diceValues: ui.diceValues ? ui.diceValues.slice() : null,
       diceSequential: !!ui.diceSequential,
-      editingHandIdx: ui.editingHandIdx
+      editingHandIdx: ui.editingHandIdx,
+      parked: ui.parkedDraft ? deepClone(ui.parkedDraft) : null
     };
   }
   function adoptPendingSnapshotIntoUi(snap){
-    if(!snap){
-      ui.pendingHand = null; ui.tai = 0; ui.taiTags = []; ui.huaCount = 0;
-      ui.leopard = { enabled: false, multiplier: 2 }; ui.winningTiles = {};
-      ui.doorSeat = null; ui.diceResultHtml = null; ui.diceLeopardHit = false; ui.diceSum = null; ui.diceValues = null; ui.diceSequential = false;
-      ui.editingHandIdx = null;
-      return;
-    }
-    ui.pendingHand = deepClone(snap.pendingHand);
+    snap = snap || {};
+    ui.pendingHand = snap.pendingHand ? deepClone(snap.pendingHand) : null;
+    ui.tapPending = snap.tapPending ? { type: snap.tapPending.type, winner: snap.tapPending.winner || null } : null;
+    manualDiceValues = Array.isArray(snap.manualDice) ? snap.manualDice.slice(0, 2) : [];
     ui.tai = snap.tai || 0;
     ui.taiTags = Array.isArray(snap.taiTags) ? snap.taiTags.slice() : [];
     ui.huaCount = snap.huaCount || 0;
@@ -2471,16 +2617,55 @@
     ui.doorSeat = snap.doorSeat || null;
     ui.diceResultHtml = snap.diceResultHtml || null;
     ui.diceSum = (typeof snap.diceSum === "number") ? snap.diceSum : null;
+    ui.diceValues = (Array.isArray(snap.diceValues) && snap.diceValues.length === 3) ? snap.diceValues.slice() : null;
     ui.diceSequential = !!snap.diceSequential;
     ui.diceLeopardHit = !!snap.diceLeopardHit;
     ui.editingHandIdx = (typeof snap.editingHandIdx === "number") ? snap.editingHandIdx : null;
-    // 別人那邊可能已經展開「記錄胡的牌」在選牌，這邊也跟著展開，不然
-    // 看起來像這手憑空多了選好的牌、卻找不到是在哪裡選的。詐胡不是真的
-    // 胡牌，本來就沒有「記錄胡的牌」這塊（整個按鈕都被renderFalseWinModeUi
-    // 收起來），這裡如果還是強制展開，會變成唯讀跟播的裝置多桌/多裝置
-    // 同開一桌時，看到詐胡的本手預覽卻莫名其妙多跳出一塊選牌的面板。
-    // 已經選好牌的就維持收成一行，不要每收到一次同步又彈開。
-    ui.tilesPickerOpen = ui.editingHandIdx === null && !(snap.pendingHand && snap.pendingHand.method === "falsewin") && !Object.keys(ui.winningTiles).length;
+    ui.parkedDraft = snap.parked ? deepClone(snap.parked) : null;
+    // 還沒選牌就跟著展開選牌區；已經選好、詐胡、或是在改舊的一手就不用。
+    ui.tilesPickerOpen = !!ui.pendingHand && ui.editingHandIdx === null && ui.pendingHand.method !== "falsewin" && !Object.keys(ui.winningTiles).length;
+    renderManualDiceInputUi();
+  }
+
+  // ---------- 記到一半先去改上一手：把目前這手先收著，改完放回來 ----------
+  function parkCurrentDraft(){
+    if(ui.pendingHand && ui.pendingHand.method === "discard") snapshotActiveWinner();
+    ui.parkedDraft = null;
+    var snap = buildPendingSnapshotFromUi();
+    ui.tapPending = null; manualDiceValues = []; renderManualDiceInputUi();
+    ui.parkedDraft = snap;
+  }
+  function restoreParkedDraft(){
+    var snap = ui.parkedDraft;
+    if(!snap) return false;
+    adoptPendingSnapshotIntoUi(snap);
+    refreshDraftAfterDealerChange();
+    return true;
+  }
+  // 上一手被改掉或刪掉，莊家可能換人：骰子點數不變，但開門要從新的莊家
+  // 重新數，自動勾的「莊家／連莊」也要跟著換。
+  function refreshDraftAfterDealerChange(){
+    var game = activeGame(), set = game && activeSet(game);
+    if(!set) return;
+    if(ui.doorSeat && typeof ui.diceSum === "number"){
+      ui.doorSeat = set.seatOrder[doorIndexFromDice(set, ui.diceSum)];
+      ui.diceResultHtml = diceResultText(ui.diceValues, ui.diceSum, ui.diceLeopardHit, ui.doorSeat);
+    }
+    var p = ui.pendingHand;
+    if(!p || ui.editingHandIdx !== null) return;
+    function fix(tags, winner, loser){
+      return tags.filter(function(k){ return !isDealerTagKey(k); }).concat(dealerAutoTags(winner, loser));
+    }
+    if(p.method === "self") ui.taiTags = fix(ui.taiTags, p.winnerName, null);
+    if(p.method === "discard"){
+      p.winners.forEach(function(w){ w.tags = fix(w.tags || [], w.name, p.loserName); });
+      ui.taiTags = p.winners[p.activeWinnerIdx].tags.slice();
+    }
+  }
+  function diceResultText(values, sum, leopardHit, doorSeat){
+    return (values ? formatDiceFaces(values) : "") +
+      '<small class="dice-sum">共 '+sum+' 點'+(leopardHit ? "・🐆 豹子！" : "")+'</small>' +
+      '<small class="dice-sum">開門：'+escapeHtml(doorSeat)+'（這手自風照這家算）</small>';
   }
   function pushPendingSnapshotToCloud(gameId, setId){
     var newState = deepClone(state);
@@ -2488,9 +2673,12 @@
     if(!ng) return;
     var ns = ng.sets.filter(function(s){ return s.id === setId; })[0];
     if(!ns) return;
+    if(isLockedByOther(ng)){ lastPendingSyncJSON = ""; renderFromCloud(); return; } // 就在這一瞬間別人先開始記了，改成跟著對方
     var snap = buildPendingSnapshotFromUi();
+    if(snap){ snap.by = DEVICE_ID; snap.at = nowMs(); }
+    lastDraftPushAt = nowMs();
     ns.pending = snap;
-    applyLocally(newState);
+    state = newState; saveLocal(state); // 內容本來就在畫面上，不用重畫
     var gi = newState.games.indexOf(ng), si = ng.sets.indexOf(ns);
     if(gi === -1 || si === -1) return;
     pushScopedCloudField("games/"+gi+"/sets/"+si+"/pending", snap);
@@ -2503,61 +2691,47 @@
   // 立刻跟上。
   function reconcilePendingWithCloud(game, set){
     if(!game || !set) return;
-    // 記一手往往要骰骰子、選台型、挑牌，花超過一次動作的時間——鎖只在
-    // 一開始的手勢跟最後確認/取消時續約的話，中間這段時間如果剛好超過
-    // 鎖的逾時時間（60秒），鎖會被當成過期、被別的裝置搶走，等這手終於
-    // 要確認或取消時反而被自己剛搶走鎖的那台裝置擋下來——「按取消紀錄
-    // 會一直跳掉」就是這個原因。這裡只要這手還在畫面上就一直續約，不用
-    // 等到確認/取消那一刻才補。只有「目前這手的擁有者」才續約：如果這手
-    // 是鏡射別人在記（唯讀中看到的），不能因為畫面上顯示著就搶鎖。
-    if(ui.pendingHand && !isLockedByOther(game)) claimTableLock(game);
-    var localSnap = buildPendingSnapshotFromUi();
-    var localJSON = JSON.stringify(localSnap);
-    if(localJSON === lastPendingSyncJSON){
-      // 還有排隊中、debounce還沒真的送出去的變更時，雲端那份還是舊的，
-      // 這時候拿它跟本機比對、採用過來，會把使用者剛點好、還沒送出去的
-      // 東西洗掉（例如連點好幾下花牌+、點到第三下時本機數字已經不變了，
-      // 但上一次debounce還沒真的送出，此時remote仍是舊的）。還有排隊中
-      // 的送出就先不要比對/採用，等真的送出去、雲端資料跟上了才比較。
-      if(pendingSyncTimer) return;
-      // 這手如果是自己在記（鎖現在握在自己手上，不是鏡射別人的），雲端
-      // 現在看起來跟本機不一樣，只可能是「自己之前某次操作送出去的寫入，
-      // 網路來回比較久，現在才回音」——不可能是別人動的（別人要動得先
-      // 搶到鎖）。這種舊回音如果照樣採用，會把自己剛做的新選取整個蓋回
-      // 舊的，使用者會看到「選取/罰台/贏家莫名其妙被取消」——這正是
-      // 使用者回報的「多裝置停在同一桌，點按的記錄很容易被取消」，而且
-      // 不需要真的有第二台裝置在動作，純粹是自己前一個動作的回音比這次
-      // 動作晚到。是自己在記的這手，一律相信本機（之後真的送出去，雲端
-      // 自然會追上），不要被這種舊回音蓋過去。
-      if(ui.pendingHand && !isLockedByOther(game)) return;
-      var remoteSnap = set.pending || null;
-      var remoteJSON = JSON.stringify(remoteSnap);
-      if(remoteJSON !== localJSON){
-        adoptPendingSnapshotIntoUi(remoteSnap);
-        // 這裡故意不是直接存 remoteJSON：Firebase 回傳的物件欄位順序不保證
-        // 跟寫進去時一樣（常見是依字母排序），JSON.stringify 對同一份資料
-        // 若欄位順序不同就會產生不同字串。如果把 remoteJSON（Firebase的
-        // 順序）當基準存起來，下一輪 reconcile 用 buildPendingSnapshotFromUi()
-        // 重建的 localSnap 是固定的程式碼字面順序，兩者會被誤判「不一樣」
-        // ——明明剛採用完、使用者什麼都還沒點，卻被當成「本機剛改過」，
-        // 排隊把這份其實沒變的資料又推回雲端。這本身只是多餘的推送，但如果
-        // 剛好在這個debounce視窗內，另一台裝置又送出了新的變更，這次多餘的
-        // 推送在250ms後觸發時就會用這台裝置「尚未收到新變更」的舊快照整個
-        // 覆蓋掉雲端，等於把另一台裝置剛做的操作洗掉——這正是使用者實際
-        // 回報的「B裝置沒有動作，A裝置的操作卻被取消了」。改成用
-        // buildPendingSnapshotFromUi() 重新序列化一次剛採用的內容，確保
-        // 跟下一輪 localSnap 用同一套固定順序，才不會被欄位順序誤判成有變更。
-        lastPendingSyncJSON = JSON.stringify(buildPendingSnapshotFromUi());
-      }
+    // 剛按下確認／刪除，伺服器還沒回覆：這時候雲端的暫存會被那次寫入清掉，
+    // 現在送出去或採用都會出錯，等它完成會再重繪一次。
+    if(inFlightMutators.length) return;
+    var locked = isLockedByOther(game);
+    var remoteSnap = set.pending || null;
+    var localJSON = JSON.stringify(buildPendingSnapshotFromUi());
+    function adopt(){
+      cancelPendingSyncTimer();
+      adoptPendingSnapshotIntoUi(remoteSnap);
+      // 存重新組出來的版本，不存雲端原文：雲端欄位順序不同，會被誤判成
+      // 「本機剛改過」又推回去，蓋掉別人的新操作。
+      lastPendingSyncJSON = JSON.stringify(buildPendingSnapshotFromUi());
+    }
+    function schedulePush(){
+      cancelPendingSyncTimer();
+      var gameId = game.id, setId = set.id;
+      pendingSyncTimer = setTimeout(function(){
+        pendingSyncTimer = null;
+        pushPendingSnapshotToCloud(gameId, setId);
+      }, 150);
+    }
+    if(localJSON !== lastPendingSyncJSON){
+      // 這台剛操作過。別人正在記的話以對方為準，否則稍等一下（連點只送
+      // 最後結果）就送出去。
+      if(locked){ adopt(); return; }
+      lastPendingSyncJSON = localJSON;
+      if(ui.pendingHand) claimTableLock(game);
+      schedulePush();
       return;
     }
-    lastPendingSyncJSON = localJSON;
-    cancelPendingSyncTimer();
-    var gameId = game.id, setId = set.id;
-    pendingSyncTimer = setTimeout(function(){
-      pendingSyncTimer = null;
-      pushPendingSnapshotToCloud(gameId, setId);
-    }, 250);
+    if(pendingSyncTimer) return; // 還有沒送出去的，雲端那份是舊的
+    if(ui.pendingHand && game.activeLock && game.activeLock.deviceId === DEVICE_ID && !locked){
+      // 這手是我在記：持續續約；如果兩支手機同時開始、對方的內容晚一步
+      // 蓋上去，就把我的再送一次。
+      claimTableLock(game);
+      if(remoteSnap && remoteSnap.by && remoteSnap.by !== DEVICE_ID) schedulePush();
+      return;
+    }
+    if(remoteSnap && remoteSnap.by === DEVICE_ID && remoteSnap.at < lastDraftPushAt) return; // 自己較早那次的回音
+    if(draftSyncSkipped) return; // 斷線時的操作還沒補送
+    adopt();
   }
   // 换桌（切到別的進行中的牌局）的時候，本機暫存的這手要整個丟掉重來
   // ——這台裝置接下來改成跟著「新切過去那桌」的 pending 走，不然舊桌
@@ -2566,8 +2740,9 @@
     ui.pendingHand = null; ui.tai = 0; ui.taiTags = []; ui.huaCount = 0;
     ui.leopard = { enabled: false, multiplier: 2 }; ui.winningTiles = {};
     ui.doorSeat = null; ui.diceResultHtml = null; ui.diceLeopardHit = false; ui.diceSum = null; ui.diceValues = null; ui.diceSequential = false;
-    ui.editingHandIdx = null;
+    ui.editingHandIdx = null; ui.tapPending = null; ui.parkedDraft = null;
     ui.tilesPickerOpen = false;
+    manualDiceValues = []; renderManualDiceInputUi();
     cancelPendingSyncTimer();
     lastPendingSyncJSON = JSON.stringify(null);
     ui.swapMode = false; ui.swapSelected = null; ui.swapSeatOrder = null;
@@ -2612,11 +2787,11 @@
     pushScopedCloudField("games/"+gi+"/sets/"+si+"/swap", snap);
   }
   function reconcileSwapWithCloud(game, set){
-    if(!game || !set) return;
+    if(!game || !set || inFlightMutators.length) return;
     // 跟 reconcilePendingWithCloud 同樣的理由：換位可能也要調整一下子，
     // 這段時間要讓鎖持續續約，不然換位換到一半鎖逾時被搶走，按「換位」
     // 結束時反而被自己擋下來。
-    if(ui.swapMode && !isLockedByOther(game)) claimTableLock(game);
+    if(ui.swapMode && !isLockedByOther(game) && (!game.activeLock || game.activeLock.deviceId === DEVICE_ID || JSON.stringify(buildSwapSnapshotFromUi()) !== lastSwapSyncJSON)) claimTableLock(game);
     var localSnap = buildSwapSnapshotFromUi();
     var localJSON = JSON.stringify(localSnap);
     if(localJSON === lastSwapSyncJSON){
@@ -2771,15 +2946,55 @@
         return; // 這個 set 完成後，同一個監聽器會再收到一次剛寫入的值
       }
       var normalized = normalizeState(val);
-      if(normalized){ state = normalized; saveLocal(state); renderAll(); }
+      if(normalized) receiveCloudState(normalized);
       cloudReady = true;
       lastPullAt = Date.now();
       setCloudBadge();
+      queuedMutators.splice(0).forEach(runStateTransaction); // 連上之前就按的操作，現在補送
     }, function(err){
       lastSyncError = { message: "監聽失敗：" + ((err && err.message) ? err.message : String(err)), at: Date.now() };
       setCloudBadge();
     });
   }
+
+  // 手機切到背景時連線會悄悄斷掉，回來的時候要立刻重連抓最新的，不能停在
+  // 舊畫面還寫著「已同步」。
+  function watchConnection(){
+    db.ref(".info/connected").on("value", function(snapshot){
+      var v = snapshot.val();
+      if(typeof v !== "boolean") return;
+      cloudConnected = v;
+      setCloudBadge();
+      if(v) setTimeout(resendSkippedDraft, 800); // 等最新資料先進來，才知道別人有沒有接手
+    });
+    db.ref(".info/serverTimeOffset").on("value", function(snapshot){
+      if(typeof snapshot.val() === "number") serverTimeOffset = snapshot.val();
+    });
+  }
+  function resendSkippedDraft(){
+    if(!draftSyncSkipped || cloudConnected === false) return;
+    draftSyncSkipped = false;
+    lastPendingSyncJSON = ""; lastSwapSyncJSON = ""; lastNewGameDraftSyncJSON = "";
+    renderAll();
+  }
+  function reconnectNow(){
+    if(!db || !cloudReady || typeof db.goOffline !== "function" || inFlightMutators.length) return;
+    db.goOffline();
+    db.goOnline();
+  }
+  var hiddenAt = null;
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState !== "visible"){ hiddenAt = Date.now(); return; }
+    if(hiddenAt && Date.now() - hiddenAt > 3000) reconnectNow();
+    hiddenAt = null;
+  });
+  window.addEventListener("online", reconnectNow);
+  window.addEventListener("pageshow", function(e){ if(e.persisted) reconnectNow(); });
+  // 對方記到一半就離開（沒電、關掉），逾時之後要自己解開，不用等下一次同步。
+  setInterval(function(){
+    var game = activeGame();
+    if(document.getElementById("activeGamePanelContent").classList.contains("locked-readonly") && !isLockedByOther(game)) renderGameTab();
+  }, 3000);
 
   function initFirebase(){
     if(typeof firebase === "undefined"){ setCloudBadge(); return; }
@@ -2798,7 +3013,7 @@
     // 用匿名登入擋掉完全陌生人隨便寫入（資料庫規則要求 auth != null），
     // 對使用者來說不需要任何登入畫面，第一次打開就自動處理好。
     firebase.auth().onAuthStateChanged(function(user){
-      if(user){ authReady = true; attachStateListener(); }
+      if(user && !listenerAttached){ authReady = true; attachStateListener(); watchConnection(); }
       setCloudBadge();
     });
     firebase.auth().signInAnonymously().catch(function(err){
@@ -3190,6 +3405,7 @@
     titleView: loadTitleView(),
     inputMode: loadInputMode(),
     tapPending: null,
+    parkedDraft: null, // 記到一半去改上一手時，先收著的這一手
     ngSetupOpen: false, ngVenueOpen: false, ngDutyOpen: false, ngAddOpen: false, // 開局表單各區塊的展開狀態，只在這台裝置
     gameSettingsOpen: false,
     diceOpen: false, whoOpen: false, moreOpen: false, hadPending: false, // 記一手各步驟的展開狀態，只在這台裝置
@@ -4266,7 +4482,7 @@
     var record = buildHandRecord(game, set, winnerName, method, loserName, computeTotalTai(), taiTagLabels(winnerName), ui.leopard);
     record.tiles = flattenTileMap(ui.winningTiles);
     function applyRecord(ns, ng){
-      ns.hands.push(record);
+      if(!addHandOnce(ns, record)) return;
       syncDealerFromHands(ns, ng);
       // 這手正式記上去了，雲端的「正在記錄中」暫存也要在同一次提交裡一起
       // 清掉，不然其他裝置會在這手已經記錄完成之後，還短暫看到這手殘留
@@ -4474,7 +4690,7 @@
     }
 
     function applyEdit(ns, ng){
-      if(!ns.hands[group.start]) return;
+      if(!ns.hands[group.start] || ns.hands[group.start].ts !== original.ts) return; // 這段時間被別人刪掉或換過了
       if(cascadeHands){
         // 套用的時候後面手數變了（別的裝置這段時間加/刪了手），表示重算
         // 的基準已經過期，不套用——使用者重新整理、再編輯一次就會拿到
@@ -4499,11 +4715,13 @@
       resetDoorSeat();
       applyLocally(newState); // 先在本機樂觀套用一次，立刻有反應（ui已經重設過，畫面才會對）
       commitHandRecordTransaction(game.id, set.id, applyEdit);
+      var restored = !guidedGroupRange && restoreParkedDraft();
+      if(restored){ renderGameTab(); scrollToRecordCard(); }
       if(guidedGroupRange){
         showToast((cascadeHands ? "已經更新，後面每一手的莊家／連莊／圈風也一起往後重新算過了；" : "已經更新這一手的紀錄；") + "接下來是一炮多響那組，已經把原本記的內容調出來，請你看過台數對不對再確認一次。");
         loadHandIntoEditForm(guidedGroupRange.start);
       }else{
-        showToast(cascadeHands ? "已經更新，後面每一手的莊家／連莊／圈風也一起往後重新算過了。" : "已經更新這一手的紀錄。");
+        showToast((cascadeHands ? "已經更新，後面每一手的莊家／連莊／圈風也一起往後重新算過了。" : "已經更新這一手的紀錄。") + (restored ? "剛剛記到一半的這手還在。" : ""));
       }
     }
     if(cascadeHands){
@@ -4550,7 +4768,7 @@
       return record;
     });
     function applyRecords(ns, ng){
-      records.forEach(function(record){ ns.hands.push(record); });
+      if(!records.filter(function(record){ return addHandOnce(ns, record); }).length) return;
       syncDealerFromHands(ns, ng);
       ns.pending = null;
     }
@@ -4616,7 +4834,7 @@
     if(blockIfLockedByOther(game)) return;
     var record = buildFalseWinRecord(game, set, declarerName, taiInput);
     function applyRecord(ns, ng){
-      ns.hands.push(record);
+      if(!addHandOnce(ns, record)) return;
       syncDealerFromHands(ns, ng);
       ns.pending = null;
     }
@@ -4644,7 +4862,7 @@
     ui.tapPending = null; // 流局不算一手自摸/放槍，點選模式如果還武裝著就先清掉，避免誤觸
     var record = buildDrawRecord(set, game);
     function applyRecord(ns, ng){
-      ns.hands.push(record);
+      if(!addHandOnce(ns, record)) return;
       syncDealerFromHands(ns, ng);
       // 流局之前可能已經先按好骰規、豹子之類準備記下一手胡牌用的台型，
       // 流局不算一手，這些預先按好的狀態要清掉，不然會原封不動帶到下一手，
@@ -4665,7 +4883,7 @@
     scrollToDiceRow();
   }
   // 流局跟自摸／放槍排在一起，手滑很容易按錯，所以一樣先出現在下方的
-  // 確認列，按了確認才記上。只在這台裝置武裝，不會同步出去。
+  // 確認列，按了確認才記上。
   document.getElementById("drawBtn").addEventListener("click", function(){
     if(ui.pendingHand){ showToast("有一手還沒確認，請先確認或取消。"); return; }
     ui.tapPending = { type: "draw" };
@@ -5024,19 +5242,12 @@
     ui.editingHandIdx = null;
     ui.tai = 0; ui.taiTags = []; ui.huaCount = 0; ui.leopard = { enabled: false, multiplier: 2 }; ui.tilesPickerOpen = false; ui.winningTiles = {};
     resetDoorSeat();
-    // 取消也要讓雲端的「正在記錄中」暫存一起清掉，不然其他裝置還會看到
-    // 這手明明已經取消、畫面卻還停在原地；跟確認記錄一樣直接整合進同一
-    // 次提交，不靠事後的 debounce（debounce 一樣要取消，避免延遲送出
-    // 一份已經過時的暫存，把剛清掉的畫面又蓋回去）。
-    cancelPendingSyncTimer();
-    lastPendingSyncJSON = JSON.stringify(null);
+    restoreParkedDraft(); // 是改上一手改到一半取消的話，原本記到一半的那手要放回來
+    // 馬上送出去，其他裝置才不會還停在取消前的畫面。
     var game = activeGame(), set = game && activeSet(game);
-    if(set && set.pending){
-      var newState = deepClone(state);
-      var ng = newState.games.filter(function(g){ return g.id === game.id; })[0];
-      var ns = ng && ng.sets.filter(function(s){ return s.id === set.id; })[0];
-      if(ns){ ns.pending = null; commitState(newState); return; }
-    }
+    cancelPendingSyncTimer();
+    lastPendingSyncJSON = JSON.stringify(buildPendingSnapshotFromUi());
+    if(set) pushPendingSnapshotToCloud(game.id, set.id);
     renderGameTab();
   }
 
@@ -5356,6 +5567,10 @@
     var draw = !p && ui.tapPending && ui.tapPending.type === "draw";
     var on = ui.tab === "game" && !!set && (!!p || draw);
     show("pendingBar", on, "flex");
+    var locked = ui.tab === "game" && !!set && isLockedByOther(game);
+    show("tableLockBanner", locked, "flex");
+    show("cancelPendingBtn", !locked);
+    show("confirmPendingBtn", !locked);
     document.body.classList.toggle("has-pending-bar", on);
     if(!on) return;
     var who, money;
@@ -6068,10 +6283,7 @@
       ui.diceValues = (Array.isArray(first.diceValues) && first.diceValues.length === 3) ? first.diceValues.slice() : null;
       ui.diceLeopardHit = !!first.diceLeopardHit;
       ui.diceSequential = !!first.diceSequential;
-      var doorPhrase = '<small class="dice-sum">開門：'+escapeHtml(first.doorSeat)+'（這手自風照這家算）</small>';
-      ui.diceResultHtml = (ui.diceValues ? formatDiceFaces(ui.diceValues) : "") +
-        '<small class="dice-sum">共 '+first.diceSum+' 點'+(first.diceLeopardHit ? "・🐆 豹子！" : "")+'</small>' +
-        doorPhrase;
+      ui.diceResultHtml = diceResultText(ui.diceValues, first.diceSum, first.diceLeopardHit, first.doorSeat);
     }else{
       resetDoorSeat();
     }
@@ -6133,7 +6345,7 @@
     var game = activeGame(); if(!game) return;
     var set = activeSet(game); if(!set || !set.hands[idx]) return;
     if(blockIfLockedByOther(game)) return;
-    if(ui.pendingHand){ showToast("有一手還沒確認，請先確認或取消。"); return; }
+    if(ui.editingHandIdx !== null){ showToast("正在改另一手，請先確認或取消。"); return; }
     if(ui.swapMode){ showToast("換位還沒完成，請先再點一次「換位」結束。"); return; }
     var h = set.hands[idx];
     if(h.method === "manual"){ showToast("補記的總輸贏沒有結構化的台型可以編輯，用「刪上一手」重新補記就可以。"); return; }
@@ -6151,6 +6363,7 @@
       var toastMsg = groupSize > 1
         ? ("已經把這組一炮多響（"+groupSize+"人）調出來，改好後記得重新按「確認」。")
         : (isLast ? "已經把這一手調出來，改好後記得重新按「確認」。" : "已經把"+handLabel+"調出來，改好後記得重新按「確認」。");
+      parkCurrentDraft(); // 現在這手已經骰的骰子、選好的人先收著，改完會放回來
       loadHandIntoEditForm(group.start, toastMsg);
     });
   }
@@ -6184,6 +6397,8 @@
       ns.hands.pop();
       syncDealerFromHands(ns, ng);
       commitState(newState);
+      refreshDraftAfterDealerChange(); // 已經骰好的骰子留著，開門照新的莊家重算
+      renderGameTab();
     });
   });
 
@@ -6201,7 +6416,7 @@
     var newState = deepClone(state);
     var ng = newState.games.filter(function(g){ return g.id === game.id; })[0];
     var ns = ng.sets.filter(function(s){ return s.id === set.id; })[0];
-    ns.status = "ended"; ns.endedAt = Date.now();
+    ns.status = "ended"; ns.endedAt = Date.now(); ns.pending = null;
     // 預設不隨機重新抓位，沿用這將結束時的座位（東還是原本那位，當新的第一位莊家）；
     // 想換座位可以在新的一將裡用「換位」調整。
     ng.sets.push({
@@ -6403,20 +6618,16 @@
   function renderDiceResult(values){
     var sum = values[0] + values[1] + values[2];
     var isLeopard = values[0] === values[1] && values[1] === values[2];
-    var facesText = formatDiceFaces(values);
     // 骰出來的點數順便算出這一手的開門：從莊家開始算1，逆時針數到骰出來
     // 的點數，數到的那家這手就當「虛擬東」，自風照這個算（見 seatWindFor）。
     // 只對「這一手」有效，記上去之後會被清掉，下一手要重新骰才有。
-    var doorPhrase = "";
     var game = activeGame(), set = game && activeSet(game);
-    if(set){
-      ui.doorSeat = set.seatOrder[doorIndexFromDice(set, sum)];
-      doorPhrase = '<small class="dice-sum">開門：'+escapeHtml(ui.doorSeat)+'（這手自風照這家算）</small>';
-    }
+    if(!set) return;
+    ui.doorSeat = set.seatOrder[doorIndexFromDice(set, sum)];
     ui.diceLeopardHit = isLeopard;
     ui.diceSum = sum;
     ui.diceValues = values.slice();
-    ui.diceResultHtml = facesText + '<small class="dice-sum">共 '+sum+' 點'+(isLeopard ? "・🐆 豹子！" : "")+'</small>' + doorPhrase;
+    ui.diceResultHtml = diceResultText(values, sum, isLeopard, ui.doorSeat);
     autoApplyShaiguiIfSequential(values);
     // 三顆點數一樣（真的骰骰子／手動輸入都算）就是豹子，直接幫忙打開
     // 豹子開關、預設2倍，記錄者可以自己調倍數或關掉，不用自己先注意到
@@ -6434,7 +6645,7 @@
     renderHuaVal();
     renderLeopardUi(game);
     ui.diceOpen = false;
-    renderSteps();
+    renderGameTab(); // 順便同步出去，大家才看得到骰子
     // 骰完結果縮成卡片最上面的一行，把卡片對齊畫面上緣，點數、開門跟四家
     // 卡片就同時看得到，不用自己捲。
     scrollToRecordCard();
@@ -6488,6 +6699,7 @@
   }
   function addManualDiceValue(v){
     if(diceRolling) return;
+    if(blockIfLockedByOther(activeGame())) return;
     if(manualDiceValues.length >= 3) return;
     manualDiceValues.push(v);
     if(manualDiceValues.length === 3){
@@ -6498,10 +6710,12 @@
       return;
     }
     renderManualDiceInputUi();
+    renderGameTab();
   }
   document.getElementById("diceInputClearBtn").addEventListener("click", function(){
     manualDiceValues = [];
     renderManualDiceInputUi();
+    renderGameTab();
   });
   // 這排按鈕內容固定不變（1~6），開局前就先建好一次，不用每次重繪整個
   // 畫面都重新產生。一律直接顯示。
@@ -7034,21 +7248,16 @@
   }
 
   function renderTableLockBanner(game){
-    var banner = document.getElementById("tableLockBanner");
-    var content = document.getElementById("activeGamePanelContent");
-    var locked = isLockedByOther(game);
-    content.classList.toggle("locked-readonly", locked);
-    banner.style.display = locked ? "block" : "none";
-    if(!locked) return;
-    var secondsAgo = Math.max(0, Math.round((Date.now() - game.activeLock.at) / 1000));
-    document.getElementById("tableLockBannerText").textContent =
-      "🔒 另一台裝置正在操作這桌（上次動作：" + secondsAgo + " 秒前），目前唯讀，不能記錄或修改。可以切換到別桌，或等對方動作完成、鎖定逾時後自動恢復。";
-    document.getElementById("tableLockForceBtn").onclick = function(){
-      showConfirm("確定要強制取得這桌的控制權嗎？如果對方裝置其實還在操作，可能會跟對方衝突。只有在確定對方裝置已經離開（斷線、關掉App、沒電）時才這麼做。", function(){
-        claimTableLockForced(game);
-      });
-    };
+    document.getElementById("activeGamePanelContent").classList.toggle("locked-readonly", isLockedByOther(game));
   }
+  document.getElementById("tableLockForceBtn").addEventListener("click", function(){
+    var game = activeGame(); if(!game) return;
+    showConfirm("要換這支手機接著記嗎？目前選好的內容都會留著，對方那支會變成只能看。", function(){ claimTableLockForced(game); });
+  });
+  // 鎖住時內容區點不動，點擊會落到外層，給個提示才不會以為當掉。
+  document.getElementById("activeGamePanel").addEventListener("click", function(e){
+    if(e.target === e.currentTarget) blockIfLockedByOther(activeGame());
+  });
   function renderActiveSet(game, set){
     renderTableLockBanner(game);
     var setIdx = game.sets.indexOf(set);
@@ -7608,7 +7817,7 @@
     showConfirm("確定要清空所有牌局、名單與設定嗎？此動作無法復原。", function(){
       ui.newGameFormReady = false;
       ui.backfillFormOpen = false;
-      commitState(defaultState());
+      commitState(defaultState(), true);
     });
   });
   document.getElementById("openHelpBtn").addEventListener("click", function(){
@@ -7677,7 +7886,7 @@
       closeBackupPanels();
       ui.newGameFormReady = false;
       ui.backfillFormOpen = false;
-      commitState(restored);
+      commitState(restored, true);
       showToast("已還原備份！");
     });
   });
