@@ -316,6 +316,10 @@
   .settings-block{ border-top:1px solid var(--border); margin-top:14px; padding-top:12px; }
   .settings-block h2{ font-size:.88rem; margin-bottom:4px; }
 
+  .edit-money{ margin-top:10px; padding:10px 12px; border-radius:10px; background: var(--accent-soft); font-size:.84rem; line-height:1.7; text-align:left; }
+  .edit-money .plus{ color: var(--win); font-weight:700; }
+  .edit-money .minus{ color: var(--lose); font-weight:700; }
+
   /* 記一手的步驟 */
   #recordCard{ scroll-margin-top: calc(8px + env(safe-area-inset-top)); }
   .record-head{ display:flex; justify-content:space-between; align-items:center; }
@@ -1214,14 +1218,12 @@
   </div>
 </div>
 <!-- 歷史牌局／過去的將只能改台型標籤，不像「編輯這一手」那樣整手重算
-     （那套只認目前這將），所以另外做一個獨立的小面板：列台型chip、花牌
-     跟「其他台」（以防萬一沒對應台型的手動加法）加減，不碰贏家/放槍者/
-     金額——確認之後這手的台數顯示會跟著重新算出來的總和更新，但金額
-     （h.deltas）完全不動，還是原本記錄時算好的那筆。 -->
+     （那套只認目前這將），所以另外做一個獨立的小面板：改台型、花牌、
+     「其他台」、豹子，下面即時列出台數跟每個人金額的變化；贏家／放槍者
+     不能在這裡改。 -->
 <div id="editTagsModalOverlay" class="modal-overlay" style="display:none;">
   <div class="modal-box">
     <div class="modal-message" style="font-weight:700; color:var(--ink); margin-bottom:10px;">🏷️ 改這一手的台型／豹子</div>
-    <p class="hint-text" id="editTagsHint" style="margin:0 0 10px;"></p>
     <div id="editTagsGroups"></div>
     <div class="stepper-row">
       <div class="stepper">
@@ -1243,7 +1245,8 @@
         <button type="button" id="editTagsLeopardMultPlus">＋</button>
       </div>
     </div>
-    <p class="hint-text" id="editTagsLeopardHint" style="display:none;">補記這手其實是豹子（例如以前還沒有豹子功能、是用「其他台」湊出等效金額）用的——這裡開關／調倍數不會重新計算金額，金額已經是當時記錄時算好的，不會因為這裡改豹子標記而變動。</p>
+    <button type="button" class="btn btn-outline btn-block" id="editTagsMoneyBtn" style="margin-top:10px;">💰 金額一起重算 ✓</button>
+    <div id="editTagsHint" class="edit-money"></div>
     <div class="modal-actions" style="margin-top:14px;">
       <button type="button" class="btn btn-outline" id="editTagsCancelBtn">取消</button>
       <button type="button" class="btn btn-primary" id="editTagsConfirmBtn">確認更新</button>
@@ -1317,6 +1320,7 @@
       <li>中、發、白跟自風、圈風都拆成各自獨立的台型，同一手如果中了不只一種（例如中跟發都碰到、或自風跟圈風剛好都命中），把對應的每個都點下去就會自動加總，不用擔心只能算一種。自風、圈風這兩個按鈕會直接顯示實際是哪個風（例如「自風(南)」「圈風(東)」），不用自己換算；圈風預設東風圈，而且會自動輪：莊家真的輪完一圈（不算連莊）、繞回這將一開始的第一位莊家時，圈風會自動跳下一個（東→南→西→北→中→發→白，跳到白之後不會再自動跳，固定住）；想自己手動改，可以在「⚙️ 牌局設定」裡點「🀄 圈風」直接選，手動改只會改這個標籤，不會影響莊家或連莊，莊家還是照原本的輪替繼續，之後輪完一圈也還是會接著從手動改的那個風繼續自動跳下去；按「再開一將」（就算延續座位）則是重新開始一圈，莊家跟圈風都會重設回東家、東風，不會把上一將結束時已經跳到的圈風帶過來。花牌則因為同一手可能不只一張（最多2張），改用專門的「花牌」加減鈕記錄實際張數，張數要自己點+/-記，不會自動幫你帶入；加減鈕旁邊會順便顯示這手自風對應的號碼（自風東=1花、南=2花、西=3花、北=4花）純粹給你對照用。記上去之後，台型會顯示成「4花+2」這種「自風對應號碼花+對應台數」的寫法——前面的號碼是這手自風算出來的，不是張數；後面的台數才是照張數算出來的（2張就是+2）。</li>
       <li><b>自風怎麼算</b>：自風不是看座位固定的門風，是照「開門」算的——骰骰子（或自己輸入點數）骰出來的點數，從莊家開始、逆時針數到第幾個人就是開門，開門那位這手就變成「虛擬東」，自風照這個重新算（開門自己是自風東，往下接著南西北）。骰的結果只對「這一手」有效，畫面會順便顯示「開門：某某」；這手一記上去（或流局、換莊家、開新的一將）就會失效，下一手要重新骰過才有新的開門，不然自風會先退回用固定座位當預設。圈風不受開門影響，照本局設定的圈風算，兩者沒關係。</li>
       <li>記錯了可以按「刪上一手」，只會刪掉最新那一手；如果是台型/贏家/放槍者/記錄的牌點錯，按「✏️ 改上一手」（或單場紀錄裡每一手下面的「✏️ 編輯這一手」，任何一手都可以點，不限最新那手）更快——會把原本點好的內容（贏家、方法、台數、台型標籤、記錄的牌、骰過的點數跟開門）重新載回記錄表單，不用重新骰骰子，調整好直接按「確認」就會改回去，不用整手重點（骰過的點數也會記在這手的紀錄上，單場紀錄裡每一手下面都會看到「🎲 共X點・開門：Y」）。中間其他手也能編輯：如果改完之後「連莊／換莊」的結果跟原來一樣（例如原本是莊家自摸連莊，改完還是連莊），後面每一手完全不受影響；如果真的改變了連莊／換莊的結果（例如發現贏家/放槍者原本記反了，正確答案本來就該換莊），按確認記錄的時候會自動把後面每一手的莊家／連莊／圈風都往後重新算一次，如果因此有哪幾手的金額真的跟著變動（不是只是莊家標籤換人），會先跳出來請你確認要不要套用，沒有變動的話直接套用不會多問。這套自動重算目前還不支援後面剛好有一炮多響那組的情況，遇到的話會提示改用「刪上一手」一路刪回那一手、調整好之後重新往後補記。補記的總輸贏、流局、詐胡、一炮多響那組目前還沒有結構化資料可以編輯，點了會提示改用「刪上一手」。</li>
+      <li><b>已經結束的將、歷史牌局</b>要改台型或豹子：按那一手前面的「🏷️」，下面會列出每個人的金額從多少變多少，按「確認更新」就會連同總輸贏一起改。只想補標籤、不想動錢的話，把「💰 金額一起重算」關掉。</li>
       <li><b>🎲 骰骰子</b>：依序點三顆骰子的點數就好；手邊沒有骰子的話，按右邊的「網站骰」會隨機骰三顆。兩種都會自動判斷豹子（三顆一樣）和骰規（三顆連號），也會拿去算這手的開門。骰到豹子時，下面會直接出現倍數，按 －／＋ 或點中間直接輸入數字（預設2倍，不想算就按「不算」，再按一次恢復）；選完人之後要改，按骰子那行的「重骰」就會再出現。</li>
       <li><b>🀄 胡哪張</b>：萬／筒／條／字牌各一排，點一張就會收起來；點錯按「更換」，不想記就按「不記牌」。</li>
     </ul>
@@ -2476,7 +2480,7 @@
     // 收起來），這裡如果還是強制展開，會變成唯讀跟播的裝置多桌/多裝置
     // 同開一桌時，看到詐胡的本手預覽卻莫名其妙多跳出一塊選牌的面板。
     // 已經選好牌的就維持收成一行，不要每收到一次同步又彈開。
-    ui.tilesPickerOpen = !(snap.pendingHand && snap.pendingHand.method === "falsewin") && !Object.keys(ui.winningTiles).length;
+    ui.tilesPickerOpen = ui.editingHandIdx === null && !(snap.pendingHand && snap.pendingHand.method === "falsewin") && !Object.keys(ui.winningTiles).length;
   }
   function pushPendingSnapshotToCloud(gameId, setId){
     var newState = deepClone(state);
@@ -4295,6 +4299,36 @@
   function handContinuesStreak(h){
     return h.method === "draw" || h.winnerName === h.dealerName;
   }
+  // 已經記好的一手，用新的台數／莊家重新算台數跟每個人的輸贏；贏家、
+  // 放槍者照原本的。公式跟 buildHandRecord 同一套。
+  function recomputeHandMoney(game, seatOrder, h, dealerName, taiInput, bonus, leopardObj){
+    var multipliedTai = applyLeopard(taiInput + bonus, leopardObj);
+    var amount = game.base + multipliedTai * game.tai;
+    var deltas = {};
+    seatOrder.forEach(function(n){ deltas[n] = 0; });
+    if(h.method === "discard"){
+      deltas[h.loserName] -= amount;
+      deltas[h.winnerName] += amount;
+    }else{
+      var others = seatOrder.filter(function(n){ return n !== h.winnerName; });
+      if(game.selfDrawMode === "split"){
+        var share = Math.round(amount/3);
+        var shares = [share, share, amount - share*2];
+        others.forEach(function(n,i){ deltas[n] -= shares[i]; });
+        deltas[h.winnerName] += amount;
+      }else{
+        var baseAmount = game.base + applyLeopard(taiInput, leopardObj) * game.tai;
+        var winnerGain = 0;
+        others.forEach(function(n){
+          var pay = (h.winnerName === dealerName || n === dealerName) ? amount : baseAmount;
+          deltas[n] -= pay;
+          winnerGain += pay;
+        });
+        deltas[h.winnerName] += winnerGain;
+      }
+    }
+    return { effectiveTai: multipliedTai + leopardBaseTai(leopardObj, game), amount: amount, deltas: deltas };
+  }
   // 編輯一手如果真的改變了連莊/換莊結果（見commitEditedHand），後面每一
   // 手的莊家都要跟著往後重新排過一次——這個函式負責「某一手」在新的
   // dealerName/streak/roundWind底下，重算一次自己的台數/金額/標籤，其他
@@ -4321,33 +4355,7 @@
     var dealerBonusWasOn = h.method === "self" && h.dealerBonusTai > 0;
     var bonus = dealerBonusWasOn ? (2*newStreak+1) : 0;
     var leopardObj = h.leopard ? { enabled: true, multiplier: h.leopard.multiplier } : { enabled: false, multiplier: 2 };
-    var multipliedTai = applyLeopard(taiInput + bonus, leopardObj);
-    var baseTai = leopardBaseTai(leopardObj, game);
-    var effectiveTai = multipliedTai + baseTai;
-    var amount = game.base + multipliedTai * game.tai;
-    var deltas = {};
-    set.seatOrder.forEach(function(n){ deltas[n] = 0; });
-    if(h.method === "discard"){
-      deltas[h.loserName] -= amount;
-      deltas[h.winnerName] += amount;
-    }else{
-      var others = set.seatOrder.filter(function(n){ return n !== h.winnerName; });
-      if(game.selfDrawMode === "split"){
-        var share = Math.round(amount/3);
-        var shares = [share, share, amount - share*2];
-        others.forEach(function(n,i){ deltas[n] -= shares[i]; });
-        deltas[h.winnerName] += amount;
-      }else{
-        var baseAmount = game.base + applyLeopard(taiInput, leopardObj) * game.tai;
-        var winnerGain = 0;
-        others.forEach(function(n){
-          var pay = (h.winnerName === newDealerName || n === newDealerName) ? amount : baseAmount;
-          deltas[n] -= pay;
-          winnerGain += pay;
-        });
-        deltas[h.winnerName] += winnerGain;
-      }
-    }
+    var money = recomputeHandMoney(game, set.seatOrder, h, newDealerName, taiInput, bonus, leopardObj);
     var newTags = (h.tags || []).map(function(label){
       return (baseTagLabel(label) === "圈風") ? ("圈風("+newRoundWind+")") : label;
     });
@@ -4358,9 +4366,9 @@
     rec.roundWind = newRoundWind;
     rec.tai = taiInput;
     rec.dealerBonusTai = bonus;
-    rec.effectiveTai = effectiveTai;
-    rec.amount = amount;
-    rec.deltas = deltas;
+    rec.effectiveTai = money.effectiveTai;
+    rec.amount = money.amount;
+    rec.deltas = money.deltas;
     rec.tags = newTags;
     return rec;
   }
@@ -5603,12 +5611,9 @@
   // 自摸不能選全求、放槍不能選自摸系列、骰規要真骰到順子、平胡互斥），
   // 全部改讀h自己的資料跟目前這次编輯暫存的selectedKeys/huaCount
   // （target.keys/target.huaCount），不是ui.taiTags/ui.huaCount。
-  // 有一條不一樣：記錄當下「自摸莊家台」已經自動把拉莊台算進金額、
-  // 用「含拉莊台 +N台」那個chip另外顯示的手，tagDisableReason會鎖住
-  // 莊家/連莊，是因為那邊手動點了會讓computeTotalTai()重複加一次、
-  // 影響到真的要付的錢；這個改台型面板完全不會動金額（確認時只是
-  // 重算顯示用的h.tai/h.effectiveTai，h.deltas原封不動），所以這裡
-  // 不鎖，讓使用者可以把「含拉莊台」改標成明確的「莊家／連莊」標籤。
+  // 有一條不一樣：記錄當下「自摸莊家台」已經自動算進金額的手，這裡不鎖
+  // 莊家/連莊，讓使用者可以把「含拉莊台」標清楚；算錢時不會重複加
+  // （見 tagEditResult）。
   function tagEditDisableReason(h, tag, selectedKeys, huaCount){
     if(isDealerTagKey(tag.key)){
       if(!dealerInvolvedInHand(h)){
@@ -5652,7 +5657,6 @@
     var h = s && s.hands[handIdx];
     if(!h) return;
     if(h.method !== "self" && h.method !== "discard"){ showToast("這一手沒有台型可以改。"); return; }
-    if(h.multiWinMates && h.multiWinMates.length > 1){ showToast("一炮多響這組目前不能改台型。"); return; }
     var reversed = reverseHandTagsToKeys(h.tags);
     // 「其他台」是沒有特定台型可以對應、記錄者自己手動加的台數（跟花牌
     // 一樣是獨立的加法，不是台型加總後扣出來的餘數），所以用這手記錄
@@ -5662,10 +5666,7 @@
     ui.tagEditTarget = {
       gameId: gameId, setId: setId, handIdx: handIdx, keys: reversed.taiTags, huaCount: reversed.huaCount,
       other: initialOther,
-      // 補記「這手其實是豹子」用：以前還沒有豹子功能的時候，有些人是用
-      // 「其他台」手動湊出等效金額來模擬豹子加倍，h.leopard單純是顯示／
-      // 統計用的標記（豹子愛用王之類），不影響h.deltas怎麼算出來，所以
-      // 開關／改倍數一樣安全，不會動到這手已經記好的金額。
+      money: true, // 金額預設跟著重算
       leopard: h.leopard ? { enabled: true, multiplier: h.leopard.multiplier } : { enabled: false, multiplier: 2 }
     };
     renderTagEditModal();
@@ -5744,7 +5745,6 @@
     leopardBtn.classList.toggle("selected", leopard.enabled);
     leopardBtn.textContent = "🐆 豹子 " + (leopard.enabled ? "✓" : "✕");
     document.getElementById("editTagsLeopardInputs").style.display = leopard.enabled ? "flex" : "none";
-    document.getElementById("editTagsLeopardHint").style.display = leopard.enabled ? "block" : "none";
     document.getElementById("editTagsLeopardMultVal").innerHTML = leopard.multiplier + "<small>倍數</small>";
 
     // 「其他台」是沒有特定台型可以對應、以防萬一手動加的台數，跟花牌一樣
@@ -5752,12 +5752,36 @@
     // /取消台型不會讓它跟著自動變，只能用下面的＋／－自己調。
     document.getElementById("editTagsOtherVal").innerHTML =
       target.other + "<small>其他台</small>";
-    var tagSum = tagSelectionSumForHand(h, target.keys, target.huaCount);
-    var newTotal = tagSum + target.other;
-    document.getElementById("editTagsHint").textContent =
-      "這手原本共 "+h.tai+" 台，目前算出來共 "+newTotal+" 台（已選台型/花牌 "+tagSum+" 台＋其他台 "+target.other+" 台）。" +
-      "確認後會把這手的台數改成 "+newTotal+" 台，但金額（每個人輸贏多少錢）還是維持原本記錄時算好的，不會重算。";
+    var moneyBtn = document.getElementById("editTagsMoneyBtn");
+    moneyBtn.classList.toggle("selected", target.money);
+    moneyBtn.textContent = "💰 金額一起重算 " + (target.money ? "✓" : "✕");
+    var r = tagEditResult(g, s, h, target);
+    var signed = function(v){ return '<span class="'+(v>0?"plus":(v<0?"minus":""))+'">'+(v>0?"+":"")+v+'</span>'; };
+    var lines = ["台數　" + h.effectiveTai + " → <b>" + r.effectiveTai + " 台</b>"];
+    var changed = Object.keys(r.deltas).filter(function(n){ return r.deltas[n] !== (h.deltas[n] || 0); });
+    if(!target.money) lines.push("金額不變，只改標籤和台數。");
+    else if(!changed.length) lines.push("金額不變。");
+    else changed.forEach(function(n){ lines.push(escapeHtml(n) + "　" + signed(h.deltas[n] || 0) + " → " + signed(r.deltas[n])); });
+    document.getElementById("editTagsHint").innerHTML = lines.join("<br>");
   }
+  // 照面板上目前選的內容，算出這手改完的台數跟金額（預覽跟確認共用）。
+  // 自摸莊家台已經自動算在 dealerBonusTai 的手，如果又標了「莊家／連莊」，
+  // 那只是把同一筆台數標清楚，不能再加一次。
+  function tagEditResult(g, s, h, target){
+    var tai = tagSelectionSumForHand(h, target.keys, target.huaCount) + target.other;
+    var bonus = h.dealerBonusTai || 0;
+    var countedTai = bonus > 0 ? tai - tagSelectionSumForHand(h, target.keys.filter(isDealerTagKey), 0) : tai;
+    var leopardObj = { enabled: target.leopard.enabled, multiplier: target.leopard.multiplier };
+    var seatOrder = (h.seatOrderAtHand && h.seatOrderAtHand.length === 4) ? h.seatOrderAtHand : s.seatOrder;
+    var money = recomputeHandMoney(g, seatOrder, h, h.dealerName, countedTai, bonus, leopardObj);
+    return { tai: tai, effectiveTai: money.effectiveTai, amount: money.amount, deltas: money.deltas,
+      leopard: leopardObj.enabled ? { multiplier: leopardObj.multiplier, baseTai: leopardBaseTai(leopardObj, g) } : null };
+  }
+  document.getElementById("editTagsMoneyBtn").addEventListener("click", function(){
+    if(!ui.tagEditTarget) return;
+    ui.tagEditTarget.money = !ui.tagEditTarget.money;
+    renderTagEditModal();
+  });
   document.getElementById("editTagsLeopardBtn").addEventListener("click", function(){
     if(!ui.tagEditTarget) return;
     ui.tagEditTarget.leopard.enabled = !ui.tagEditTarget.leopard.enabled;
@@ -5817,25 +5841,17 @@
     var huaLabel = huaTagLabelForHand(h);
     for(var i=0;i<target.huaCount;i++) labels.push(huaLabel);
     h.tags = labels;
-    // 台數（h.tai）改成已選台型/花牌＋「其他台」（以防萬一沒有對應台型
-    // 的手動加法，跟花牌一樣是獨立輸入，不是台型加總後扣出來的餘數）
-    // 重新算出來的總和。單場紀錄每一手旁邊顯示的「X台」徽章讀的其實是
-    // h.effectiveTai（含自摸時自動加的莊家/拉莊台、豹子倍數跟底），不是
-    // h.tai，所以這裡也要照buildHandRecord同一套公式一起重算，徽章才會
-    // 真的跟著更新；h.dealerBonusTai本身（自摸莊家台的加成）維持原本
-    // 記錄當下算好的，不會因為這裡改標籤而變動。完全不動h.deltas/
-    // h.amount，金額保證還是原本記錄時算好的那筆。
-    var newTaiInput = tagSelectionSumForHand(h, target.keys, target.huaCount) + target.other;
-    h.tai = newTaiInput;
-    var leopardObj = target.leopard.enabled ? { enabled: true, multiplier: target.leopard.multiplier } : { enabled: false, multiplier: 2 };
-    var multipliedTai = applyLeopard(newTaiInput + (h.dealerBonusTai || 0), leopardObj);
-    var baseTaiForHand = leopardBaseTai(leopardObj, g);
-    h.effectiveTai = multipliedTai + baseTaiForHand;
-    h.leopard = leopardObj.enabled ? { multiplier: leopardObj.multiplier, baseTai: baseTaiForHand } : null;
+    // 金額預設一起重算；關掉「金額一起重算」就只補標籤（例如以前沒有豹子
+    // 功能、用「其他台」湊出等效金額的手，錢本來就是對的）。
+    var r = tagEditResult(g, s, h, target);
+    h.tai = r.tai;
+    h.effectiveTai = r.effectiveTai;
+    h.leopard = r.leopard;
+    if(target.money){ h.amount = r.amount; h.deltas = r.deltas; }
     ui.tagEditTarget = null;
     commitState(newState);
     renderTagEditModal();
-    showToast("已經更新這一手的台型/其他台/豹子標記，台數顯示會跟著變，但金額都沒有變。");
+    showToast(target.money ? "已經更新這一手，金額和總輸贏也重新算好了。" : "已經更新這一手的標籤和台數，金額沒有變。");
   });
 
   // 32種台型攤平成一排很難找，所以依 TAI_TAGS 上的 category 分組顯示，
@@ -6097,7 +6113,7 @@
       ui.tai = winners[0].tai; ui.taiTags = winners[0].tags.slice(); ui.huaCount = winners[0].huaCount;
       ui.leopard = winners[0].leopard; ui.winningTiles = winners[0].tiles;
     }
-    ui.tilesPickerOpen = !Object.keys(ui.winningTiles).length;
+    ui.tilesPickerOpen = false; // 當初沒記牌的手，改別的東西時不要逼著補牌，不然確認會被擋下來
     renderGameTab();
     ensureTilesPickerVisible();
     if(toastMsg) showToast(toastMsg);
@@ -6549,14 +6565,14 @@
     // openHandEditor本身是把內容逆推回「本局」正在進行中的記錄表單，只
     // 對activeGame()有意義——歷史牌局（已結束）的場次呼叫renderHandListInto
     // 時會把editable傳false，不顯示這顆按鈕，不然點了會沒有任何反應；
-    // 改成顯示另一顆🏷️，只能改台型標籤（openTagOnlyEditor），不影響
-    // 台數跟金額，這套不依賴activeGame()，歷史牌局/過去的將都能安全用；
-    // 一炮多響那組目前這顆🏷️還是不支援，維持只能用「刪上一手」。
+    // 改成顯示另一顆🏷️，改台型／豹子並重算金額（openTagOnlyEditor），
+    // 這套不依賴activeGame()，歷史牌局/過去的將都能安全用；贏家／放槍者
+    // 不能改（會牽動後面的莊家）。
     var canFullEdit = editable !== false && (h.method === "self" || h.method === "discard");
-    var canTagEditOnly = editable === false && (h.method === "self" || h.method === "discard") && !(h.multiWinMates && h.multiWinMates.length > 1);
+    var canTagEditOnly = editable === false && (h.method === "self" || h.method === "discard"); // 一炮多響每位胡牌者各有一筆，各改各的
     var editIconBtn = canFullEdit ?
       ('<button type="button" class="link-btn hand-edit-btn" data-hand-idx="'+idx+'" title="編輯這一手">✏️</button>') :
-      (canTagEditOnly ? ('<button type="button" class="link-btn hand-tagedit-btn" data-hand-idx="'+idx+'" title="改台型（不影響台數/金額）">🏷️</button>') : '');
+      (canTagEditOnly ? ('<button type="button" class="link-btn hand-tagedit-btn" data-hand-idx="'+idx+'" title="改台型／豹子，金額一起重算">🏷️</button>') : '');
     // 骰骰子的點數/開門跟莊家擠在同一排顯示，不用額外佔一整行。
     // 比較舊的紀錄可能沒存到diceLeopardHit這個欄位，但如果這手胡牌用了
     // 「豹子」台數加成（h.leopard），代表當時骰出來一定是豹子（兩件事
